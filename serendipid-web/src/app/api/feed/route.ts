@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SerendipidApiError } from "@/lib/apiClient";
 import { getExport } from "@/lib/cache";
 import { filterPosts, toDisplayPost } from "@/lib/posts";
+import { errorResponse } from "@/lib/routeError";
 
 const DEFAULT_LIMIT = 24;
 const MAX_LIMIT = 60;
@@ -15,8 +15,10 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const offset = Math.max(0, Number(searchParams.get("offset") ?? 0) || 0);
   const limit = Math.min(MAX_LIMIT, Math.max(1, Number(searchParams.get("limit") ?? DEFAULT_LIMIT) || DEFAULT_LIMIT));
-  const categoryParam = searchParams.get("category");
-  const category = categoryParam ? categoryParam.split(",").filter(Boolean) : undefined;
+  // Repeated keys (?category=a&category=b), never comma-joined: category
+  // labels can contain commas ("art, design & photography").
+  const categoryValues = searchParams.getAll("category").filter(Boolean);
+  const category = categoryValues.length > 0 ? categoryValues : undefined;
   const categoryMatch = searchParams.get("categoryMode") === "any" ? "any" : "exact";
   const language = searchParams.get("language") || undefined;
   const collectionId = searchParams.get("collection") || undefined;
@@ -54,9 +56,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ posts: page, total, offset, limit });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

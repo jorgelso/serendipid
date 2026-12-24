@@ -1,5 +1,5 @@
 import { SerendipidApiError } from "@/lib/apiClient";
-import { getCategories, getExport } from "@/lib/cache";
+import { getCacheTimestamps, getCategories, getExport } from "@/lib/cache";
 import { filterPosts, languageOptions, toDisplayPost, unionWithCanonicalCategories } from "@/lib/posts";
 import type { ClientPost } from "@/types/domain";
 import BrowseFilters from "@/components/BrowseFilters";
@@ -19,6 +19,8 @@ interface BrowseData {
   // alongside others" hint. Null otherwise (including when exact match
   // already returned results — no need to nudge toward broadening).
   fallbackAnyCount: number | null;
+  // When the cached /export behind this render was fetched (see the feed key).
+  fetchedAt: string | null;
 }
 
 async function loadBrowseData(
@@ -67,13 +69,16 @@ async function loadBrowseData(
     languages: languageOptions(posts),
     collections: collections.map((c) => ({ id: c.id, name: c.name })),
     fallbackAnyCount,
+    fetchedAt: getCacheTimestamps().exportFetchedAt,
   };
 }
 
 export default async function BrowsePage(props: PageProps<"/browse">) {
   const searchParams = await props.searchParams;
-  const categoryParam = typeof searchParams.category === "string" ? searchParams.category : "";
-  const category = categoryParam ? categoryParam.split(",").filter(Boolean) : [];
+  // Repeated keys (?category=a&category=b): labels can contain commas, so
+  // they're never packed into one comma-separated value.
+  const rawCategory = searchParams.category;
+  const category = (Array.isArray(rawCategory) ? rawCategory : rawCategory ? [rawCategory] : []).filter(Boolean);
   const categoryMode: "exact" | "any" =
     typeof searchParams.categoryMode === "string" && searchParams.categoryMode === "any" ? "any" : "exact";
   const language = typeof searchParams.language === "string" ? searchParams.language : "";
@@ -125,15 +130,15 @@ export default async function BrowsePage(props: PageProps<"/browse">) {
           No exact matches — {data.fallbackAnyCount} post{data.fallbackAnyCount === 1 ? "" : "s"} include{" "}
           {category.join(", ")} alongside other categories.{" "}
           <a
-            href={`/browse?${new URLSearchParams({
-              category: category.join(","),
-              categoryMode: "any",
-              ...(language ? { language } : {}),
-              ...(collection ? { collection } : {}),
-              ...(sort !== "date_saved" ? { sort } : {}),
-              ...(dir !== "desc" ? { dir } : {}),
-              ...(importance.length > 0 ? { importance: importance.join(",") } : {}),
-            }).toString()}`}
+            href={`/browse?${new URLSearchParams([
+              ...category.map((c): [string, string] => ["category", c]),
+              ["categoryMode", "any"],
+              ...(language ? [["language", language] as [string, string]] : []),
+              ...(collection ? [["collection", collection] as [string, string]] : []),
+              ...(sort !== "date_saved" ? [["sort", sort] as [string, string]] : []),
+              ...(dir !== "desc" ? [["dir", dir] as [string, string]] : []),
+              ...(importance.length > 0 ? [["importance", importance.join(",")] as [string, string]] : []),
+            ]).toString()}`}
             className="font-bold text-coral-ink underline underline-offset-2 hover:opacity-80"
           >
             Show broader results
@@ -155,13 +160,15 @@ export default async function BrowsePage(props: PageProps<"/browse">) {
           // (same position in the tree) and keeps the OLD state instead of
           // picking up the new initialPosts prop, which is exactly the
           // "filter changes the URL but not what's shown" bug. The key
-          // forces a remount whenever the filter combination changes.
-          key={`${category.join(",")}|${categoryMode}|${language}|${collection}|${sort}|${dir}|${importance.join(",")}`}
+          // forces a remount whenever the filter combination changes — and,
+          // via fetchedAt (as on Home), whenever a router.refresh() after a
+          // mutation renders from a refetched export.
+          key={`${category.join("\u0000")}|${categoryMode}|${language}|${collection}|${sort}|${dir}|${importance.join(",")}|${data.fetchedAt ?? ""}`}
           initialPosts={data.posts}
           total={data.total}
           pageSize={PAGE_SIZE}
           params={{
-            ...(category.length > 0 ? { category: category.join(",") } : {}),
+            ...(category.length > 0 ? { category } : {}),
             ...(category.length > 0 && categoryMode === "any" ? { categoryMode } : {}),
             ...(language ? { language } : {}),
             ...(collection ? { collection } : {}),

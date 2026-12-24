@@ -74,7 +74,8 @@ export default function BrowseFilters({
     // Picking categories fresh from this control always resets back to
     // exact match — "any" is only ever reached via the fallback hint link.
     const nextCategoryMode = next.category ? "exact" : categoryMode;
-    if (nextCategory.length > 0) params.set("category", nextCategory.join(","));
+    // One repeated key per category: labels can contain commas.
+    for (const c of nextCategory) params.append("category", c);
     if (nextCategoryMode === "any" && nextCategory.length > 0) params.set("categoryMode", "any");
     if (nextLanguage) params.set("language", nextLanguage);
     if (nextCollection) params.set("collection", nextCollection);
