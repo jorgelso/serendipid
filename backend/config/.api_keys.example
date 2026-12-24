@@ -30,8 +30,8 @@ ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 # unset, the chatbot just skips straight to local Ollama when Gemini fails.
 OPENAI_CHAT_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
-# Instagram account used for downloading posts (instagrapi / Private API).
+# Instagram account used for downloading posts (instaloader).
 # Use a secondary/burner account — not your main personal account.
-# Session is cached in .instagram_session.json after first login.
+# The login session is cached in backend/.instaloader_session after first login.
 INSTAGRAM_USERNAME=your_instagram_username
 INSTAGRAM_PASSWORD=your_instagram_password

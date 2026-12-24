@@ -29,8 +29,7 @@ shazamio>=0.4.0
 audioop-lts>=0.2.1; python_version >= "3.13"
 
 # ── Instagram Download ────────────────────────────────────────────────────────
-instaloader>=4.11.0
-instagrapi>=2.0.0
+instaloader>=4.16.1  # 4.15.x and older get 401 "Please wait a few minutes" on anonymous post fetches
 
 # ── Computer Vision ───────────────────────────────────────────────────────────
 opencv-python-headless>=4.9.0.80
