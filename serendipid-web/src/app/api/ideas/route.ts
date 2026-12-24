@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getIdeas } from "@/lib/cache";
+import { errorResponse } from "@/lib/routeError";
 
-// Pure read, no backend round-trip — getIdeas() derives from the already-
-// cached /export payload (see src/lib/ideas.ts's v1 tag-frequency note).
+// Usually a pure read — getIdeas() derives from the cached /export payload
+// (see src/lib/ideas.ts's v1 tag-frequency note) — but a cold or invalidated
+// cache refetches it, so backend errors are mapped like every other route.
 export async function GET(request: NextRequest) {
   const themeId = request.nextUrl.searchParams.get("themeId") ?? undefined;
   try {
     const ideas = await getIdeas(themeId);
     return NextResponse.json({ success: true, count: ideas.length, data: ideas });
-  } catch {
-    return NextResponse.json({ error: "Couldn't compute ideas." }, { status: 500 });
+  } catch (err) {
+    return errorResponse(err);
   }
 }

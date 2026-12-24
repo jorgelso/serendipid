@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { bulkReanalyze, SerendipidApiError } from "@/lib/apiClient";
+import { bulkReanalyze } from "@/lib/apiClient";
 import { invalidateCache } from "@/lib/cache";
+import { errorResponse } from "@/lib/routeError";
 
 // Kicks off a bulk rescan for many shortcodes at once (a whole version
 // cohort, or a single shortcode when used as the per-card action on the
@@ -24,9 +25,6 @@ export async function POST(request: NextRequest) {
     invalidateCache();
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

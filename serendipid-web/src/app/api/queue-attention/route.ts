@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchQueueAttention, SerendipidApiError } from "@/lib/apiClient";
+import { fetchQueueAttention } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 // Reels that are pending or abandoned — powers the "Stuck reels" panel on
 // /admin. Deliberately not routed through cache.ts: the backing state changes
@@ -15,9 +16,6 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

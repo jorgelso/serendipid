@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deleteBoardSubcollection, renameBoardSubcollection, SerendipidApiError } from "@/lib/apiClient";
+import { deleteBoardSubcollection, renameBoardSubcollection } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 export async function PUT(
   request: NextRequest,
@@ -20,10 +21,7 @@ export async function PUT(
     });
     return NextResponse.json({ success: true, data: sub });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }
 
@@ -36,9 +34,6 @@ export async function DELETE(
     await deleteBoardSubcollection(boardId, subId);
     return NextResponse.json({ success: true });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

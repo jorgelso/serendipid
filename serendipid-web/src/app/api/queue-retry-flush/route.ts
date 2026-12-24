@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { flushRetryQueue, SerendipidApiError } from "@/lib/apiClient";
+import { flushRetryQueue } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 // Promotes retry-queued reels back into the active queue. `force` skips their
 // scheduled wait entirely. No invalidateCache(): nothing is analyzed here,
@@ -10,9 +11,6 @@ export async function POST(request: NextRequest) {
   try {
     return NextResponse.json(await flushRetryQueue(force));
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

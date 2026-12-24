@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { SerendipidApiError } from "@/lib/apiClient";
 import { getChangelog } from "@/lib/cache";
+import { errorResponse } from "@/lib/routeError";
 
 // Powers the "N versions behind" badges and their what-changed popup on
 // reels analyzed under an older pipeline version — see CURRENT_ANALYSIS_VERSION
@@ -10,9 +10,6 @@ export async function GET() {
     const changelog = await getChangelog();
     return NextResponse.json(changelog);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

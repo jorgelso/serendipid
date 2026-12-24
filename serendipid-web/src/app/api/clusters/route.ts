@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SerendipidApiError } from "@/lib/apiClient";
 import { getThemes } from "@/lib/cache";
+import { errorResponse } from "@/lib/routeError";
 
 // Home renders themes by calling getThemes() directly in-process (it's a
 // Server Component, no need to round-trip through its own API). This route
@@ -18,9 +18,6 @@ export async function GET(request: NextRequest) {
       computedAt: new Date().toISOString(),
     });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

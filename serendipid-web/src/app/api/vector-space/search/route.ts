@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchSemanticSearch, SerendipidApiError } from "@/lib/apiClient";
+import { fetchSemanticSearch } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 // Backs the /space page's "illuminate" search box: same cosine-similarity
 // endpoint as /search, but only the matched shortcodes are needed (the
@@ -21,9 +22,6 @@ export async function GET(request: NextRequest) {
     const result = await fetchSemanticSearch(q, RESULT_LIMIT, MIN_SIMILARITY);
     return NextResponse.json({ shortcodes: result.data.map((hit) => hit.shortcode) });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

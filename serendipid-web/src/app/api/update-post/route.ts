@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SerendipidApiError, updatePost, type PostEdits } from "@/lib/apiClient";
+import { updatePost, type PostEdits } from "@/lib/apiClient";
 import { invalidateCache } from "@/lib/cache";
+import { errorResponse } from "@/lib/routeError";
 
 export async function POST(request: NextRequest) {
   let body: { shortcode?: unknown } & PostEdits;
@@ -20,9 +21,6 @@ export async function POST(request: NextRequest) {
     invalidateCache();
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

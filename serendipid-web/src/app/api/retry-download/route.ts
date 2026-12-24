@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { retryDownload, SerendipidApiError } from "@/lib/apiClient";
+import { retryDownload } from "@/lib/apiClient";
 import { invalidateCache } from "@/lib/cache";
+import { errorResponse } from "@/lib/routeError";
 
 // One "try downloading this now" attempt for a stuck reel, from the Stuck
 // reels panel. Every outcome except an unreachable backend comes back as a
@@ -29,9 +30,6 @@ export async function POST(request: NextRequest) {
     if (result.outcome === "analyzed") invalidateCache();
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

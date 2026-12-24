@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { markReviewed, SerendipidApiError } from "@/lib/apiClient";
+import { markReviewed } from "@/lib/apiClient";
 import { invalidateCache } from "@/lib/cache";
+import { errorResponse } from "@/lib/routeError";
 
 // "Keep as is" — acknowledges a needs_review post without re-running
 // analysis, stamping it with the current analysis_version on the backend.
@@ -21,9 +22,6 @@ export async function POST(request: NextRequest) {
     invalidateCache();
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

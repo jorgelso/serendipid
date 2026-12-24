@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchEloquenceCandidates, SerendipidApiError } from "@/lib/apiClient";
+import { fetchEloquenceCandidates } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 // Preview for the admin panel's eloquence-scoring card: how many posts
 // currently pass scripts/score_eloquence.py's criteria, before spending any
@@ -9,9 +10,6 @@ export async function GET(request: NextRequest) {
   try {
     return NextResponse.json(await fetchEloquenceCandidates(force));
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

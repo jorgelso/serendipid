@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addPostToSubcollection, removePostFromSubcollection, SerendipidApiError } from "@/lib/apiClient";
+import { addPostToSubcollection, removePostFromSubcollection } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 export async function POST(
   request: NextRequest,
@@ -10,10 +11,7 @@ export async function POST(
     const sub = await addPostToSubcollection(boardId, subId, shortcode);
     return NextResponse.json({ success: true, data: sub });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }
 
@@ -26,9 +24,6 @@ export async function DELETE(
     const sub = await removePostFromSubcollection(boardId, subId, shortcode);
     return NextResponse.json({ success: true, data: sub });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

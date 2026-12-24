@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deleteBoard, fetchBoard, renameBoard, SerendipidApiError } from "@/lib/apiClient";
+import { deleteBoard, fetchBoard, renameBoard } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ boardId: string }> }) {
   const { boardId } = await params;
@@ -7,10 +8,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const board = await fetchBoard(boardId);
     return NextResponse.json({ success: true, data: board });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }
 
@@ -30,10 +28,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     });
     return NextResponse.json({ success: true, data: board });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }
 
@@ -43,9 +38,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     await deleteBoard(boardId);
     return NextResponse.json({ success: true });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

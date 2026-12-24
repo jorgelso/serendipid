@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { reanalyzePost, SerendipidApiError } from "@/lib/apiClient";
+import { reanalyzePost } from "@/lib/apiClient";
 import { invalidateCache } from "@/lib/cache";
+import { errorResponse } from "@/lib/routeError";
 
 // Kicks off a forced re-analysis of a post whose category taxonomy is out of
 // date (needs_review). This runs the full pipeline synchronously on the
@@ -22,9 +23,6 @@ export async function POST(request: NextRequest) {
     invalidateCache();
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

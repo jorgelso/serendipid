@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchQueueStatus, SerendipidApiError } from "@/lib/apiClient";
+import { fetchQueueStatus } from "@/lib/apiClient";
 import { getExport, invalidateCache } from "@/lib/cache";
 import { toDisplayPost } from "@/lib/posts";
+import { errorResponse } from "@/lib/routeError";
 
 // Backs useBulkRescanProgress. There's no dedicated per-batch job-status
 // endpoint on the backend, so this composes the existing GET /queue-status
@@ -57,9 +58,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ finished, stillPendingShortcodes });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

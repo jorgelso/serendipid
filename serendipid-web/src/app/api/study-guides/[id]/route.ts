@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deleteStudyGuide, fetchStudyGuide, SerendipidApiError } from "@/lib/apiClient";
+import { deleteStudyGuide, fetchStudyGuide } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 export async function GET(
   request: NextRequest,
@@ -10,10 +11,7 @@ export async function GET(
     const result = await fetchStudyGuide(id);
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }
 
@@ -26,9 +24,6 @@ export async function DELETE(
     const result = await deleteStudyGuide(id);
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

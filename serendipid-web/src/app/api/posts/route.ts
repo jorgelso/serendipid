@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SerendipidApiError } from "@/lib/apiClient";
 import { getExport } from "@/lib/cache";
 import { toDisplayPost } from "@/lib/posts";
+import { errorResponse } from "@/lib/routeError";
 
 // Fetches full post records (including base64/large thumbnails) for a
 // specific set of shortcodes only. Kept separate from /api/clusters and the
@@ -25,9 +25,6 @@ export async function GET(request: NextRequest) {
     const results = posts.filter((p) => wanted.has(p.shortcode)).map((p) => toDisplayPost(p));
     return NextResponse.json({ posts: results });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

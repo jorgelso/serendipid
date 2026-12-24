@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { uploadManualMedia, SerendipidApiError } from "@/lib/apiClient";
+import { uploadManualMedia } from "@/lib/apiClient";
 import { invalidateCache } from "@/lib/cache";
+import { errorResponse } from "@/lib/routeError";
 
 // Analyzes a reel from a media file the user supplied by hand, for posts
 // Instagram won't serve the backend. The backend runs the full pipeline
@@ -46,9 +47,6 @@ export async function POST(request: NextRequest) {
     if (result.outcome === "analyzed") invalidateCache();
     return NextResponse.json(result);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

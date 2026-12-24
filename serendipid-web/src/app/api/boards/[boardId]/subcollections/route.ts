@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createBoardSubcollection, SerendipidApiError } from "@/lib/apiClient";
+import { createBoardSubcollection } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ boardId: string }> }) {
   const { boardId } = await params;
@@ -21,9 +22,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     );
     return NextResponse.json({ success: true, data: sub });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

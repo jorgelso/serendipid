@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SerendipidApiError } from "@/lib/apiClient";
 import { getExport } from "@/lib/cache";
 import { filterVersionPosts, toDisplayPost } from "@/lib/posts";
+import { errorResponse } from "@/lib/routeError";
 
 const DEFAULT_LIMIT = 24;
 const MAX_LIMIT = 60;
@@ -33,9 +33,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ posts: page, total, offset, limit, version });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

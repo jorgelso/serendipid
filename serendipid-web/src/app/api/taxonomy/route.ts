@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { fetchCategories, SerendipidApiError } from "@/lib/apiClient";
+import { fetchCategories } from "@/lib/apiClient";
 import { getExport } from "@/lib/cache";
 import { categoryOptions, languageOptions } from "@/lib/posts";
+import { errorResponse } from "@/lib/routeError";
 
 // Autocomplete suggestions for the category/language tag editors. Categories
 // are every canonical label (backend/core/categories.py) unioned with any
@@ -20,9 +21,6 @@ export async function GET() {
       languages: languageOptions(posts),
     });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

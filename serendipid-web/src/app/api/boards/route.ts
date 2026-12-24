@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createBoard, fetchBoards, SerendipidApiError } from "@/lib/apiClient";
+import { createBoard, fetchBoards } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 export async function GET() {
   try {
     const boards = await fetchBoards();
     return NextResponse.json({ success: true, data: boards });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }
 
@@ -28,9 +26,6 @@ export async function POST(request: NextRequest) {
     const board = await createBoard(body.name.trim(), typeof body.icon === "string" ? body.icon : undefined);
     return NextResponse.json({ success: true, data: board });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

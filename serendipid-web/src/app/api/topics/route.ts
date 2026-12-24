@@ -1,18 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchSemanticSearch, SerendipidApiError } from "@/lib/apiClient";
+import { fetchSemanticSearch } from "@/lib/apiClient";
 import { getExport } from "@/lib/cache";
 import { mergeSearchHitsWithPosts } from "@/lib/posts";
+import { errorResponse } from "@/lib/routeError";
 
 function clamp(n: number, min: number, max: number): number {
   if (Number.isNaN(n)) return min;
   return Math.min(max, Math.max(min, n));
-}
-
-function errorResponse(err: unknown) {
-  if (err instanceof SerendipidApiError) {
-    return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-  }
-  return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
 }
 
 export async function GET(request: NextRequest) {

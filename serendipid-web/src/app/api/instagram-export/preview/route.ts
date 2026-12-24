@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SerendipidApiError, previewInstagramExport } from "@/lib/apiClient";
+import { previewInstagramExport } from "@/lib/apiClient";
 import { looksLikeAllPostsExport, looksLikeCollectionsExport } from "@/lib/instagramExportValidation";
+import { errorResponse } from "@/lib/routeError";
 
 // Reads an uploaded Instagram "Download Your Information" export JSON
 // (multipart, sent from /import's file input) and forwards its parsed
@@ -55,9 +56,6 @@ export async function POST(request: NextRequest) {
     const preview = await previewInstagramExport(exportData, allPostsData);
     return NextResponse.json(preview);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

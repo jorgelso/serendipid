@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchInstagramExportJob, SerendipidApiError } from "@/lib/apiClient";
+import { fetchInstagramExportJob } from "@/lib/apiClient";
+import { errorResponse } from "@/lib/routeError";
 
 // Poll target for /import's live status view — job status + log_tail.
 export async function GET(
@@ -11,9 +12,6 @@ export async function GET(
     const job = await fetchInstagramExportJob(jobId);
     return NextResponse.json({ data: job });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

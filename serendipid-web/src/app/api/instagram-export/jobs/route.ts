@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SerendipidApiError, createInstagramExportJob, fetchInstagramExportJobs } from "@/lib/apiClient";
+import { createInstagramExportJob, fetchInstagramExportJobs } from "@/lib/apiClient";
 import { looksLikeAllPostsExport, looksLikeCollectionsExport } from "@/lib/instagramExportValidation";
+import { errorResponse } from "@/lib/routeError";
 
 // Kicks off a background Instagram-export import job (multipart file +
 // mode/priorityFolder/reverseCollections fields, sent from /import's
@@ -63,10 +64,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ data: job });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }
 
@@ -75,9 +73,6 @@ export async function GET() {
     const jobs = await fetchInstagramExportJobs();
     return NextResponse.json({ data: jobs });
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }
