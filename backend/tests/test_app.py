@@ -1,0 +1,201 @@
+"""The assembled FastAPI app: startup, routing, error handling and backup round trips."""
+
+import threading
+
+import pytest
+from fastapi.testclient import TestClient
+
+import api
+import api_common
+
+from .conftest import make_post
+
+
+@pytest.fixture(scope="module")
+def client():
+    # No `with`: the lifespan (queue worker, batch checks) is not started.
+    return TestClient(api.app, raise_server_exceptions=False)
+
+
+@pytest.fixture(scope="module")
+def auth():
+    return {"X-API-Key": api_common.current_api_token()}
+
+
+def test_importing_the_app_starts_no_background_work():
+    assert api_common._background_started is False
+    assert not [t for t in threading.enumerate() if "queue" in t.name.lower()]
+
+
+def test_every_route_group_is_mounted(client):
+    paths = set(client.get("/openapi.json").json()["paths"])
+    for path in ("/analyze", "/recent", "/search/semantic", "/boards", "/collections", "/export", "/import",
+                 "/study-guide", "/chat/threads", "/eloquence/score", "/followers/snapshots",
+                 "/settings/ai-providers", "/queue/attention", "/ping"):
+        assert path in paths, path
+
+
+def test_literal_routes_are_not_shadowed_by_parameter_routes():
+    """Routers are mounted in sequence, so a `/x/{id}` route registered
+    before a literal `/x/something` would swallow it."""
+    import re
+
+    def flat(routes):
+        for route in routes:
+            if hasattr(route, "original_router"):
+                yield from flat(route.original_router.routes)
+            else:
+                yield route
+
+    seen = []
+    for route in flat(api.app.routes):
+        methods = set(getattr(route, "methods", None) or ())
+        for earlier_path, earlier_methods in seen:
+            if "{" not in earlier_path or not (methods & earlier_methods) or earlier_path == route.path:
+                continue
+            pattern = re.sub(r"\{[^/}]+:path\}", ".+", earlier_path)
+            pattern = re.sub(r"\{[^/}:]+\}", "[^/]+", pattern)
+            assert not re.fullmatch(pattern, route.path), f"{route.path} is shadowed by {earlier_path}"
+        seen.append((route.path, methods))
+
+
+def test_auth_is_required(client, auth):
+    assert client.get("/ping").status_code == 200
+    assert client.get("/recent").status_code == 401
+    assert client.get("/recent", headers=auth).status_code == 200
+
+
+def test_unhandled_error_is_a_json_500_with_the_message(client, auth, monkeypatch):
+    def boom(*args, **kwargs):
+        raise RuntimeError("kaboom")
+
+    monkeypatch.setattr(api_common.db, "get_stats", boom)
+    response = client.get("/stats", headers=auth)
+    assert response.status_code == 500
+    assert response.json() == {"detail": "kaboom"}
+
+
+def test_token_reset_takes_effect_in_every_route_module(client, auth, monkeypatch):
+    import routes.data
+
+    monkeypatch.setattr(routes.data, "write_token", lambda token: None)  # leave token.txt alone
+    old = api_common.current_api_token()
+    try:
+        new = client.post("/reset/api-token", headers=auth).json()["new_token"]
+        assert client.get("/queue-status", headers=auth).status_code == 401
+        assert client.get("/queue-status", headers={"X-API-Key": new}).status_code == 200
+    finally:
+        api_common.set_api_token(old)
+
+
+def test_export_then_import_restores_every_column(client, auth, db):
+    codes = [make_post(db, f"BACKUP{i}", importance=4, importance_reason="useful", caption="cap",
+                       date_saved="2026-04-04T00:00:00", embedding=[0.1, 0.2, 0.3], model_used="m",
+                       analyzers_current=True, visual_failed=(i == 0)) for i in range(3)]
+    db.update_post(codes[0], {"enjoyment_rating": "loved", "should_revisit": True})
+    conn = db._conn
+    before = {c: dict(conn.execute("SELECT * FROM analyses WHERE shortcode=?", (c,)).fetchone()) for c in codes}
+    vectors = {r["shortcode"]: r["embedding"] for r in db.get_all_embeddings()}
+    assert all(vectors[c] == [0.1, 0.2, 0.3] for c in codes)
+
+    payload = client.get("/export", headers=auth).json()
+    posts = [p for p in payload["posts"] if p["shortcode"] in codes]
+    assert len(posts) == 3
+    for code in codes:
+        db.hard_delete_post(code)
+
+    response = client.post("/import?mode=merge", headers=auth, json={"posts": posts, "collections": []})
+    assert response.status_code == 200, response.text
+
+    for code in codes:
+        after = dict(conn.execute("SELECT * FROM analyses WHERE shortcode=?", (code,)).fetchone())
+        changed = [k for k in before[code] if before[code][k] != after[k] and k != "updated_at"]
+        assert changed == [], f"{code}: lost {changed}"
+    vectors = {r["shortcode"]: r["embedding"] for r in db.get_all_embeddings()}
+    assert all(vectors[c] == [0.1, 0.2, 0.3] for c in codes), "embeddings lost in the round trip"
+
+
+def test_vision_failed_route_lists_only_flagged_posts(client, auth, db):
+    make_post(db, "VFROUTE1", visual_analysis="", visual_failed=True)
+    make_post(db, "VFROUTE2", visual_failed=False)
+    body = client.get("/vision-failed", headers=auth).json()
+    codes = [p["shortcode"] for p in body["data"]]
+    assert "VFROUTE1" in codes and "VFROUTE2" not in codes
+    assert "visual_analysis" not in body["data"][0]  # light columns only
+    assert client.get("/vision-failed").status_code == 401
+
+
+def test_known_shortcodes_route_splits_saved_deleted_and_new(client, auth, db):
+    make_post(db, "KNOWN1")
+    make_post(db, "KNOWN2")
+    db.delete_post("KNOWN2")
+    body = client.post(
+        "/instagram-export/known", headers=auth,
+        json={"shortcodes": ["KNOWN1", "KNOWN2", "NEVERSEEN", "KNOWN1"]},
+    ).json()
+    assert body["saved"] == ["KNOWN1"] and body["deleted"] == ["KNOWN2"]
+    assert client.post("/instagram-export/known", json={"shortcodes": []}).status_code == 401
+
+
+def test_recommendation_impressions_are_one_per_post_per_day_and_dev_is_kept_apart(client, auth, db):
+    make_post(db, "SHOWN1")
+    make_post(db, "SHOWN2")
+    url = "/recommendations/impressions"
+    assert client.post(url, headers=auth, json={"shortcodes": ["SHOWN1", "SHOWN2", "SHOWN1"]}).json()["recorded"] == 2
+    assert client.post(url, headers=auth, json={"shortcodes": ["SHOWN1"]}).json()["recorded"] == 0
+    assert client.post(url, headers={**auth, "X-Client-Env": "dev"}, json={"shortcodes": ["DEVONLY"]}).json()["recorded"] == 1
+    # The rediscovery page keeps its own count of the same post.
+    assert client.post(url, headers=auth, json={"shortcodes": ["SHOWN1"], "surface": "rediscovery"}).json()["recorded"] == 1
+    rows = client.get(url, headers=auth).json()["data"]
+    codes = [row["shortcode"] for row in rows if row["surface"] == "home"]
+    assert [row["shortcode"] for row in rows if row["surface"] == "rediscovery"] == ["SHOWN1"]
+    assert sorted(c for c in codes if c.startswith("SHOWN")) == ["SHOWN1", "SHOWN2"]
+    assert "DEVONLY" not in codes
+    assert client.get(url).status_code == 401
+
+
+def test_import_rejects_bad_input_with_400(client, auth):
+    assert client.post("/import?mode=nope", headers=auth, json={"posts": []}).status_code == 400
+    assert client.post("/import?mode=merge", headers=auth, json={"posts": "not a list"}).status_code == 400
+
+
+def test_replace_import_that_fails_removes_nothing(client, auth, db, monkeypatch):
+    make_post(db, "SURVIVOR")
+    total = db.get_total_count()
+    posts = [p for p in client.get("/export", headers=auth).json()["posts"] if p["shortcode"].startswith("BACKUP")]
+
+    real, calls = db.save_analysis, {"n": 0}
+
+    def fails_on_second(*args, **kwargs):
+        calls["n"] += 1
+        return False if calls["n"] == 2 else real(*args, **kwargs)
+
+    monkeypatch.setattr(db, "save_analysis", fails_on_second)
+    response = client.post("/import?mode=replace", headers=auth, json={"posts": posts, "collections": []})
+
+    assert response.status_code == 500
+    assert db.get_total_count() == total
+    assert db.check_cache("SURVIVOR") is not None
+
+
+def test_force_reanalyze_keeps_the_post_until_the_new_analysis_lands(client, auth, db, monkeypatch):
+    """Force used to delete the post first, so a failed re-analysis lost it."""
+    import routes.analysis as analysis
+
+    code = make_post(db, "FORCE1")
+    db.update_post(code, {"enjoyment_rating": "loved"})
+    seen = {}
+
+    async def fake_run(shortcode, url, *args, **kwargs):
+        seen["force"] = kwargs.get("force")
+        seen["still_there"] = db.check_cache(shortcode) is not None
+        from fastapi import HTTPException
+        raise HTTPException(status_code=500, detail="download failed")
+
+    monkeypatch.setattr(analysis, "_run_or_queue_analysis", fake_run)
+    response = client.post("/analyze", headers=auth,
+                           json={"url": f"https://www.instagram.com/reel/{code}/", "force": True})
+
+    assert response.status_code == 500
+    assert seen == {"force": True, "still_there": True}
+    assert db.check_cache(code)["enjoyment_rating"] == "loved"
