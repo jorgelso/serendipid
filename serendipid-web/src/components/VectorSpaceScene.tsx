@@ -248,13 +248,30 @@ function KeyboardFly({ controlsRef }: { controlsRef: React.RefObject<OrbitContro
   const pivotDistance = useRef<number | null>(null);
 
   useEffect(() => {
-    const down = (e: KeyboardEvent) => pressed.current.add(e.key.toLowerCase());
+    const isTyping = (target: EventTarget | null) =>
+      target instanceof HTMLElement &&
+      (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+    const down = (e: KeyboardEvent) => {
+      // Typing in the search box (or any field) and browser shortcuts
+      // (Cmd/Ctrl/Alt + key) must not move the camera. A shortcut can also
+      // swallow the matching keyup, which would leave the key "held".
+      if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+      pressed.current.add(e.key.toLowerCase());
+    };
+    // Unfiltered on purpose: a release always clears, wherever focus is now.
     const up = (e: KeyboardEvent) => pressed.current.delete(e.key.toLowerCase());
+    // A keyup that happens while the window/tab isn't focused never arrives,
+    // so drop everything held when focus leaves, or the camera keeps flying.
+    const release = () => pressed.current.clear();
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
+    window.addEventListener("blur", release);
+    document.addEventListener("visibilitychange", release);
     return () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", release);
+      document.removeEventListener("visibilitychange", release);
     };
   }, []);
 
