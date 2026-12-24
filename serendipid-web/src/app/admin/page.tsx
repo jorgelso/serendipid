@@ -5,6 +5,7 @@ import CheckBatchesButton from "@/components/CheckBatchesButton";
 import EloquenceScoring from "@/components/EloquenceScoring";
 import RefreshButton from "@/components/RefreshButton";
 import StuckReels from "@/components/StuckReels";
+import VisionFailed from "@/components/VisionFailed";
 import type { ImportJob, InstagramExportPreview } from "@/types/domain";
 
 const POLL_INTERVAL_MS = 3000;
@@ -198,6 +199,8 @@ export default function AdminPage() {
       <EloquenceScoring />
 
       <StuckReels />
+
+      <VisionFailed />
 
       <div className="mb-6">
         <h2 className="text-sm font-bold text-ink-muted">Import</h2>

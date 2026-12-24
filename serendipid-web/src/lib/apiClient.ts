@@ -37,6 +37,7 @@ import type {
   StudyGuideResponse,
   StudyGuidesResponse,
   ViewHistoryEntry,
+  VisionFailedResponse,
 } from "@/types/domain";
 
 export class SerendipidApiError extends Error {
@@ -488,6 +489,17 @@ export async function bulkReanalyze(shortcodes: string[]): Promise<BulkReanalyze
   return request<BulkReanalyzeResponse>("/reanalyze/bulk", {
     method: "POST",
     body: { shortcodes },
+  });
+}
+
+// Posts flagged visual_failed (backend GET /vision-failed): the vision step
+// failed for at least one of their files, so they were saved without a
+// complete visual analysis. bulkReanalyze() on them redoes just that step.
+export async function fetchVisionFailedPosts(): Promise<VisionFailedResponse> {
+  return request<VisionFailedResponse>("/vision-failed", {
+    statusMessages: {
+      404: "The backend doesn't have this feature yet — restart it to load the new code.",
+    },
   });
 }
 

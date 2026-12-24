@@ -7,6 +7,10 @@ export interface Post {
   username: string;
   content_type: string;
   analyzed_at: string | null;
+  /** When the analyzers last ran in full against the current prompts. Null until a first analysis or a complete rescan under the backend version that added it. */
+  analyzers_current_at?: string | null;
+  /** 1 when the vision step failed for at least one of this post's files, so its visual analysis is missing or partial. Cleared by a successful rescan. */
+  visual_failed?: number;
   updated_at: string | null;
   post_date: string | null;
   // The real date this post was saved to Instagram — distinct from
@@ -460,6 +464,21 @@ export interface BulkReanalyzeResponse {
   rescored: string[];
   queued: string[];
   errors: { shortcode: string; error: string }[];
+}
+
+// Mirrors backend GET /vision-failed (light post columns).
+export interface VisionFailedPost {
+  shortcode: string;
+  url: string;
+  username: string;
+  title: string;
+  analyzed_at: string | null;
+}
+
+export interface VisionFailedResponse {
+  success: boolean;
+  count: number;
+  data: VisionFailedPost[];
 }
 
 export interface SearchSemanticHit {
