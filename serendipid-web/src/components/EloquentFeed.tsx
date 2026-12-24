@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { ClientPost } from "@/types/domain";
 import InfiniteFeed from "./InfiniteFeed";
 import ConfirmDialog from "./ConfirmDialog";
 
+// The page keys this component on filters + the export's fetch time, so all
+// of its state (selection, removed cards) resets together with the feed.
 interface EloquentFeedProps {
-  feedKey: string;
   initialPosts: ClientPost[];
   total: number;
   pageSize: number;
@@ -25,27 +25,34 @@ type ConfirmState = "idle" | "confirming" | "submitting" | "error";
 // Selection state lives here rather than in InfiniteFeed so it survives
 // "Load more" adding fresh posts to that component's own internal state.
 export default function EloquentFeed({
-  feedKey,
   initialPosts,
   total,
   pageSize,
   params,
   hidesApproved,
 }: EloquentFeedProps) {
-  const router = useRouter();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmState, setConfirmState] = useState<ConfirmState>("idle");
   const [message, setMessage] = useState<string | null>(null);
-  // Per-card review (EloquenceReviewButtons via PostCard): cards handle
-  // their own hide/collapse; this only tracks how many have left the
-  // server-side list so InfiniteFeed's next "Load more" offset stays right.
-  const [removedCount, setRemovedCount] = useState(0);
+  // Loaded posts that have left the server-side list, by shortcode (a set,
+  // so a card approved under "Unreviewed" and then bulk-rejected counts
+  // once). Its size is InfiniteFeed's removedCount, which keeps the next
+  // "Load more" offset right. Per-card review (EloquenceReviewButtons via
+  // PostCard) hides its own card; bulk-rejected ones are in `bulkHidden`.
+  const [removed, setRemoved] = useState<Set<string>>(new Set());
+  const [bulkHidden, setBulkHidden] = useState<Set<string>>(new Set());
+  const markRemoved = (shortcodes: Iterable<string>) =>
+    setRemoved((prev) => {
+      const next = new Set(prev);
+      for (const shortcode of shortcodes) next.add(shortcode);
+      return next;
+    });
   const eloquenceReview = {
-    onApproved: () => {
-      if (hidesApproved) setRemovedCount((n) => n + 1);
+    onApproved: (shortcode: string) => {
+      if (hidesApproved) markRemoved([shortcode]);
     },
-    onRejected: () => setRemovedCount((n) => n + 1),
+    onRejected: (shortcode: string) => markRemoved([shortcode]),
   };
 
   function toggleSelect(shortcode: string) {
@@ -74,8 +81,14 @@ export default function EloquentFeed({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Couldn't update these posts.");
+      // Drop the cards in place, like the per-card Reject, instead of
+      // router.refresh(): the route invalidated the export, so a refresh
+      // would remount the feed (its key includes the fetch time) and throw
+      // away every page loaded so far.
+      const rejected = Array.from(selected);
+      setBulkHidden((prev) => new Set([...prev, ...rejected]));
+      markRemoved(rejected);
       stopSelecting();
-      router.refresh();
     } catch (err) {
       setConfirmState("error");
       setMessage(err instanceof Error ? err.message : "Couldn't update these posts.");
@@ -106,7 +119,6 @@ export default function EloquentFeed({
       </div>
 
       <InfiniteFeed
-        key={feedKey}
         initialPosts={initialPosts}
         total={total}
         pageSize={pageSize}
@@ -115,7 +127,8 @@ export default function EloquentFeed({
         selectedShortcodes={selected}
         onToggleSelect={toggleSelect}
         eloquenceReview={eloquenceReview}
-        removedCount={removedCount}
+        removedCount={removed.size}
+        hiddenShortcodes={bulkHidden}
       />
 
       {(confirmState === "confirming" || confirmState === "submitting" || confirmState === "error") && (

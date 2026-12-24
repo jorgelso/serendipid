@@ -11,7 +11,7 @@ interface InfiniteFeedProps {
   pageSize: number;
   // Extra query params (category/collection filters) forwarded to /api/feed
   // when loading further pages, so "Load more" respects active filters.
-  params?: Record<string, string>;
+  params?: Record<string, string | string[]>;
   // Multi-select passthrough to PostCard, owned by the caller (e.g.
   // EloquentFeed.tsx) — selection state has to survive "Load more" adding
   // fresh posts, so it can't live inside this component's own state.
@@ -25,10 +25,21 @@ interface InfiniteFeedProps {
   };
   // How many already-loaded posts have since dropped out of the server-side
   // list (rejected, or approved while the "Unreviewed" filter is on). They
-  // stay in `posts` (the card hides itself) but must not count toward the
-  // next page's offset, or "Load more" skips that many posts.
+  // stay in `posts` (the card hides itself, or is listed in
+  // hiddenShortcodes) but must not count toward the next page's offset, or
+  // "Load more" skips that many posts. `total` is the count from before
+  // they left, so `posts.length < total` and the "N left" label stay right
+  // without adjusting for them.
   removedCount?: number;
+  // Loaded posts to stop rendering (bulk "mark as not eloquent"). The caller
+  // must count each of them in removedCount as well.
+  hiddenShortcodes?: Set<string>;
 }
+
+// `initialPosts` only seeds the state: later pages are appended client-side,
+// so a re-render with new props is ignored by design. Callers that need the
+// feed to restart (filters changed, or a router.refresh() after the export
+// was refetched) do it by changing this component's `key`.
 
 export default function InfiniteFeed({
   initialPosts,
@@ -40,6 +51,7 @@ export default function InfiniteFeed({
   onToggleSelect,
   eloquenceReview,
   removedCount = 0,
+  hiddenShortcodes,
 }: InfiniteFeedProps) {
   const [posts, setPosts] = useState(initialPosts);
   const [loading, setLoading] = useState(false);
@@ -54,8 +66,12 @@ export default function InfiniteFeed({
       const query = new URLSearchParams({
         offset: String(posts.length - removedCount),
         limit: String(pageSize),
-        ...params,
       });
+      // Array values become repeated keys (?category=a&category=b), so
+      // labels containing commas survive the round trip.
+      for (const [key, value] of Object.entries(params)) {
+        for (const v of Array.isArray(value) ? value : [value]) query.append(key, v);
+      }
       const res = await fetch(`/api/feed?${query.toString()}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Couldn't load more posts.");
@@ -75,7 +91,9 @@ export default function InfiniteFeed({
     }
   }
 
-  if (posts.length === 0) {
+  const visiblePosts = hiddenShortcodes ? posts.filter((p) => !hiddenShortcodes.has(p.shortcode)) : posts;
+
+  if (visiblePosts.length === 0 && !hasMore) {
     return (
       <p className="text-sm text-ink-muted py-10 text-center">Nothing here yet.</p>
     );
@@ -84,7 +102,7 @@ export default function InfiniteFeed({
   return (
     <div>
       <MasonryGrid>
-        {posts.map((post) => (
+        {visiblePosts.map((post) => (
           <PostCard
             key={post.shortcode}
             post={post}

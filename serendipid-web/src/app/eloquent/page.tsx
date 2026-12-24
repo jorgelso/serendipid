@@ -1,5 +1,5 @@
 import { SerendipidApiError } from "@/lib/apiClient";
-import { getExport } from "@/lib/cache";
+import { getCacheTimestamps, getExport } from "@/lib/cache";
 import { filterPosts, toDisplayPost } from "@/lib/posts";
 import type { ClientPost } from "@/types/domain";
 import Link from "next/link";
@@ -11,6 +11,7 @@ const PAGE_SIZE = 24;
 interface EloquentData {
   posts: ClientPost[];
   total: number;
+  fetchedAt: string | null;
 }
 
 type Reviewed = "" | "yes" | "no";
@@ -28,6 +29,7 @@ async function loadEloquentData(tutorial: "" | "yes" | "no", reviewed: Reviewed)
   return {
     posts: filtered.slice(0, PAGE_SIZE).map((p) => toDisplayPost(p)),
     total: filtered.length,
+    fetchedAt: getCacheTimestamps().exportFetchedAt,
   };
 }
 
@@ -87,8 +89,11 @@ export default async function EloquentPage(props: PageProps<"/eloquent">) {
 
       {data && data.total > 0 && (
         <EloquentFeed
-          // Same remount-on-filter-change trick as /browse — see its comment.
-          feedKey={`eloquent|${tutorial}|${reviewed}`}
+          // Same remount trick as /browse — see its comment. The key is on
+          // EloquentFeed itself, not just its inner InfiniteFeed, so a
+          // remount also resets the selection and removed-card bookkeeping
+          // that only make sense against the list they were built from.
+          key={`eloquent|${tutorial}|${reviewed}|${data.fetchedAt ?? ""}`}
           initialPosts={data.posts}
           total={data.total}
           pageSize={PAGE_SIZE}
