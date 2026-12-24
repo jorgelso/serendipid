@@ -958,6 +958,13 @@ export async function proxyBackendFile(
     const value = upstream.headers.get(name);
     if (value) out.set(name, value);
   }
-  if (!out.has("cache-control")) out.set("cache-control", "private, max-age=86400");
+  // The day-long default is for real files only. An error (a 404 for media
+  // that hasn't been downloaded yet, a 5xx) must not be remembered by the
+  // browser, or the file stays "missing" after it appears.
+  if (upstream.ok || upstream.status === 304) {
+    if (!out.has("cache-control")) out.set("cache-control", "private, max-age=86400");
+  } else {
+    out.set("cache-control", "no-store");
+  }
   return new Response(upstream.body, { status: upstream.status, headers: out });
 }
