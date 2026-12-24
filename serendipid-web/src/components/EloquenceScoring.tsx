@@ -2,14 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import EloquenceCandidatePicker from "./EloquenceCandidatePicker";
 import type { EloquenceCandidatesResponse, EloquenceScoringJob } from "@/types/domain";
 
 // Admin-panel front end for scripts/score_eloquence.py. Deliberately a
-// two-step flow rather than one "score" button: the candidate count is
-// shown first (GET /api/eloquence-scoring/candidates), then the user picks
-// how many of them to spend LLM calls on — a typed number, or all of them —
-// because a first run against a big library can easily be 1000+ posts and
-// nobody wants to commit to that in one click.
+// two-step flow rather than one "score" button: the candidates are listed
+// first (GET /api/eloquence-scoring/candidates) and shown as cards
+// (EloquenceCandidatePicker), and the user picks which ones to spend LLM
+// calls on and which to mark not eloquent without scoring.
 //
 // Progress is polled from the backend's in-memory job (see api.py's
 // _eloquence_score_job) rather than streamed. In ANALYSIS_MODE=batch the
@@ -17,7 +17,17 @@ import type { EloquenceCandidatesResponse, EloquenceScoringJob } from "@/types/d
 // verdicts then land via "Check batches", which is why that case gets its
 // own hint below.
 const POLL_INTERVAL_MS = 3000;
-const DEFAULT_LIMIT = 50;
+
+async function fetchCandidates(force: boolean): Promise<EloquenceCandidatesResponse> {
+  const res = await fetch(`/api/eloquence-scoring/candidates?force=${force}`);
+  const data: EloquenceCandidatesResponse & { error?: string } = await res.json();
+  if (!res.ok) throw new Error(data.error ?? "Could not load candidates.");
+  // Backend and web app are deployed separately.
+  if (!Array.isArray(data.shortcodes)) {
+    throw new Error("The backend doesn't list candidates yet. Update and restart it.");
+  }
+  return data;
+}
 
 function progressLabel(job: EloquenceScoringJob): string {
   if (job.analysis_mode === "batch") {
@@ -37,7 +47,7 @@ export default function EloquenceScoring() {
   // Starts true: the mount effect below fetches the first count.
   const [candidatesLoading, setCandidatesLoading] = useState(true);
 
-  const [limitInput, setLimitInput] = useState(String(DEFAULT_LIMIT));
+  const [listVersion, setListVersion] = useState(0);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
@@ -56,12 +66,10 @@ export default function EloquenceScoring() {
     setCandidatesLoading(true);
     setCandidatesError(null);
     try {
-      const res = await fetch(`/api/eloquence-scoring/candidates?force=${f}`);
-      const data: EloquenceCandidatesResponse & { error?: string } = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Could not count candidates.");
-      setCandidates(data);
+      setCandidates(await fetchCandidates(f));
+      setListVersion((v) => v + 1);
     } catch (err) {
-      setCandidatesError(err instanceof Error ? err.message : "Could not count candidates.");
+      setCandidatesError(err instanceof Error ? err.message : "Could not load candidates.");
     } finally {
       setCandidatesLoading(false);
     }
@@ -72,15 +80,12 @@ export default function EloquenceScoring() {
   // job in memory, so the readout survives navigating away and back.
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/eloquence-scoring/candidates?force=false")
-      .then(async (res) => {
-        const data: EloquenceCandidatesResponse & { error?: string } = await res.json();
-        if (cancelled) return;
-        if (!res.ok) throw new Error(data.error ?? "Could not count candidates.");
-        setCandidates(data);
+    fetchCandidates(false)
+      .then((data) => {
+        if (!cancelled) setCandidates(data);
       })
       .catch((err) => {
-        if (!cancelled) setCandidatesError(err instanceof Error ? err.message : "Could not count candidates.");
+        if (!cancelled) setCandidatesError(err instanceof Error ? err.message : "Could not load candidates.");
       })
       .finally(() => {
         if (!cancelled) setCandidatesLoading(false);
@@ -113,9 +118,10 @@ export default function EloquenceScoring() {
           setJob(data.data);
           if (data.data.status !== "running") {
             stopPolling();
-            // Verdicts have landed: re-count what's left, and refresh so
-            // the /eloquent feed's server-rendered data isn't stale.
-            loadCandidates(force);
+            // The candidate list is not reloaded here: scanned cards have
+            // already left it, and a reload would drop choices made while
+            // the job ran. "Reload list" does it on demand. Refresh so the
+            // /eloquent feed's server-rendered data isn't stale.
             router.refresh();
           }
         }
@@ -138,31 +144,30 @@ export default function EloquenceScoring() {
     await loadCandidates(next);
   }
 
-  async function start(limit: number | null) {
+  // Resolves to whether the job started, so the picker knows to drop the cards.
+  async function start(shortcodes: string[]): Promise<boolean> {
     setStarting(true);
     setStartError(null);
     try {
       const res = await fetch("/api/eloquence-scoring", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ limit, force }),
+        body: JSON.stringify({ shortcodes, force }),
       });
       const data: { data?: EloquenceScoringJob; error?: string } = await res.json();
       if (!res.ok || !data.data) throw new Error(data.error ?? "Could not start scoring.");
       setJob(data.data);
+      return true;
     } catch (err) {
       setStartError(err instanceof Error ? err.message : "Could not start scoring.");
+      return false;
     } finally {
       setStarting(false);
     }
   }
 
-  const candidateCount = candidates?.candidate_count ?? 0;
-  const parsedLimit = Number.parseInt(limitInput, 10);
-  const limitValid = Number.isInteger(parsedLimit) && parsedLimit >= 1;
   const running = job?.status === "running";
   const busy = starting || running || candidatesLoading;
-  const canStart = !busy && candidateCount > 0;
   const progressPct =
     job && job.total > 0 ? Math.min(100, Math.round((job.processed / job.total) * 100)) : 0;
 
@@ -184,15 +189,25 @@ export default function EloquenceScoring() {
         ) : candidates ? (
           <>
             <p className="text-sm text-ink">
-              <span className="font-display text-2xl font-semibold">{candidates.candidate_count}</span>{" "}
-              post{candidates.candidate_count === 1 ? "" : "s"} pass the criteria
-              {candidatesLoading && <span className="ml-2 text-xs text-ink-muted">(recounting…)</span>}
+              <span className="font-display text-2xl font-semibold">{candidates.shortcodes.length}</span>{" "}
+              reel{candidates.shortcodes.length === 1 ? "" : "s"} to review
+              <button
+                type="button"
+                onClick={() => loadCandidates(force)}
+                disabled={busy}
+                className="ml-3 text-xs font-bold text-ink-muted underline hover:text-coral-ink disabled:opacity-50"
+              >
+                {candidatesLoading ? "Reloading…" : "Reload list"}
+              </button>
             </p>
             <p className="mt-1 text-xs text-ink-muted">
               {candidates.total_over_threshold} over the length threshold
               {force ? "" : " and unscored"}
               {candidates.skipped_prefilter > 0 && <> · {candidates.skipped_prefilter} dropped by the filler-ratio pre-filter</>}
               {candidates.skipped_pending > 0 && <> · {candidates.skipped_pending} already in a pending batch</>}
+              {candidates.candidate_count > candidates.shortcodes.length && (
+                <> · {candidates.candidate_count - candidates.shortcodes.length} not shown (hidden, sensitive or being scored)</>
+              )}
               {" · "}mode: {candidates.analysis_mode}
             </p>
           </>
@@ -213,34 +228,16 @@ export default function EloquenceScoring() {
         </span>
       </label>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 text-sm text-ink">
-          Score the first
-          <input
-            type="number"
-            min={1}
-            max={Math.max(1, candidateCount)}
-            value={limitInput}
-            disabled={busy}
-            onChange={(e) => setLimitInput(e.target.value)}
-            className="w-24 rounded-full border border-line bg-surface px-3 py-2 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-coral disabled:opacity-50"
-          />
-        </label>
-        <button
-          onClick={() => start(Math.min(parsedLimit, candidateCount))}
-          disabled={!canStart || !limitValid}
-          className="rounded-full bg-coral px-5 py-2 text-sm font-bold text-white hover:opacity-90 transition-opacity disabled:opacity-50"
-        >
-          {starting ? "Starting…" : `Score ${limitValid ? Math.min(parsedLimit, candidateCount) : "…"}`}
-        </button>
-        <button
-          onClick={() => start(null)}
-          disabled={!canStart}
-          className="rounded-full border border-line px-5 py-2 text-sm font-bold text-ink-muted hover:text-coral-ink hover:border-coral transition-colors disabled:opacity-50"
-        >
-          Score all {candidateCount}
-        </button>
-      </div>
+      {candidates && (
+        <EloquenceCandidatePicker
+          // A new list or a different mode starts from a clean slate.
+          key={listVersion}
+          shortcodes={candidates.shortcodes}
+          disabled={candidatesLoading}
+          scanDisabled={starting || running}
+          onScan={start}
+        />
+      )}
 
       {startError && (
         <p className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">

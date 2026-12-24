@@ -42,6 +42,9 @@ interface PostCardProps {
     onApproved: (shortcode: string) => void;
     onRejected: (shortcode: string) => void;
   };
+  // Extra controls at the bottom of the card (the admin panel's scan/reject
+  // choice in EloquenceCandidatePicker.tsx).
+  footer?: React.ReactNode;
 }
 
 export default function PostCard({
@@ -51,6 +54,7 @@ export default function PostCard({
   selected,
   onToggleSelect,
   eloquenceReview,
+  footer,
 }: PostCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [reviewed, setReviewed] = useState<"approved" | "rejected" | null>(null);
@@ -193,6 +197,8 @@ export default function PostCard({
             }}
           />
         )}
+
+        {footer}
       </div>
 
       {modalOpen && <PostModal post={post} onClose={() => setModalOpen(false)} />}

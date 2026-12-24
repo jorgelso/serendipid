@@ -270,6 +270,9 @@ export interface EloquenceCandidatesResponse {
   length_threshold: number;
   force: boolean;
   candidate_count: number;
+  // The candidates that can be shown and hand-picked. Leaves out
+  // hidden/sensitive posts and those the running job already has.
+  shortcodes: string[];
   total_over_threshold: number;
   skipped_pending: number;
   skipped_prefilter: number;

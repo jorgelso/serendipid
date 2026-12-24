@@ -572,8 +572,8 @@ export async function fetchEloquenceOverrides(): Promise<EloquenceOverridesRespo
 
 // Admin-panel eloquence scoring (the web equivalent of running
 // scripts/score_eloquence.py): preview how many posts pass the criteria,
-// then score only the first `limit` of them (null = all) in a backend
-// background job that's polled via fetchEloquenceScoringStatus().
+// then score the hand-picked `shortcodes` in a backend background job that's
+// polled via fetchEloquenceScoringStatus().
 export async function fetchEloquenceCandidates(force: boolean): Promise<EloquenceCandidatesResponse> {
   return request<EloquenceCandidatesResponse>("/eloquence/candidates", {
     params: { force: String(force) },
@@ -581,7 +581,7 @@ export async function fetchEloquenceCandidates(force: boolean): Promise<Eloquenc
 }
 
 export async function startEloquenceScoring(options: {
-  limit: number | null;
+  shortcodes: string[];
   force: boolean;
 }): Promise<{ success: boolean; data: EloquenceScoringJob }> {
   return request<{ success: boolean; data: EloquenceScoringJob }>("/eloquence/score", {
