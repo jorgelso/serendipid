@@ -142,7 +142,7 @@ VISION_PROMPT = """Analyze these image/video frames from an Instagram post in de
 Be thorough and specific rather than concise. If this appears to be instructional content (tutorial, recipe, itinerary, how-to, review), prioritize capturing every distinct step and specific detail over a general summary. Only report what is actually visible — do not guess or invent details you cannot see in the frames."""
 
 
-def analyze(file_path: str) -> None:
+def analyze(file_path: str) -> bool:
     """Analyze a video or image file and print structured results."""
 
     print("=" * 70)
@@ -153,15 +153,15 @@ def analyze(file_path: str) -> None:
     path = Path(file_path)
     if not path.exists():
         print(f"❌ File not found: {file_path}")
-        return
+        return False
     if path.is_dir():
         print("❌ Provide a file, not a folder")
-        return
+        return False
 
     suffix = path.suffix.lower()
     if suffix not in (".mp4", ".avi", ".mov", ".mkv", ".jpg", ".jpeg", ".png", ".gif"):
         print(f"❌ Unsupported file type: {suffix}")
-        return
+        return False
 
     print(f"📹 File: {path.name}")
     print()
@@ -176,14 +176,14 @@ def analyze(file_path: str) -> None:
         images_b64 = extract_frames(str(path), max_frames=max_frames)
         if not images_b64:
             print("❌ Could not extract any frames from video")
-            return
+            return False
     else:
         print("🖼️  Loading image...")
         try:
             images_b64 = [image_to_b64(str(path))]
         except Exception as e:
             print(f"❌ Could not load image: {e}")
-            return
+            return False
 
     # Send to vision model via router
     print()
@@ -195,7 +195,11 @@ def analyze(file_path: str) -> None:
         result = router.analyze_images(VISION_PROMPT, images_b64)
     except RuntimeError as e:
         print(f"❌ Vision analysis failed: {e}")
-        return
+        return False
+
+    if not result or not str(result).strip():
+        print("❌ Vision analysis failed: model returned an empty response")
+        return False
 
     print("=" * 70)
     print("📊 VISUAL ANALYSIS RESULTS")
@@ -209,6 +213,7 @@ def analyze(file_path: str) -> None:
     print("=" * 70)
     print("✅ Done!")
     print("=" * 70)
+    return True
 
 
 def main():
@@ -223,10 +228,15 @@ def main():
 
     file_path = file_path.strip('"').strip("'").strip()
 
-    if file_path:
-        analyze(file_path)
-    else:
+    # Exit non-zero on any failure: main.py and scripts/rescan_post.py treat
+    # exit 0 as "stdout holds a real analysis" and store it. Exiting 0 after
+    # printing an error got that error text saved as the post's
+    # visual_analysis.
+    if not file_path:
         print("❌ No path provided!")
+        sys.exit(1)
+    if not analyze(file_path):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

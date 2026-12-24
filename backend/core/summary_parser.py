@@ -21,7 +21,10 @@ from core.languages import language_prompt, parse_languages
 def _extract_section(output: str, marker: str) -> str:
     """Extract the content after a section marker, stopping at the next divider."""
     if marker not in output:
-        return output[:2000]
+        # No marker means the analyzer never printed a result section (it
+        # failed, or printed only its banner). Returning the raw output here
+        # used to get error text stored as the analysis itself.
+        return ""
     after = output.split(marker, 1)[1]
     lines = after.split("\n")
     content_lines = []

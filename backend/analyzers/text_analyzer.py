@@ -94,7 +94,7 @@ def main():
 
     if not file_path:
         print("❌ No path provided!")
-        return
+        sys.exit(1)
 
     print()
     result = analyze_text(file_path)
@@ -117,7 +117,10 @@ def main():
         print("-" * 70)
         print()
     else:
+        # Non-zero so the caller doesn't store this error text as the post's
+        # text_analysis (exit 0 means "stdout holds a real analysis").
         print(f"❌ Error: {result['error']}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
