@@ -160,6 +160,36 @@ CATEGORY: {category_str}
 {IMPORTANCE_PROMPT}"""
 
 
+_THINK_BLOCK = re.compile(r'<think>.*?</think>', re.DOTALL | re.IGNORECASE)
+# In order of trust: the mandated "<number>: <justification>" at the very
+# start (allowing markdown/quote decoration), then "4/5" or "4 out of 5",
+# then a labelled score ("Rating (1-5): 4"), then a lone digit that isn't
+# part of a range, a decimal or a larger number.
+_SCORE_PATTERNS = (
+    re.compile(r'^[\s*_`"\'#>(\[]*([1-5])(?!\d|[.\-/]\d)'),
+    re.compile(r'(?<![\d.\-/])([1-5])\s*(?:/|out of)\s*5(?![\d.])', re.IGNORECASE),
+    re.compile(r'(?:rating|score|importance)\b[^\n]*?[:=]\s*[*_`]*([1-5])(?!\d|[.\-/]\d)', re.IGNORECASE),
+    re.compile(r'(?<![\d\-/])(?<!\d\.)([1-5])(?!\d|[.\-/]\d)'),
+)
+
+
+def _find_score(raw: str):
+    """Locate the 1-5 score in a model's reply. Returns (score, text after
+    it) or (None, None).
+
+    The old rule was "the first digit 1-5 anywhere", which read
+    "Rating (1-5): 4" as 1 and, when a reasoning model answered the
+    fallback call, took a digit from inside its <think> block."""
+    if not raw:
+        return None, None
+    text = _THINK_BLOCK.sub('', raw).strip()
+    for pattern in _SCORE_PATTERNS:
+        m = pattern.search(text)
+        if m:
+            return int(m.group(1)), text[m.end():]
+    return None, None
+
+
 def parse_importance(raw: str):
     """Parse a raw IMPORTANCE field into an int 1-5, or None if absent/unparseable.
 
@@ -167,26 +197,21 @@ def parse_importance(raw: str):
     a number followed by ": <justification>" (e.g.
     "4: solid technique but only partially explained").
     """
-    if not raw:
-        return None
-    m = re.search(r'[1-5]', raw)
-    return int(m.group(0)) if m else None
+    return _find_score(raw)[0]
 
 
 def parse_importance_reason(raw: str):
-    """Parse the justification text that follows the leading 1-5 digit, or
-    None if there's no score to anchor on or nothing follows it.
+    """Parse the justification text that follows the score, or None if
+    there's no score to anchor on or nothing follows it.
 
     Expects IMPORTANCE_PROMPT's mandated "<number>: <justification>" format
     but tolerates a missing/different separator by taking whatever text
-    follows the first digit, stripped of leading punctuation/whitespace.
+    follows the score, stripped of leading punctuation/whitespace.
     """
-    if not raw:
+    score, rest = _find_score(raw)
+    if score is None:
         return None
-    m = re.search(r'[1-5]', raw)
-    if not m:
-        return None
-    reason = raw[m.end():].strip().lstrip(':-–—.,) ').strip()
+    reason = rest.strip().lstrip('*_`:-–—.,) ').strip()
     return reason or None
 
 
