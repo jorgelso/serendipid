@@ -299,6 +299,16 @@ export default function AdminPage() {
                   <> {preview.posts_with_known_date} of them have a known save date.</>
                 )}
               </p>
+              {preview.posts_to_import != null && (
+                <p className="mt-1 text-xs text-ink">
+                  {preview.posts_to_import} new post(s) to import
+                  <span className="text-ink-muted">
+                    {" "}
+                    ({preview.posts_already_saved ?? 0} already in your library
+                    {preview.posts_deleted ? `, ${preview.posts_deleted} deleted by you` : ""}).
+                  </span>
+                </p>
+              )}
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <select

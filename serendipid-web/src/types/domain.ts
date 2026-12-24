@@ -186,6 +186,13 @@ export interface InstagramExportPreview {
   // uploaded at preview time — how many of total_unique_posts already have
   // a known real save date in it.
   posts_with_known_date?: number;
+  // How much of the export is new work. Already-saved posts are skipped and
+  // deleted ones are never re-imported, so posts_to_import is the number the
+  // import job actually downloads and analyzes. Optional: absent from a
+  // backend that predates these fields.
+  posts_already_saved?: number;
+  posts_deleted?: number;
+  posts_to_import?: number;
   // The backend config's priority_folder (core/app_config.py) — preselected
   // in the priority-folder dropdown when the export contains it.
   default_priority_folder?: string | null;
