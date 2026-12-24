@@ -9,7 +9,7 @@ import { UMAP } from "umap-js";
 import type { Post, Theme, VectorSpaceColorSlot, VectorSpacePoint } from "@/types/domain";
 import { centroid, dot } from "./clustering";
 import { classifyMedia } from "./media";
-import { resolveMediaUrls } from "./posts";
+import { resolveMediaUrls, thumbnailProxyUrl } from "./posts";
 
 // A fixed seed keeps the layout stable across recomputes (cache invalidation
 // after an edit/reanalyze) instead of the whole scene jumping every time —
@@ -371,7 +371,9 @@ export function computeVectorSpaceLayout(
       // post.thumbnail directly — that field can be a data: URI with the
       // whole image inlined as base64, which would balloon this payload to
       // tens of MB across a few hundred points.
-      thumbnail: post.thumbnail ? `/api/thumbnail/${post.shortcode}` : null,
+      // Versioned so a re-analysis busts the browser's copy; cache.ts's
+      // getDerivedSignatures() hashes the same version.
+      thumbnail: post.thumbnail ? thumbnailProxyUrl(post) : null,
       videoUrl,
       // glowScale: glowScales[i], // disabled — see computeGlowScales' comment above
     };

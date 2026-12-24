@@ -1,13 +1,68 @@
 import type { ChangelogResponse, ClientPost, Collection, Post, SearchSemanticHit } from "@/types/domain";
 
+// The mime type of a stored data: thumbnail comes from analyzing external
+// content — not something to trust verbatim as a same-origin Content-Type.
+// Restricted to actual raster image types (no SVG).
+const PROXYABLE_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/avif"]);
+
+/** Splits a base64 `data:image/...` URI into its mime type and payload, or
+ * returns null for anything /api/thumbnail/[shortcode] can't serve as bytes
+ * (not base64, or not one of the allowed image types). Shared by that route
+ * and resolveThumbnailUrl() so a URL is only pointed at the route when the
+ * route can answer it. Parses the header by hand: these strings run to
+ * megabytes, so no regex over the whole value. */
+export function parseImageDataUri(value: string): { mimeType: string; base64: string } | null {
+  if (!value.startsWith("data:")) return null;
+  const comma = value.indexOf(",");
+  if (comma === -1) return null;
+  // "image/jpeg;base64", possibly with parameters in between.
+  const parts = value.slice("data:".length, comma).split(";");
+  const mimeType = parts[0].trim().toLowerCase();
+  if (parts.length < 2 || parts[parts.length - 1].trim().toLowerCase() !== "base64") return null;
+  if (!PROXYABLE_IMAGE_TYPES.has(mimeType)) return null;
+  return { mimeType, base64: value.slice(comma + 1) };
+}
+
+/** Cache-busting token for a post's proxied thumbnail. updated_at is bumped
+ * whenever the backend rewrites the analysis row (a re-analysis, which is
+ * what replaces the thumbnail), not by ratings/review flags. */
+export function thumbnailVersion(post: { updated_at?: string | null; analyzed_at?: string | null }): string {
+  return post.updated_at ?? post.analyzed_at ?? "";
+}
+
+/** `/api/thumbnail/{shortcode}?v=...` — the short URL for a post's thumbnail.
+ * The route caches a versioned URL for a long time, so the version must
+ * change when the thumbnail does (see thumbnailVersion()). */
+export function thumbnailProxyUrl(post: {
+  shortcode: string;
+  updated_at?: string | null;
+  analyzed_at?: string | null;
+}): string {
+  const version = thumbnailVersion(post);
+  const base = `/api/thumbnail/${encodeURIComponent(post.shortcode)}`;
+  return version ? `${base}?v=${encodeURIComponent(version)}` : base;
+}
+
 /** Thumbnails may be a full external URL, a data: URI, or a relative
  * /static/... path on the backend. Backend files require the API key, so a
  * relative path is rewritten to this app's own proxy route
  * (src/app/api/backend-static/[...path]/route.ts), which checks the session
- * and adds the key server-side. */
-export function resolveThumbnailUrl(thumbnail: string | null | undefined): string | null {
+ * and adds the key server-side.
+ *
+ * A data: URI is the whole image inlined as base64. When `post` is given
+ * (it must be a post present in the cached /export, which is what
+ * /api/thumbnail/[shortcode] reads) it is replaced by that route's short URL
+ * so the bytes aren't shipped inside every feed payload; without `post`, or
+ * for a data URI the route can't serve, it is returned as is. */
+export function resolveThumbnailUrl(
+  thumbnail: string | null | undefined,
+  post?: { shortcode: string; updated_at?: string | null; analyzed_at?: string | null }
+): string | null {
   if (!thumbnail) return null;
-  if (thumbnail.startsWith("http://") || thumbnail.startsWith("https://") || thumbnail.startsWith("data:image/")) {
+  if (thumbnail.startsWith("data:image/")) {
+    return post && post.shortcode && parseImageDataUri(thumbnail) ? thumbnailProxyUrl(post) : thumbnail;
+  }
+  if (thumbnail.startsWith("http://") || thumbnail.startsWith("https://")) {
     return thumbnail;
   }
   if (thumbnail.startsWith("/static/")) {
@@ -36,12 +91,14 @@ export function resolveMediaUrls(mediaUrls: string[]): string[] {
 
 /** Strips any embedding and resolves the thumbnail + media URLs to this
  * app's proxy routes in one step: the shape every post should be in by the
- * time it reaches a client component. */
+ * time it reaches a client component. Only for posts taken from the cached
+ * /export: an inline data: thumbnail becomes /api/thumbnail/{shortcode},
+ * which looks the post up there. */
 export function toDisplayPost(post: Post): ClientPost {
   const client = toClientPost(post);
   return {
     ...client,
-    thumbnail: resolveThumbnailUrl(client.thumbnail),
+    thumbnail: resolveThumbnailUrl(client.thumbnail, client),
     media_urls: resolveMediaUrls(client.media_urls),
   };
 }
@@ -404,7 +461,12 @@ export function mergeSearchHitsWithPosts(
       summary: hit.summary ?? base.summary,
       tags: hit.tags ?? base.tags,
       category: hit.category ?? base.category,
-      thumbnail: resolveThumbnailUrl(hit.thumbnail ?? base.thumbnail),
+      // Proxied only when the export has this post and its own thumbnail (the
+      // proxy route serves from the export); a hit the export doesn't know
+      // keeps whatever the search response carried.
+      thumbnail: full?.thumbnail
+        ? resolveThumbnailUrl(full.thumbnail, full)
+        : resolveThumbnailUrl(hit.thumbnail ?? base.thumbnail),
       media_urls: resolveMediaUrls(base.media_urls),
       similarity: hit.similarity,
     };
