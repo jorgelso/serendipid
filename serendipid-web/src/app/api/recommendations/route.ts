@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SerendipidApiError } from "@/lib/apiClient";
 import { getExport } from "@/lib/cache";
 import { toDisplayPost } from "@/lib/posts";
 import { getRecommendations } from "@/lib/recommendations";
 import type { Post, RecommendationStrategy, RecommendationsResponse } from "@/types/domain";
+import { errorResponse } from "@/lib/routeError";
 
 const DEFAULT_LIMIT = 12;
 const MAX_LIMIT = 50;
@@ -37,12 +37,10 @@ export async function GET(request: NextRequest) {
       coldStart: result.coldStart,
       count: hydrated.length,
       posts: hydrated,
+      reasons: Object.fromEntries(result.items.map((item) => [item.shortcode, item.reason])),
     };
     return NextResponse.json(response);
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }

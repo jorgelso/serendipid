@@ -20,6 +20,7 @@ import type {
   ExportPayload,
   ImportJob,
   InstagramExportPreview,
+  RecommendationImpressionEntry,
   ManualUploadResponse,
   AnalysisOutcomeHeader,
   ManualUploadResult,
@@ -744,6 +745,39 @@ interface StudyGuideReelHistoryResponse {
 
 export async function fetchStudyGuideReelHistory(limit = 20000): Promise<StudyGuideReelHistoryResponse> {
   return request<StudyGuideReelHistoryResponse>("/study-guide-reel-history", { params: { limit } });
+}
+
+interface RecommendationImpressionsResponse {
+  success: boolean;
+  count: number;
+  data: RecommendationImpressionEntry[];
+}
+
+// Which posts the Home rail has shown, newest first. A backend that predates
+// the route (404) simply has no impressions yet — the engine must keep
+// working against it, so that case is an empty list rather than an error.
+export async function fetchRecommendationImpressions(limit = 20000): Promise<RecommendationImpressionEntry[]> {
+  try {
+    const res = await request<RecommendationImpressionsResponse>("/recommendations/impressions", {
+      params: { limit },
+    });
+    return res.data;
+  } catch (err) {
+    if (err instanceof SerendipidApiError && err.status === 404) return [];
+    throw err;
+  }
+}
+
+// Fire-and-forget from the Home rail / the rediscovery page once it has
+// rendered its picks.
+export async function logRecommendationImpressions(
+  shortcodes: string[],
+  surface: "home" | "rediscovery" = "home"
+): Promise<{ success: boolean; recorded: number }> {
+  return request<{ success: boolean; recorded: number }>("/recommendations/impressions", {
+    method: "POST",
+    body: { shortcodes, surface },
+  });
 }
 
 // Fire-and-forget from the frontend's view-tracking hook — a failure here

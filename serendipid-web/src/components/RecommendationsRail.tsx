@@ -19,6 +19,7 @@ const RAIL_LIMIT = 12;
 export default function RecommendationsRail() {
   const [strategy, setStrategy] = useState<RecommendationStrategy>("hybrid");
   const [posts, setPosts] = useState<ClientPost[]>([]);
+  const [reasons, setReasons] = useState<Record<string, string>>({});
   const [coldStart, setColdStart] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Derived, not its own setState — "loading" is just "the strategy we last
@@ -35,8 +36,20 @@ export default function RecommendationsRail() {
         const data = await res.json();
         if (cancelled) return;
         if (!res.ok) throw new Error(data.error ?? "Couldn't load recommendations.");
-        setPosts(data.posts ?? []);
+        const shown: ClientPost[] = data.posts ?? [];
+        setPosts(shown);
+        setReasons(data.reasons ?? {});
         setColdStart(Boolean(data.coldStart));
+        // Tell the engine what was shown, so picks that keep being skipped
+        // make room for others on later days. Not for the cold-start
+        // fallback, which isn't a recommendation. Best-effort.
+        if (!data.coldStart && shown.length > 0) {
+          fetch("/api/recommendations/impressions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ shortcodes: shown.map((p) => p.shortcode) }),
+          }).catch(() => {});
+        }
         setError(null);
         setLoadedStrategy(strategy);
       })
@@ -88,7 +101,14 @@ export default function RecommendationsRail() {
       ) : (
         <MasonryGrid>
           {posts.map((post) => (
-            <PostCard key={post.shortcode} post={post} />
+            <div key={post.shortcode} className="flex min-w-0 flex-col gap-1.5">
+              {!coldStart && reasons[post.shortcode] && (
+                <p className="truncate px-1 text-[11px] text-ink-muted" title={reasons[post.shortcode]}>
+                  {reasons[post.shortcode]}
+                </p>
+              )}
+              <PostCard post={post} />
+            </div>
           ))}
         </MasonryGrid>
       )}

@@ -76,6 +76,9 @@ export interface Post {
   // (src/lib/recommendations.ts) alongside implicit view/search signals.
   enjoyment_rating: RatingTier;
   perceived_importance_rating: RatingTier;
+  // When either rating was last set. Null for an unrated post; absent from a
+  // backend that predates the column (the engine then doesn't fade it).
+  rated_at?: string | null;
   // Manual "come back to this" flag (serendipid-web's /boards pages) — false
   // by default. Distinct from every AI-scored signal above: it's a plain
   // user override that replaces the "already seen" (view-history-derived)
@@ -585,15 +588,28 @@ export interface StudyGuideReelHistoryEntry {
   opened_at: string | null;
 }
 
-export type RecommendationStrategy = "cluster" | "vector" | "hybrid";
+// Mirrors backend's GET /recommendations/impressions — one row per post per
+// day the Home rail showed it. Feeds the recommendation engine only.
+export interface RecommendationImpressionEntry {
+  shortcode: string;
+  shown_at: string;
+  // Which feed showed it. Absent from a backend that predates the field.
+  surface?: "home" | "rediscovery";
+}
 
-// src/app/api/recommendations/route.ts's response shape.
+// The Home rail's three scorers, plus the /rediscovery page's.
+export type RecommendationStrategy = "cluster" | "vector" | "hybrid" | "rediscovery";
+
+// Response shape of src/app/api/recommendations/route.ts and
+// src/app/api/rediscovery/route.ts.
 export interface RecommendationsResponse {
   success: boolean;
   strategy: RecommendationStrategy;
   coldStart: boolean;
   count: number;
   posts: ClientPost[];
+  // shortcode -> why it was picked ("Because you watched …"), shown on the card.
+  reasons: Record<string, string>;
 }
 
 // Mirrors backend/core/database.py's study_guides table (backend/core/
