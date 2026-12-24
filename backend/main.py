@@ -448,6 +448,11 @@ def main():
     source_hashtags: list = []
     date_saved = None
     media_folder = None
+    # --force (POST /analyze force=true): re-analyze a post that already has
+    # a row. Skips the cache short-circuit below; the existing row is only
+    # replaced when db.save_analysis()'s upsert runs at the very end, so a
+    # blocked download or failed analysis leaves it exactly as it was.
+    force = False
     if len(sys.argv) > 1:
         instagram_url = sys.argv[1]
         print(f"📎 Link: {instagram_url}")
@@ -465,6 +470,9 @@ def main():
             elif sys.argv[i] == "--media-folder" and i + 1 < len(sys.argv):
                 media_folder = sys.argv[i + 1]
                 i += 2
+            elif sys.argv[i] == "--force":
+                force = True
+                i += 1
             else:
                 i += 1
     else:
@@ -496,9 +504,17 @@ def main():
     print_section("🔍 Step 2: Checking Cache")
     
     db = get_db()
-    cached = db.check_cache(shortcode) if db.is_connected() else None
-    
-    if cached:
+    if not db.is_connected():
+        # Without a database the result can't be saved. Stop before the
+        # download and the AI calls rather than paying for an analysis that
+        # ends in "Analysis not saved".
+        print("❌ Database is not available — not starting the analysis.")
+        sys.exit(1)
+    cached = db.check_cache(shortcode)
+
+    if cached and force:
+        print("🔄 Found in cache, but --force was given - re-analyzing (existing row kept until the new one is saved)")
+    elif cached:
         print(f"✓ Found in cache! (Analyzed on {cached.get('analyzed_at', 'unknown')})")
         print(f"  Returning cached result...\n")
         
