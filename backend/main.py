@@ -79,18 +79,18 @@ def generate_final_summary(results, instagram_url, source_caption="", source_has
 
     prompt = build_final_summary_prompt(results, instagram_url, source_caption, source_hashtags)
 
-    try:
-        print("🤖 Generating comprehensive summary with AI...")
-        router = get_router()
-        summary = router.generate_text(prompt)
+    # Failures propagate (as RuntimeError) instead of being returned as the
+    # "summary": the caller would otherwise parse the error text, save an
+    # untitled post and mark the item done, and every later /analyze for it
+    # would be served that broken row from cache.
+    print("🤖 Generating comprehensive summary with AI...")
+    router = get_router()
+    summary = router.generate_text(prompt)
 
-        if not summary:
-            summary = "Unable to generate comprehensive summary."
+    if not summary or not summary.strip():
+        raise RuntimeError("Summary model returned an empty response")
 
-        return summary, router.last_model_used
-
-    except Exception as e:
-        return f"Error generating summary: {e}\n\nRaw data available in individual analysis sections above.", None
+    return summary, router.last_model_used
 
 
 def score_importance(title, summary_text, tags, category, username):
@@ -920,13 +920,34 @@ def main():
         # Final comprehensive summary
         print_header("✅ GENERATING COMPREHENSIVE SUMMARY")
 
-        final_summary, model_used = generate_final_summary(results, instagram_url, source_caption, source_hashtags)
-    
+        try:
+            final_summary, model_used = generate_final_summary(results, instagram_url, source_caption, source_hashtags)
+        except Exception as e:
+            # No summary means no post worth saving. Keep the media, and
+            # schedule a retry when every provider was merely unavailable
+            # (quota / rate limit / all models down), same as the YouTube
+            # and webpage paths; anything else is a hard failure.
+            print(f"❌ Summary generation failed: {e}")
+            relocate_to_media_store(download_folder, shortcode)
+            err = str(e)
+            if _is_quota_error(err) or "all text models failed" in err.lower():
+                db.queue_for_retry(shortcode, instagram_url, 'instagram', 'summary_unavailable', retry_hours=6)
+                print("⏰ Queued for retry in 6 hours.")
+                sys.exit(2)
+            sys.exit(1)
+
         print_section("📋 FINAL REPORT")
         print(final_summary)
     
         # Extract structured data from summary for database
         title, summary_text, tags, music, category, language = parse_summary(final_summary)
+
+        if not title and not summary_text:
+            # The model answered, but not in a shape parse_summary() could
+            # read. Saving this would cache an empty post.
+            print("❌ Summary could not be parsed (no title and no summary) — not saving.")
+            relocate_to_media_store(download_folder, shortcode)
+            sys.exit(1)
     
         # OVERRIDE LLM MUSIC WITH DIRECT SHAZAM OUTPUT TO PRESERVE LINKS
         music = apply_music_override(music, results.get('music_identification'))
