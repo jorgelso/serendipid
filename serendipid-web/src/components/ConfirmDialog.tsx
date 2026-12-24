@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
+import { useId } from "react";
+import Modal from "./Modal";
 
 interface ConfirmDialogProps {
   title: string;
@@ -14,9 +14,9 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-// Generic confirm-before-destructive-action dialog — built on PostModal's
-// exact portal/backdrop/Escape/click-outside structure since nothing else in
-// this codebase had a confirm pattern before delete/bulk-rescan needed one.
+// Generic confirm-before-destructive-action dialog, on the shared Modal
+// shell. While `busy`, Escape and click-outside are disabled along with the
+// buttons, so a submission in flight can't be dismissed from under itself.
 export default function ConfirmDialog({
   title,
   message,
@@ -27,50 +27,37 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  useEffect(() => {
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape" && !busy) onCancel();
-    }
-    document.addEventListener("keydown", handleKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", handleKey);
-      document.body.style.overflow = "";
-    };
-  }, [onCancel, busy]);
+  const titleId = useId();
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4"
-      onClick={() => !busy && onCancel()}
+  return (
+    <Modal
+      onClose={onCancel}
+      dismissible={!busy}
+      labelledBy={titleId}
+      panelClassName="w-full max-w-sm rounded-3xl bg-surface p-5"
     >
-      <div
-        className="w-full max-w-sm rounded-3xl bg-surface p-5"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 className="font-display font-semibold text-lg">{title}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-ink-muted">{message}</p>
+      <h2 id={titleId} className="font-display font-semibold text-lg">{title}</h2>
+      {/* pre-line: callers append an error after "\n\n". */}
+      <p className="mt-2 text-sm leading-relaxed text-ink-muted whitespace-pre-line">{message}</p>
 
-        <div className="mt-5 flex justify-end gap-2">
-          <button
-            onClick={onCancel}
-            disabled={busy}
-            className="rounded-full border border-line text-ink text-sm font-bold px-4 py-2 disabled:opacity-50"
-          >
-            {cancelLabel}
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={busy}
-            className={`rounded-full text-sm font-bold px-4 py-2 text-bg disabled:opacity-50 ${
-              danger ? "bg-danger" : "bg-ink"
-            }`}
-          >
-            {confirmLabel}
-          </button>
-        </div>
+      <div className="mt-5 flex justify-end gap-2">
+        <button
+          onClick={onCancel}
+          disabled={busy}
+          className="rounded-full border border-line text-ink text-sm font-bold px-4 py-2 disabled:opacity-50"
+        >
+          {cancelLabel}
+        </button>
+        <button
+          onClick={onConfirm}
+          disabled={busy}
+          className={`rounded-full text-sm font-bold px-4 py-2 text-bg disabled:opacity-50 ${
+            danger ? "bg-danger" : "bg-ink"
+          }`}
+        >
+          {confirmLabel}
+        </button>
       </div>
-    </div>,
-    document.body
+    </Modal>
   );
 }
