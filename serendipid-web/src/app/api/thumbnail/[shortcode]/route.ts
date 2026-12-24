@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SerendipidApiError } from "@/lib/apiClient";
-import { getExport } from "@/lib/cache";
-import { resolveThumbnailUrl } from "@/lib/posts";
+import { getPostByShortcode } from "@/lib/cache";
+import { parseImageDataUri, resolveThumbnailUrl } from "@/lib/posts";
+import { errorResponse } from "@/lib/routeError";
 
 // Post.thumbnail can be a data: URI with the image inlined as base64 (some
 // backends store it that way rather than a /static/... path) — see
@@ -10,20 +10,19 @@ import { resolveThumbnailUrl } from "@/lib/posts";
 // balloons the payload to tens of MB; this route is the fix, giving every
 // point a short, cacheable URL instead. /space's points carry
 // `/api/thumbnail/{shortcode}` and the actual bytes are only resolved here,
-// on request, per-image.
-const DATA_URI_RE = /^data:([^;]+);base64,(.+)$/;
+// on request, per-image. Feed/search payloads do the same for any post whose
+// thumbnail is a data: URI (resolveThumbnailUrl in src/lib/posts.ts).
+//
+// parseImageDataUri() (shared with resolveThumbnailUrl, so a URL only points
+// here when this route can answer it) accepts base64 data URIs of real raster
+// image types only; nosniff keeps a browser from reinterpreting the bytes.
 
-// The mime type comes from a stored thumbnail field populated by analyzing
-// external Instagram content — not something to trust verbatim as a
-// same-origin Content-Type. Restricted to actual image types, with nosniff
-// so a browser can't be coaxed into reinterpreting the bytes as anything else.
-const ALLOWED_IMAGE_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-]);
+// Every page sits behind the WEB_PASSWORD session, so responses are private.
+// Callers that build the URL with thumbnailProxyUrl() append ?v=<updated_at>,
+// which changes on re-analysis, so that copy can be kept for a long time; a
+// bare URL (boards, chat sources) has nothing to bust it and gets a short one.
+const VERSIONED_CACHE_CONTROL = "private, max-age=2592000, immutable";
+const UNVERSIONED_CACHE_CONTROL = "private, max-age=3600";
 
 export async function GET(
   request: NextRequest,
@@ -32,30 +31,27 @@ export async function GET(
   const { shortcode } = await params;
 
   try {
-    const { posts } = await getExport();
-    const post = posts.find((p) => p.shortcode === shortcode);
+    const post = await getPostByShortcode(shortcode);
     const thumbnail = post?.thumbnail;
     if (!thumbnail) {
       return NextResponse.json({ error: "No thumbnail for this post." }, { status: 404 });
     }
 
-    const dataMatch = thumbnail.match(DATA_URI_RE);
-    if (dataMatch) {
-      const [, rawMimeType, base64] = dataMatch;
-      const mimeType = rawMimeType.toLowerCase();
-      if (!ALLOWED_IMAGE_TYPES.has(mimeType)) {
+    if (thumbnail.startsWith("data:")) {
+      const parsed = parseImageDataUri(thumbnail);
+      if (!parsed) {
         return NextResponse.json({ error: "Unsupported thumbnail type." }, { status: 415 });
       }
-      const bytes = Buffer.from(base64, "base64");
+      const bytes = Buffer.from(parsed.base64, "base64");
       return new NextResponse(bytes, {
         headers: {
-          "Content-Type": mimeType,
+          "Content-Type": parsed.mimeType,
           "Content-Disposition": 'inline; filename="thumbnail"',
           "X-Content-Type-Options": "nosniff",
           "Content-Security-Policy": "default-src 'none'; sandbox",
-          // Thumbnails are stamped per-analysis, not mutated in place —
-          // safe to cache aggressively.
-          "Cache-Control": "public, max-age=31536000, immutable",
+          "Cache-Control": request.nextUrl.searchParams.has("v")
+            ? VERSIONED_CACHE_CONTROL
+            : UNVERSIONED_CACHE_CONTROL,
         },
       });
     }
@@ -66,9 +62,6 @@ export async function GET(
     }
     return NextResponse.redirect(new URL(resolved, request.url));
   } catch (err) {
-    if (err instanceof SerendipidApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
-    }
-    return NextResponse.json({ error: "Unexpected error." }, { status: 500 });
+    return errorResponse(err);
   }
 }
