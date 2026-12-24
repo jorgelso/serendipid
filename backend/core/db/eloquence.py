@@ -49,7 +49,13 @@ class EloquenceMixin:
         eloquent — calling this on a post that's already not eloquent is a
         genuine no-op, not a fresh "correction" worth logging again.
 
-        Returns 'overridden', 'already_not_eloquent', or 'not_found'.
+        A post the AI never scored (is_eloquent IS NULL) is rejected outright:
+        it gets the not-eloquent verdict, so it stops being a scoring
+        candidate, but nothing is logged because there is no AI verdict to
+        correct.
+
+        Returns 'overridden', 'rejected_unscored', 'already_not_eloquent',
+        or 'not_found'.
         """
         if not self.is_connected():
             return "not_found"
@@ -60,6 +66,13 @@ class EloquenceMixin:
             ).fetchone()
             if row is None:
                 return "not_found"
+            if row["is_eloquent"] is None:
+                self._conn.execute(
+                    "UPDATE analyses SET is_eloquent = 0, eloquence_rationale = ? WHERE shortcode = ?",
+                    ("Manually rejected before scoring: marked not eloquent from the web UI.", shortcode),
+                )
+                self._conn.commit()
+                return "rejected_unscored"
             if row["is_eloquent"] != 1:
                 return "already_not_eloquent"
 

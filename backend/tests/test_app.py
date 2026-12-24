@@ -199,3 +199,47 @@ def test_force_reanalyze_keeps_the_post_until_the_new_analysis_lands(client, aut
     assert response.status_code == 500
     assert seen == {"force": True, "still_there": True}
     assert db.check_cache(code)["enjoyment_rating"] == "loved"
+
+
+def test_eloquence_candidates_can_be_hand_picked_or_rejected(client, auth, db, monkeypatch):
+    import score_eloquence
+    from routes import eloquence
+
+    speech = "Every generation inherits questions that earlier ones left unanswered. " * 20
+    for sc in ("ELOQ1", "ELOQ2", "ELOQ3"):
+        make_post(db, sc, audio_transcription=speech)
+
+    def listed():
+        return set(client.get("/eloquence/candidates", headers=auth).json()["shortcodes"])
+
+    assert {"ELOQ1", "ELOQ2", "ELOQ3"} <= listed()
+
+    # Rejecting an unscored post stores a verdict but is not an AI correction.
+    res = client.post("/eloquence/override", headers=auth, json={"shortcodes": ["ELOQ1"]})
+    assert res.json()["updated"] == ["ELOQ1"]
+    assert db.check_cache("ELOQ1")["is_eloquent"] == 0
+    assert "ELOQ1" not in {o["shortcode"] for o in db.get_eloquence_overrides()}
+    assert "ELOQ1" not in listed()
+
+    scored, release, done = [], threading.Event(), threading.Event()
+
+    def fake_run(_db, candidates, on_result=None):
+        scored.extend(c["shortcode"] for c in candidates)
+        release.wait(5)
+        done.set()
+
+    monkeypatch.setattr(score_eloquence, "run_immediate", fake_run)
+    monkeypatch.setattr(eloquence, "_eloquence_score_job", None)
+    # ELOQ1 is no longer a candidate, so it is ignored.
+    res = client.post("/eloquence/score", headers=auth, json={"shortcodes": ["ELOQ2", "ELOQ1"]})
+    try:
+        assert res.status_code == 200
+        assert res.json()["data"]["total"] == 1
+        assert "ELOQ2" not in listed()  # held by the running job
+        assert "ELOQ3" in listed()
+    finally:
+        release.set()
+    assert done.wait(5)
+    assert scored == ["ELOQ2"]
+
+    assert client.post("/eloquence/score", headers=auth, json={"shortcodes": []}).status_code == 400

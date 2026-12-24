@@ -55,6 +55,10 @@ async def override_eloquence(payload: dict, token: str = Depends(verify_token)):
     ELOQUENCE_PROMPT — that's also why a shortcode that was already not
     eloquent is bucketed separately rather than counted as 'updated': it's
     not a fresh correction worth logging again.
+
+    Also how the admin panel rejects a scoring candidate without spending an
+    LLM call on it: a post with no verdict yet is marked not eloquent and
+    counted as 'updated', with no log entry.
     """
     shortcodes = payload.get("shortcodes")
     if not isinstance(shortcodes, list) or not shortcodes or not all(isinstance(s, str) for s in shortcodes):
@@ -64,7 +68,7 @@ async def override_eloquence(payload: dict, token: str = Depends(verify_token)):
     updated, already_not_eloquent, not_found = [], [], []
     for shortcode in shortcodes:
         result = db.override_eloquence_not_eloquent(shortcode)
-        if result == "overridden":
+        if result in ("overridden", "rejected_unscored"):
             updated.append(shortcode)
         elif result == "already_not_eloquent":
             already_not_eloquent.append(shortcode)
@@ -115,9 +119,9 @@ async def list_eloquence_overrides(token: str = Depends(verify_token)):
 
 # ── Eloquence scoring from the admin panel ───────────────────────────────
 # Web-driven equivalent of scripts/score_eloquence.py: the candidate count
-# is previewed first (GET /eloquence/candidates) so the user can decide how
-# many to spend LLM calls on (POST /eloquence/score {limit}), instead of
-# the script's all-or-nothing run. Both share the script's own helpers so
+# list is previewed first (GET /eloquence/candidates) so the user can pick
+# which posts to spend LLM calls on (POST /eloquence/score {shortcodes}, or
+# {limit} for the first N), instead of the script's all-or-nothing run. Both share the script's own helpers so
 # the CLI and the panel can't disagree on what "passes the criteria".
 #
 # Job state is in-memory only (no table): each post's verdict is written to
@@ -134,6 +138,9 @@ _eloquence_score_lock = threading.Lock()
 class EloquenceScoreRequest(BaseModel):
     # None = every candidate ("Score all"); otherwise only the first N.
     limit: Optional[int] = None
+    # Only these posts (hand-picked in the admin panel). Ones that aren't
+    # current candidates are ignored.
+    shortcodes: Optional[list[str]] = None
     # Re-score posts that already have a verdict (scripts/score_eloquence.py
     # --force) — e.g. after an ELOQUENCE_PROMPT change.
     force: bool = False
@@ -145,6 +152,7 @@ def _eloquence_job_snapshot() -> Optional[dict]:
             return None
         job = dict(_eloquence_score_job)
         job["log_tail"] = "".join(job.pop("_log_lines"))
+        job.pop("_shortcodes")
         return job
 
 
@@ -208,17 +216,29 @@ async def eloquence_candidates(force: bool = False, token: str = Depends(verify_
     force → no batch in flight → filler-ratio pre-filter). The breakdown
     counts are returned so the admin panel can explain a small number.
     Nothing is scored here — this is the preview before POST /eloquence/score.
+
+    `shortcodes` lists the candidates a client may show for hand-picking: it
+    leaves out hidden/sensitive posts and any post the running job already
+    has, so it can be shorter than candidate_count.
     """
     from core.eloquence import LENGTH_THRESHOLD, select_eloquence_candidates
 
     db = get_db()
     sel = await asyncio.to_thread(select_eloquence_candidates, db, force)
+    with _eloquence_score_lock:
+        job = _eloquence_score_job
+        in_job = job["_shortcodes"] if job and job["status"] == "running" else frozenset()
+    shortcodes = [
+        c["shortcode"] for c in sel["candidates"]
+        if c["shortcode"] not in in_job and db.is_post_visible(c["shortcode"])
+    ]
     return {
         "success": True,
         "analysis_mode": ANALYSIS_MODE,
         "length_threshold": LENGTH_THRESHOLD,
         "force": force,
         "candidate_count": len(sel["candidates"]),
+        "shortcodes": shortcodes,
         "total_over_threshold": sel["total_over_threshold"],
         "skipped_pending": sel["skipped_pending"],
         "skipped_prefilter": sel["skipped_prefilter"],
@@ -228,8 +248,8 @@ async def eloquence_candidates(force: bool = False, token: str = Depends(verify_
 @router.post("/eloquence/score")
 async def start_eloquence_score(req: EloquenceScoreRequest, token: str = Depends(verify_token)):
     """
-    Score the first `limit` current candidates (all of them when limit is
-    null) in a background thread and return immediately with the job; poll
+    Score the current candidates named in `shortcodes`, or without it the
+    first `limit` (all of them when limit is null), in a background thread and return immediately with the job; poll
     GET /eloquence/score/status. Honors ANALYSIS_MODE exactly like the
     script: `immediate` scores synchronously post by post (the job stays
     'running' until the last one), `batch` submits OpenAI Batch jobs and
@@ -242,6 +262,8 @@ async def start_eloquence_score(req: EloquenceScoreRequest, token: str = Depends
 
     if req.limit is not None and req.limit < 1:
         raise HTTPException(status_code=400, detail="limit must be a positive integer or null.")
+    if req.shortcodes is not None and not req.shortcodes:
+        raise HTTPException(status_code=400, detail="shortcodes must be a non-empty list or null.")
 
     from core.eloquence import select_eloquence_candidates
 
@@ -252,6 +274,9 @@ async def start_eloquence_score(req: EloquenceScoreRequest, token: str = Depends
     db = get_db()
     sel = await asyncio.to_thread(select_eloquence_candidates, db, req.force)
     candidates = sel["candidates"]
+    if req.shortcodes is not None:
+        wanted = set(req.shortcodes)
+        candidates = [c for c in candidates if c["shortcode"] in wanted]
     if not candidates:
         raise HTTPException(status_code=400, detail="No posts currently pass the eloquence criteria.")
     if req.limit is not None:
@@ -280,6 +305,7 @@ async def start_eloquence_score(req: EloquenceScoreRequest, token: str = Depends
             "error": None,
             "started_at": datetime.utcnow().isoformat(),
             "finished_at": None,
+            "_shortcodes": frozenset(c["shortcode"] for c in candidates),
             "_log_lines": [
                 f"Scoring {len(candidates)} of {len(sel['candidates'])} candidate(s) "
                 f"(mode: {ANALYSIS_MODE}{', re-scoring already-scored' if req.force else ''}).\n"
