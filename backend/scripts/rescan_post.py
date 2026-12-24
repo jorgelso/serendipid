@@ -90,7 +90,10 @@ def run_script(script_name, args):
 
 def _extract_section(output: str, marker: str) -> str:
     if marker not in output:
-        return output[:2000]
+        # No marker means the analyzer never printed a result section (it
+        # failed, or printed only its banner). Returning the raw output here
+        # used to get error text stored as the analysis itself.
+        return ""
     after = output.split(marker, 1)[1]
     content_lines, started = [], False
     for line in after.split("\n"):
@@ -247,17 +250,35 @@ def resolve_rescan_inputs(row: dict, plan) -> dict | str | None:
         "likes": row.get("likes") or 0,
         "post_date": row.get("post_date"),
         "thumbnail": row.get("thumbnail") or "",
+        # Whether every analyzer step the plan called for actually produced
+        # fresh output. Only then may the save stamp analyzers_current_at —
+        # a step that failed has to be offered again by the next rescan.
+        "analyzers_current": True,
     }
 
     if plan.redo_visual:
         print(f"  🎬 [{shortcode}] Re-running visual analysis ({len(mp4_files) + len(jpg_files)} file(s))...")
         visual_chunks = []
-        for f in mp4_files + jpg_files:
+        visual_files = mp4_files + jpg_files
+        for f in visual_files:
             ok, stdout, _ = run_script("analyzers/visual_analyze.py", [str(f)])
-            if ok:
-                visual_chunks.append(_clean_visual(stdout))
-        state["visual_text"] = "\n\n".join(c for c in visual_chunks if c)
-        print(f"  ✓ [{shortcode}] Visual analysis done.")
+            chunk = _clean_visual(stdout) if ok else ""
+            if chunk:
+                visual_chunks.append(chunk)
+        if not visual_files:
+            print(f"  ✓ [{shortcode}] No visual media to analyze.")
+        elif len(visual_chunks) == len(visual_files):
+            state["visual_text"] = "\n\n".join(visual_chunks)
+            state["visual_failed"] = False  # clears analyses.visual_failed
+            print(f"  ✓ [{shortcode}] Visual analysis done.")
+        else:
+            # Any failed file (providers down, unreadable frames) keeps the
+            # stored visual_analysis as it was instead of replacing it with
+            # a partial or empty result.
+            state["analyzers_current"] = False
+            print(f"  ⚠️  [{shortcode}] Visual analysis failed for "
+                  f"{len(visual_files) - len(visual_chunks)} of {len(visual_files)} file(s) "
+                  f"— keeping the stored visual analysis.")
 
     if plan.redo_audio:
         print(f"  🎙️  [{shortcode}] Re-running audio transcription...")
@@ -273,6 +294,8 @@ def resolve_rescan_inputs(row: dict, plan) -> dict | str | None:
             if ok:
                 state["audio_text"] = _clean_audio(stdout)
                 state["transcription_backend"] = _audio_backend(stdout)
+            else:
+                state["analyzers_current"] = False
             ok, stdout, _ = run_script("analyzers/music_identifier.py", [str(audio_path)])
             state["music_text"] = stdout if ok else state["music_text"]
             state["music"] = apply_music_override(state["music"], [{"output": stdout}] if ok else [])
@@ -370,7 +393,8 @@ def _rescan_instagram_sync(db, row: dict) -> int:
         language=language, media_files=state["media_files"], importance=importance,
         importance_reason=importance_reason,
         model_used=router.last_model_used, transcription_backend=state["transcription_backend"],
-        caption=state["caption"],
+        caption=state["caption"], analyzers_current=state.get("analyzers_current", False),
+        visual_failed=state.get("visual_failed"),
     )
     return 0 if saved else 1
 

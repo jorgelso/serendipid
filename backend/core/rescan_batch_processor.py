@@ -213,6 +213,8 @@ def _finalize_scoring_group(db, importance_batch_id: str, embedding_batch_id: st
             thumbnail=state.get("thumbnail", ""), source_hashtags=state.get("source_hashtags"),
             embedding=embedding, model_used="openai_gpt41_batch",
             transcription_backend=state.get("transcription_backend", ""), caption=state.get("caption", ""),
+            analyzers_current=state.get("analyzers_current", False),
+            visual_failed=state.get("visual_failed"),
         )
         if not saved:
             print(f"❌ [rescan-batch] {shortcode}: save_analysis failed — leaving job in place, will retry on next check")

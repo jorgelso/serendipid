@@ -183,6 +183,8 @@ def _advance_analysis_phase(db, job: dict) -> bool:
     # fallback path (main.py) stores directly — _finalize_scoring_phase()
     # reads these regardless of which path produced them.
     state["visual_text"] = "\n\n".join(visual_texts)
+    # A file whose vision request came back empty/failed: saved anyway, flagged.
+    state["visual_failed"] = (len(visual_texts) < len(visual_files)) if visual_files else None
     state["text_text"] = text_text
 
     db.advance_batch_job(shortcode, phase="summary_pending",
@@ -309,6 +311,8 @@ def _finalize_scoring_phase(db, job: dict) -> bool:
         transcription_backend=state.get("transcription_backend", ""),
         caption=state.get("caption", ""),
         date_saved=state.get("date_saved"),
+        analyzers_current=True,
+        visual_failed=state.get("visual_failed"),
     )
 
     if not saved:

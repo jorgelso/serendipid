@@ -53,8 +53,11 @@ def transcript_was_truncated(row: dict) -> bool:
 
 
 def is_importance_only_gap(row: dict) -> bool:
+    # A post flagged visual_failed needs its vision step redone, which the
+    # cheap importance-only path never does.
     return (row.get("analysis_version") in IMPORTANCE_ONLY_VERSIONS
-            and not transcript_was_truncated(row))
+            and not transcript_was_truncated(row)
+            and not row.get("visual_failed"))
 
 
 def decide_rescan_plan(row: dict) -> RescanPlan:
@@ -68,12 +71,19 @@ def decide_rescan_plan(row: dict) -> RescanPlan:
             reasons=["stamped version is importance-only gap to current"],
         )
 
-    analyzed_at = row.get("analyzed_at")
+    # analyzers_current_at is stamped by a rescan (or forced re-analysis)
+    # that actually refreshed the analyzer output; analyzed_at never moves
+    # after the first analysis, so on its own it would send an already
+    # rescanned post back through vision on every later rescan.
+    analyzed_at = row.get("analyzers_current_at") or row.get("analyzed_at")
 
     redo_visual = older_than(analyzed_at, VISUAL_PROMPT_REWRITE_CUTOFF) or \
         older_than(analyzed_at, VISUAL_FRAME_SAMPLING_CUTOFF)
     if redo_visual:
         reasons.append("visual_analyze.py prompt/frame-sampling changed since analyzed_at")
+    if row.get("visual_failed"):
+        redo_visual = True
+        reasons.append("vision failed when this post was last analyzed (visual_failed)")
 
     has_audio = bool(row.get("audio_transcription")) or any(
         f.lower().endswith((".mp3",)) for f in (row.get("media_files") or [])

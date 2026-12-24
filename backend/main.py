@@ -665,8 +665,14 @@ def main():
         # analysis-batch submission below (bundled with text analysis into
         # one OpenAI Batch API job) instead of running synchronously here —
         # skip this phase entirely in that mode.
+        # None = vision didn't run here; True/False = it ran and did/didn't
+        # fail for at least one file. A failed file doesn't fail or retry the
+        # post: it is saved without that file's visual analysis and flagged
+        # (analyses.visual_failed) so it can be listed and redone later.
+        visual_failed = None
         if ANALYSIS_MODE != "batch" and (mp4_files or jpg_files):
             print(f"\n🎬 Phase 1: Visual Analysis (Heavy Task)")
+            visual_failed = False
         
             for video in mp4_files:
                 result = run_analysis_task("Visual", 'analyzers/visual_analyze.py', str(video), "heavy")
@@ -677,6 +683,8 @@ def main():
                         'output': result['output']
                     })
                     print(_clean_visual(result['output'])[:600] + "\n")
+                else:
+                    visual_failed = True
         
             for img in jpg_files:
                 result = run_analysis_task("Visual", 'analyzers/visual_analyze.py', str(img), "heavy")
@@ -687,6 +695,8 @@ def main():
                         'output': result['output']
                     })
                     print(_clean_visual(result['output'])[:600] + "\n")
+                else:
+                    visual_failed = True
     
         # === PHASE 2: Audio Transcription (HEAVY) - Run alone ===
         audio_transcription_failed = False
@@ -1035,6 +1045,8 @@ def main():
         transcription_backend=transcription_backend,
         caption=caption,
         date_saved=date_saved,
+        analyzers_current=True,
+        visual_failed=visual_failed,
     )
 
     if not saved:
