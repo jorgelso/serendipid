@@ -57,7 +57,7 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = SCRIPT_DIR.parent
@@ -639,6 +639,22 @@ def analyze_url(
     return api_request("POST", base_url, "/analyze", api_key, body)
 
 
+def fetch_known_shortcodes(base_url: str, api_key: str, shortcodes: List[str]) -> Tuple[Set[str], Set[str]]:
+    """Ask the backend which of `shortcodes` are already saved and which the
+    user deleted: `(saved, deleted)`. Two empty sets if the lookup fails (an
+    older backend without the route, say) — the import then works as it did
+    before it existed, finding out per URL from /analyze."""
+    try:
+        resp = api_request(
+            "POST", base_url, "/instagram-export/known", api_key,
+            {"shortcodes": shortcodes}, timeout=120.0,
+        )
+        return set(resp.get("saved") or []), set(resp.get("deleted") or [])
+    except ApiError as e:
+        print(f"[WARN] Could not check which posts are already saved ({e}); every post will be checked one by one.")
+        return set(), set()
+
+
 # ─────────────────────────────────────────────────────────────────────────
 # Main
 # ─────────────────────────────────────────────────────────────────────────
@@ -662,8 +678,10 @@ def resolve_api_key(cli_value: Optional[str]) -> str:
     sys.exit(1)
 
 
-def build_arg_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def build_arg_parser(description: Optional[str] = None) -> argparse.ArgumentParser:
+    """The options both import scripts share. import_saved_instagram_by_collection.py
+    adds --priority-folder on top."""
+    p = argparse.ArgumentParser(description=description or __doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("export_path", type=Path, help="Path to the Instagram \"by collection\" export JSON file, or a directory of them")
     p.add_argument(
         "--all-posts-file", type=Path, default=None,
@@ -688,7 +706,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--server-url", default=DEFAULT_SERVER_URL, help=f"Serendipid backend URL (default: {DEFAULT_SERVER_URL})")
     p.add_argument("--api-key", help="X-API-Key value (default: backend/token.txt, then $SERENDIPID_API_KEY)")
-    p.add_argument("--state-file", type=Path, default=DEFAULT_STATE_FILE, help=f"Resumable state file (default: {DEFAULT_STATE_FILE})")
+    p.add_argument("--state-file", type=Path, default=DEFAULT_STATE_FILE, help=f"Resumable state file, shared by both import scripts (default: {DEFAULT_STATE_FILE})")
     p.add_argument("--delay-min", type=float, default=DEFAULT_DELAY_MIN, help=f"Minimum delay between /analyze calls, seconds (default: {DEFAULT_DELAY_MIN})")
     p.add_argument("--delay-max", type=float, default=DEFAULT_DELAY_MAX, help=f"Maximum delay between /analyze calls, seconds (default: {DEFAULT_DELAY_MAX})")
     p.add_argument("--force", action="store_true", help="Pass force=true to /analyze (bypass cache, re-download)")
@@ -698,8 +716,36 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return p
 
 
-def main() -> None:
-    args = build_arg_parser().parse_args()
+def ordered_folder_names(records: List[Tuple[str, str, str, List[str]]]) -> List[str]:
+    """First-seen folder names in `records`, i.e. the processing order."""
+    ordered: List[str] = []
+    seen = set()
+    for folder, _url, _caption, _hashtags in records:
+        if folder not in seen:
+            seen.add(folder)
+            ordered.append(folder)
+    return ordered
+
+
+def run_import(
+    args: argparse.Namespace,
+    reorder: Optional[Callable[[list], list]] = None,
+    priority_folder: Optional[str] = None,
+) -> None:
+    """The whole import: parse the export, submit each URL to /analyze,
+    assign collections, keep the resumable state file current.
+
+    Both import scripts run this. They differ only in the order URLs are
+    processed in — `reorder`, applied to the parsed records after --folder and
+    --reverse-collections — and in how the per-folder listings are presented:
+    with `priority_folder` set they follow processing order and mark that
+    folder, otherwise they are sorted by size.
+    """
+    prioritized = reorder is not None
+    priority_key = (priority_folder or "").strip().lower()
+
+    def marker(folder: str) -> str:
+        return "  <- priority" if priority_key and folder.strip().lower() == priority_key else ""
 
     if not args.export_path.exists():
         print(f"[ERROR] Path not found: {args.export_path}")
@@ -710,6 +756,8 @@ def main() -> None:
         records = [r for r in records if r[0].lower() == args.folder.lower()]
     if args.reverse_collections:
         records = reverse_within_collections(records)
+    if reorder is not None:
+        records = reorder(records)
 
     url_to_folders = group_by_url(records)
     url_meta = build_url_metadata(records)
@@ -727,9 +775,14 @@ def main() -> None:
         for f in folders:
             folder_counts[f] = folder_counts.get(f, 0) + 1
 
-    print(f"Parsed {len(url_to_folders)} unique Instagram URL(s) across {len(folder_counts)} folder(s):")
-    for folder, count in sorted(folder_counts.items(), key=lambda kv: -kv[1]):
-        print(f"  {folder:<30} {count}")
+    if prioritized:
+        print(f"Parsed {len(url_to_folders)} unique Instagram URL(s) across {len(folder_counts)} folder(s), in priority order:")
+        for folder in ordered_folder_names(records):
+            print(f"  {folder:<30} {folder_counts.get(folder, 0)}{marker(folder)}")
+    else:
+        print(f"Parsed {len(url_to_folders)} unique Instagram URL(s) across {len(folder_counts)} folder(s):")
+        for folder, count in sorted(folder_counts.items(), key=lambda kv: -kv[1]):
+            print(f"  {folder:<30} {count}")
 
     if args.dry_run:
         print("\n[dry-run] No requests sent, no state file written.")
@@ -749,11 +802,44 @@ def main() -> None:
     for folder, coll_id in collections_state.items():
         collections_by_id.setdefault(coll_id, CollectionState(id=coll_id, exists_on_server=True))
 
-    submitted = 0
-    total = len(url_to_folders)
-    success_count = pending_count = skipped_count = 0
+    def assign_collections(entry: dict, label: str) -> None:
+        """Put a saved post into each of its folders it isn't in yet. Runs for
+        newly-succeeded AND previously-succeeded entries, so a crash between
+        "analyzed" and "assigned" is resumed correctly."""
+        changed = False
+        for folder in entry["folders"]:
+            if folder in entry["assigned_folders"]:
+                continue
+            try:
+                coll_id = ensure_post_in_collection(
+                    args.server_url, api_key, folder, entry["shortcode"], collections_by_id
+                )
+                collections_state[folder] = coll_id
+                entry["assigned_folders"].append(folder)
+                changed = True
+            except ApiError as e:
+                print(f"{label}   WARN: could not assign to collection '{folder}': {e}")
+        if changed:
+            entry["last_updated"] = now_iso()
+            save_state(args.state_file, state)
 
-    for i, (url, folders) in enumerate(url_to_folders.items(), start=1):
+    # Ask the backend once which of these posts it already has, so the
+    # progress counter below covers only real work instead of every URL in the
+    # export (most of which, on a repeat import, are instant cache hits).
+    # --force means "analyze again", so nothing is treated as done up front.
+    known_saved: Set[str] = set()
+    known_deleted: Set[str] = set()
+    if not args.force:
+        known_saved, known_deleted = fetch_known_shortcodes(
+            args.server_url, api_key,
+            [code for url in url_to_folders if (code := shortcode_for(url))],
+        )
+
+    success_count = pending_count = skipped_count = 0
+    existing: List[dict] = []
+    work: List[Tuple[str, List[str], dict]] = []
+
+    for url, folders in url_to_folders.items():
         entry = posts_state.get(url)
         if entry is None:
             entry = {
@@ -776,110 +862,121 @@ def main() -> None:
 
         shortcode = entry["shortcode"]
         if not shortcode:
-            print(f"[{i}/{total}] SKIP (no shortcode parsed) {url}")
+            print(f"SKIP (no shortcode parsed) {url}")
             continue
+
+        if entry["status"] == "pending":
+            # Same outcome /analyze would give (cached, or 410 for a post the
+            # user deleted), without spending a request and a counter slot.
+            if shortcode in known_saved:
+                entry["status"] = "success"
+                entry["last_error"] = None
+                entry["last_updated"] = now_iso()
+            elif shortcode in known_deleted:
+                entry["status"] = "permanently_skipped"
+                entry["last_error"] = "410: deleted by user"
+                entry["last_updated"] = now_iso()
 
         if entry["status"] == "success":
             success_count += 1
+            existing.append(entry)
         elif entry["status"] == "permanently_skipped":
             skipped_count += 1
         else:
-            if args.limit is not None and submitted >= args.limit:
-                pending_count += 1
-                continue
+            work.append((url, folders, entry))
 
-            print(f"[{i}/{total}] Analyzing {shortcode} ({', '.join(folders)}) ...")
-            submitted += 1
-            caption, hashtags = url_meta.get(url, ("", []))
-            date_saved = post_timestamps.get(shortcode)
-            cached = False
-            try:
-                result = analyze_url(args.server_url, api_key, url, args.force, caption, hashtags, date_saved)
-                cached = bool(result.get("cached"))
-                entry["status"] = "success"
-                entry["last_error"] = None
-                success_count += 1
-                print(f"[{i}/{total}]   OK" + (" (cached)" if cached else ""))
-            except ApiError as e:
-                entry["last_error"] = f"{e.status}: {e.detail}"
-                if e.status in HANDED_OFF_TO_SERVER:
-                    # The backend took ownership of this URL and will finish
-                    # it on its own schedule — 202 means it queued a later
-                    # automatic retry (Whisper/transcription failed
-                    # server-side, an AI quota is exhausted) or submitted the
-                    # analysis to the OpenAI Batch API; 503 means it was busy
-                    # and put the request in processing_queue for
-                    # queue_worker() to pick up; 409 means it's already in
-                    # flight, either being analyzed right now or sitting in a
-                    # batch. None is a failure caused by this script, and
-                    # none is saved yet.
-                    #
-                    # Deliberately doesn't count against max_attempts: the
-                    # backend keeps working on it regardless of how many times
-                    # this script happens to run in the meantime, so letting
-                    # these burn attempts would mark a perfectly good reel
-                    # permanently_skipped for nothing. Always stays "pending"
-                    # so a later run re-checks it — harmless either way: an
-                    # instant cache hit if the backend already finished it, or
-                    # it simply gets queued again.
-                    if e.status == 503:
-                        print(f"[{i}/{total}]   SERVER BUSY, queued server-side (will be analyzed automatically): {e.detail}")
-                    elif e.status == 409:
-                        print(f"[{i}/{total}]   ALREADY IN FLIGHT server-side: {e.detail}")
-                    else:
-                        print(f"[{i}/{total}]   QUEUED server-side (not yet saved), will retry automatically: {e.detail}")
+    if args.limit is not None and len(work) > args.limit:
+        pending_count += len(work) - args.limit
+        work = work[:args.limit]
+
+    total = len(work)
+    print(
+        f"\n{len(url_to_folders)} post(s) in the export: {success_count} already in the library, "
+        f"{skipped_count} skipped (deleted, or given up on), {total} to import."
+    )
+    save_state(args.state_file, state)
+
+    # Folders for posts that are already saved — picks up one that was moved
+    # into a new collection since the last import. No analysis, no delay.
+    for entry in existing:
+        assign_collections(entry, "[existing]")
+
+    for i, (url, folders, entry) in enumerate(work, start=1):
+        shortcode = entry["shortcode"]
+        print(f"[{i}/{total}] Analyzing {shortcode} ({', '.join(folders)}) ...")
+        caption, hashtags = url_meta.get(url, ("", []))
+        date_saved = post_timestamps.get(shortcode)
+        cached = False
+        try:
+            result = analyze_url(args.server_url, api_key, url, args.force, caption, hashtags, date_saved)
+            cached = bool(result.get("cached"))
+            entry["status"] = "success"
+            entry["last_error"] = None
+            success_count += 1
+            print(f"[{i}/{total}]   OK" + (" (cached)" if cached else ""))
+        except ApiError as e:
+            entry["last_error"] = f"{e.status}: {e.detail}"
+            if e.status in HANDED_OFF_TO_SERVER:
+                # The backend took ownership of this URL and will finish
+                # it on its own schedule — 202 means it queued a later
+                # automatic retry (Whisper/transcription failed
+                # server-side, an AI quota is exhausted) or submitted the
+                # analysis to the OpenAI Batch API; 503 means it was busy
+                # and put the request in processing_queue for
+                # queue_worker() to pick up; 409 means it's already in
+                # flight, either being analyzed right now or sitting in a
+                # batch. None is a failure caused by this script, and
+                # none is saved yet.
+                #
+                # Deliberately doesn't count against max_attempts: the
+                # backend keeps working on it regardless of how many times
+                # this script happens to run in the meantime, so letting
+                # these burn attempts would mark a perfectly good reel
+                # permanently_skipped for nothing. Always stays "pending"
+                # so a later run re-checks it — harmless either way: it is
+                # counted as already saved if the backend finished it, or
+                # it simply gets queued again.
+                if e.status == 503:
+                    print(f"[{i}/{total}]   SERVER BUSY, queued server-side (will be analyzed automatically): {e.detail}")
+                elif e.status == 409:
+                    print(f"[{i}/{total}]   ALREADY IN FLIGHT server-side: {e.detail}")
+                else:
+                    print(f"[{i}/{total}]   QUEUED server-side (not yet saved), will retry automatically: {e.detail}")
+                entry["status"] = "pending"
+                pending_count += 1
+            else:
+                entry["attempts"] += 1
+                if e.status == 504:
+                    print(f"[{i}/{total}]   TIMEOUT (10 min): {e.detail}")
+                elif e.status == 410:
+                    # User deleted this post via a client — respect that and
+                    # stop retrying rather than re-submitting every run.
+                    print(f"[{i}/{total}]   DELETED by user, skipping: {e.detail}")
+                else:
+                    print(f"[{i}/{total}]   FAILED ({e.status}): {e.detail}")
+
+                if e.status == 410 or entry["attempts"] >= args.max_attempts:
+                    entry["status"] = "permanently_skipped"
+                    skipped_count += 1
+                    if e.status != 410:
+                        print(f"[{i}/{total}]   Giving up after {entry['attempts']} attempts.")
+                else:
                     entry["status"] = "pending"
                     pending_count += 1
-                else:
-                    entry["attempts"] += 1
-                    if e.status == 504:
-                        print(f"[{i}/{total}]   TIMEOUT (10 min): {e.detail}")
-                    elif e.status == 410:
-                        # User deleted this post via a client — respect that and
-                        # stop retrying rather than re-submitting every run.
-                        print(f"[{i}/{total}]   DELETED by user, skipping: {e.detail}")
-                    else:
-                        print(f"[{i}/{total}]   FAILED ({e.status}): {e.detail}")
 
-                    if e.status == 410 or entry["attempts"] >= args.max_attempts:
-                        entry["status"] = "permanently_skipped"
-                        skipped_count += 1
-                        if e.status != 410:
-                            print(f"[{i}/{total}]   Giving up after {entry['attempts']} attempts.")
-                    else:
-                        entry["status"] = "pending"
-                        pending_count += 1
+        entry["last_updated"] = now_iso()
+        save_state(args.state_file, state)
 
-            entry["last_updated"] = now_iso()
-            save_state(args.state_file, state)
-
-            # Skip the artificial rate-limit delay on a confirmed cache hit —
-            # /analyze already returned instantly, no real work (download/AI
-            # calls) happened, so there's nothing to throttle. A failed
-            # attempt (ApiError, cached=False left as its default) still
-            # sleeps as before.
-            if not cached:
-                time.sleep(random.uniform(args.delay_min, args.delay_max))
-
-        # Collection assignment (runs for newly-succeeded AND previously-succeeded
-        # entries, so a crash between "analyzed" and "assigned" is resumed correctly)
         if entry["status"] == "success":
-            changed = False
-            for folder in entry["folders"]:
-                if folder in entry["assigned_folders"]:
-                    continue
-                try:
-                    coll_id = ensure_post_in_collection(
-                        args.server_url, api_key, folder, shortcode, collections_by_id
-                    )
-                    collections_state[folder] = coll_id
-                    entry["assigned_folders"].append(folder)
-                    changed = True
-                except ApiError as e:
-                    print(f"[{i}/{total}]   WARN: could not assign to collection '{folder}': {e}")
-            if changed:
-                entry["last_updated"] = now_iso()
-                save_state(args.state_file, state)
+            assign_collections(entry, f"[{i}/{total}]")
+
+        # Skip the artificial rate-limit delay on a confirmed cache hit —
+        # /analyze already returned instantly, no real work (download/AI
+        # calls) happened, so there's nothing to throttle. A failed
+        # attempt (ApiError, cached=False left as its default) still
+        # sleeps as before. Nothing to wait for after the last item either.
+        if not cached and i < total:
+            time.sleep(random.uniform(args.delay_min, args.delay_max))
 
     save_state(args.state_file, state)
 
@@ -901,13 +998,22 @@ def main() -> None:
             counts[status] += 1
 
     if per_folder:
-        print("\nBy collection:")
-        for folder, counts in sorted(per_folder.items(), key=lambda kv: -sum(kv[1].values())):
+        if prioritized:
+            print("\nBy collection (priority order):")
+            listing = [(f, per_folder[f]) for f in ordered_folder_names(records) if f in per_folder]
+        else:
+            print("\nBy collection:")
+            listing = sorted(per_folder.items(), key=lambda kv: -sum(kv[1].values()))
+        for folder, counts in listing:
             total_f = sum(counts.values())
             print(
                 f"  {folder:<30} {total_f:>5} total   "
-                f"success={counts['success']}  pending={counts['pending']}  skipped={counts['permanently_skipped']}"
+                f"success={counts['success']}  pending={counts['pending']}  skipped={counts['permanently_skipped']}{marker(folder)}"
             )
+
+
+def main() -> None:
+    run_import(build_arg_parser().parse_args())
 
 
 if __name__ == "__main__":
