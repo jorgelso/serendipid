@@ -62,5 +62,6 @@
   "trusted_creators": {},
   "excluded_import_folders": [],
   "sensitive_folders": [],
-  "priority_folder": null
+  "priority_folder": null,
+  "famous_accounts": []
 }

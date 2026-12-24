@@ -58,6 +58,7 @@ KEYS = (
     "excluded_import_folders",
     "sensitive_folders",
     "priority_folder",
+    "famous_accounts",
 )
 
 _lock = threading.Lock()
@@ -122,7 +123,7 @@ def validate(data: dict) -> dict:
         out["categories"] = cleaned
     if "languages" in data:
         out["languages"] = [l.lower() for l in _clean_str_list(data["languages"], "languages")]
-    for key in ("trusted_authors", "excluded_import_folders", "sensitive_folders"):
+    for key in ("trusted_authors", "excluded_import_folders", "sensitive_folders", "famous_accounts"):
         if key in data:
             out[key] = _clean_str_list(data[key], key)
     if "trusted_creators" in data:
@@ -249,3 +250,9 @@ def sensitive_folders() -> set:
 
 def priority_folder():
     return get()["priority_folder"]
+
+
+def famous_accounts() -> set:
+    """Instagram usernames treated as celebrities on /followers: not
+    expected to follow back, so listed apart from everyone else."""
+    return {v.strip().lstrip("@").casefold() for v in get()["famous_accounts"]}
