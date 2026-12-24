@@ -13,6 +13,9 @@ import type {
   ChatThread,
   ChatThreadDetail,
   EmbeddingIndex,
+  FollowerComparison,
+  FollowerRelationship,
+  FollowerSnapshot,
   EloquenceCandidatesResponse,
   EloquenceApproveResponse,
   EloquenceOverridesResponse,
@@ -1013,4 +1016,45 @@ export async function proxyBackendFile(
     out.set("cache-control", "no-store");
   }
   return new Response(upstream.body, { status: upstream.status, headers: out });
+}
+
+// ── Follower snapshots (/followers) ─────────────────────────────────────────
+
+export async function fetchFollowerSnapshots(): Promise<FollowerSnapshot[]> {
+  const res = await request<{ data: FollowerSnapshot[] }>("/followers/snapshots");
+  return res.data;
+}
+
+export async function uploadFollowerSnapshots(
+  files: { filename: string; data: unknown }[],
+  takenAt?: string
+): Promise<FollowerSnapshot[]> {
+  const res = await request<{ data: FollowerSnapshot[] }>("/followers/snapshots", {
+    method: "POST",
+    body: { files, ...(takenAt ? { taken_at: takenAt } : {}) },
+    timeoutMs: 60_000,
+  });
+  return res.data;
+}
+
+export async function deleteFollowerSnapshot(id: number): Promise<void> {
+  await request<{ success: boolean }>(`/followers/snapshots/${id}`, { method: "DELETE" });
+}
+
+export async function fetchFollowerComparison(oldId: number, newId: number): Promise<FollowerComparison> {
+  const res = await request<{ data: FollowerComparison }>("/followers/compare", {
+    params: { old_id: oldId, new_id: newId },
+  });
+  return res.data;
+}
+
+export async function fetchFollowerRelationship(
+  followersId?: number,
+  followingId?: number
+): Promise<FollowerRelationship> {
+  const params: Record<string, number> = {};
+  if (followersId) params.followers_id = followersId;
+  if (followingId) params.following_id = followingId;
+  const res = await request<{ data: FollowerRelationship }>("/followers/relationship", { params });
+  return res.data;
 }

@@ -755,3 +755,44 @@ export interface VectorSpacePoint {
   // one buried in a dense cluster.
   // glowScale: number;
 }
+
+// ── Follower snapshots (/followers; backend core/followers.py) ──────────────
+
+export type FollowerSnapshotKind = "followers" | "following";
+
+export interface FollowerSnapshot {
+  id: number;
+  kind: FollowerSnapshotKind;
+  taken_at: string; // ISO, when the export was downloaded
+  uploaded_at: string;
+  source_files: string[];
+  count: number;
+}
+
+export interface FollowerEntry {
+  username: string;
+  href: string;
+  followed_at: number | null; // unix seconds, from the export
+  // Only on a followers comparison's `removed`, when a following snapshot exists.
+  you_follow?: boolean;
+}
+
+export interface FollowerComparison {
+  kind: FollowerSnapshotKind;
+  old: FollowerSnapshot;
+  new: FollowerSnapshot;
+  following_snapshot_id: number | null;
+  removed: FollowerEntry[];
+  added: FollowerEntry[];
+  unchanged_count: number;
+}
+
+export interface FollowerRelationship {
+  followers: FollowerSnapshot;
+  following: FollowerSnapshot;
+  not_following_back: FollowerEntry[];
+  // Accounts in the config's famous_accounts (≥20k followers), split out.
+  famous_not_following_back: FollowerEntry[];
+  you_dont_follow_back: FollowerEntry[];
+  mutual_count: number;
+}
