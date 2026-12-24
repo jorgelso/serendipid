@@ -175,7 +175,6 @@ export default function PostCard({
         {post.needs_review && (
           <ReviewActions
             shortcode={post.shortcode}
-            url={post.url}
             analysisVersion={post.analysis_version}
             rescanMode={rescanMode}
           />

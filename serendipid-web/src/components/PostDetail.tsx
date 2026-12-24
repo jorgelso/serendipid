@@ -99,7 +99,6 @@ export default function PostDetail({ initialPost, showFullDetails = false }: Pos
           {post.needs_review && (
             <ReviewActions
               shortcode={post.shortcode}
-              url={post.url}
               analysisVersion={post.analysis_version}
             />
           )}

@@ -7,9 +7,6 @@ import { refreshBoards, useBoards } from "@/lib/useBoards";
 
 interface AddToBoardMenuProps {
   shortcode: string;
-  // Compact icon-only trigger for tight spaces (Browse grid cards); the
-  // default is a labeled text trigger matching PostDetail's Edit/Delete style.
-  compact?: boolean;
 }
 
 // Self-contained: fetches/mutates boards itself (useBoards.ts's shared
@@ -18,7 +15,7 @@ interface AddToBoardMenuProps {
 // component first rendered the page. This is what lets the same component
 // cover all three "add to board" entry points (Browse cards, the post modal,
 // the full post page) without touching those components' data flow.
-export default function AddToBoardMenu({ shortcode, compact = false }: AddToBoardMenuProps) {
+export default function AddToBoardMenu({ shortcode }: AddToBoardMenuProps) {
   const boards = useBoards();
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
@@ -116,11 +113,7 @@ export default function AddToBoardMenu({ shortcode, compact = false }: AddToBoar
         ref={triggerRef}
         type="button"
         onClick={() => (open ? setOpen(false) : openMenu())}
-        className={
-          compact
-            ? "rounded-full bg-ink/70 text-bg text-[11px] font-bold px-2.5 py-1 backdrop-blur-sm hover:opacity-85 transition-opacity"
-            : "text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
-        }
+        className="text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
       >
         {memberCount > 0 ? `📌 On ${memberCount} board${memberCount === 1 ? "" : "s"}` : "📌 Add to board"}
       </button>

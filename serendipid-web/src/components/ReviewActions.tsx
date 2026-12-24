@@ -6,7 +6,6 @@ import { useChangelog } from "@/lib/useChangelog";
 
 interface ReviewActionsProps {
   shortcode: string;
-  url: string;
   analysisVersion: number;
   // "cheap" is only valid for posts stamped exactly version 7 — the one
   // version whose gap to current is purely the importance-scoring rubric

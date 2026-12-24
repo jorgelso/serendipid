@@ -354,7 +354,6 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
               sub={sub}
               postsByShortcode={postsByShortcode}
               removingShortcode={removingShortcode}
-              onAddPost={(shortcode) => addPostToSub(sub.id, shortcode)}
               onRemovePost={(shortcode) => removePostFromSub(sub.id, shortcode)}
               onOpenPicker={() => setPickerFor(sub.id)}
               onError={setError}
@@ -512,7 +511,6 @@ interface SubcollectionSectionProps {
   sub: BoardSubcollection;
   postsByShortcode: Map<string, LightPost>;
   removingShortcode: string | null;
-  onAddPost: (shortcode: string) => Promise<void>;
   onRemovePost: (shortcode: string) => Promise<void>;
   onOpenPicker: () => void;
   onError: (message: string) => void;
