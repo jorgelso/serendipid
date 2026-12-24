@@ -16,6 +16,9 @@ post the embedding itself missed. (Passage/chunk-level embeddings would fix
 this but aren't implemented — see the frontend's chat disclaimer.)
 """
 
+import threading
+from collections import Counter
+
 import numpy as np
 
 # Cap how much raw per-post content goes into the prompt so a handful of
@@ -32,9 +35,10 @@ def rank_by_embedding(query_embedding, stored, limit=20, min_similarity=0.0):
     stored: rows from Database.get_all_embeddings() — each a dict with
     "shortcode" and "embedding" (list of floats).
 
-    Returns a list of (similarity, shortcode) tuples, best first. Shared by
-    GET /search/semantic and the chat retrieval below so the ranking logic
-    only lives in one place.
+    Returns a list of (similarity, shortcode) tuples, best first. For
+    ranking an explicit list of rows; GET /search/semantic and the chat
+    retrieval below rank the whole library through rank_posts(), which
+    keeps a parsed copy of the vectors instead of re-reading them per query.
     """
     query_vec = np.array(query_embedding, dtype=np.float32)
     query_norm = np.linalg.norm(query_vec)
@@ -49,6 +53,72 @@ def rank_by_embedding(query_embedding, stored, limit=20, min_similarity=0.0):
 
     scored.sort(key=lambda x: x[0], reverse=True)
     return scored[:limit]
+
+
+# One parsed, L2-normalized copy of every stored embedding, rebuilt only when
+# the library's embeddings actually change. Every semantic search and chat
+# message used to json.loads() each ~30 KB vector and build one numpy array
+# per post before ranking; with this the per-query work is one matrix-vector
+# product.
+_index_lock = threading.Lock()
+_index = {"fingerprint": None, "shortcodes": [], "matrix": None}
+
+
+def _embedding_index(db):
+    """(shortcodes, matrix) for db.get_all_embeddings(), cached on
+    db.get_embeddings_fingerprint() — the same change-detector GET
+    /embeddings uses, and it covers visibility too (a hidden or newly
+    sensitive post drops out of the fingerprint). matrix is float32,
+    count x dim, rows unit-length; None when there are no embeddings."""
+    fingerprint = db.get_embeddings_fingerprint()
+    with _index_lock:
+        if fingerprint and _index["fingerprint"] == fingerprint:
+            return _index["shortcodes"], _index["matrix"]
+
+        rows = db.get_all_embeddings()
+        dims = Counter(len(r["embedding"]) for r in rows)
+        dim = dims.most_common(1)[0][0] if dims else 0
+        # A vector of another dimension can't be compared with the rest
+        # (it would have been a zero-similarity row before; it's skipped).
+        rows = [r for r in rows if dim and len(r["embedding"]) == dim]
+        if rows:
+            matrix = np.asarray([r["embedding"] for r in rows], dtype=np.float32)
+            norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+            norms[norms == 0] = 1.0
+            matrix /= norms
+        else:
+            matrix = None
+        _index.update(fingerprint=fingerprint, shortcodes=[r["shortcode"] for r in rows], matrix=matrix)
+        return _index["shortcodes"], _index["matrix"]
+
+
+def rank_posts(db, query_embedding, limit=20, min_similarity=0.0, exclude=None):
+    """Rank every stored post against a query embedding by cosine
+    similarity, using the cached index. Returns [(similarity, shortcode)],
+    best first — same result shape as rank_by_embedding(). `exclude` is a
+    set of shortcodes to leave out (chat retrieval's sensitive posts)."""
+    shortcodes, matrix = _embedding_index(db)
+    if matrix is None:
+        return []
+    query_vec = np.asarray(query_embedding, dtype=np.float32)
+    if query_vec.shape != (matrix.shape[1],):
+        return []
+    norm = np.linalg.norm(query_vec)
+    if not norm:
+        return []
+    similarities = matrix @ (query_vec / norm)
+    order = np.argsort(-similarities)
+    ranked = []
+    for i in order:
+        similarity = float(similarities[i])
+        if similarity < min_similarity:
+            break
+        if exclude and shortcodes[i] in exclude:
+            continue
+        ranked.append((similarity, shortcodes[i]))
+        if len(ranked) >= limit:
+            break
+    return ranked
 
 
 def retrieve_relevant_posts(router, db, query, limit=8, min_similarity=0.2):
@@ -74,12 +144,12 @@ def retrieve_relevant_posts(router, db, query, limit=8, min_similarity=0.2):
 
     # Chat answers are a suggestion surface, so sensitive-folder posts
     # (core/sensitive.py) are never retrieved — even with --show-sensitive.
-    sensitive = db.get_sensitive_shortcodes()
-    stored = [row for row in db.get_all_embeddings() if row["shortcode"] not in sensitive]
-    if not stored:
+    ranked = rank_posts(
+        db, query_embedding, limit=limit, min_similarity=min_similarity,
+        exclude=db.get_sensitive_shortcodes(),
+    )
+    if not ranked:
         return [], query_embedding
-
-    ranked = rank_by_embedding(query_embedding, stored, limit=limit, min_similarity=min_similarity)
 
     results = []
     for similarity, shortcode in ranked:
