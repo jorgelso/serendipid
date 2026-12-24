@@ -19,6 +19,7 @@ const GROUPS = [
     links: [
       { href: "/browse", label: "Browse" },
       { href: "/search", label: "Search" },
+      { href: "/rediscovery", label: "Rediscover" },
     ],
   },
   {
