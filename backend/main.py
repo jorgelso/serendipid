@@ -15,32 +15,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import time
 
 
-def _load_env_file():
-    """Load backend/.env into the process environment, if present. Real env
-    vars always take precedence — this only fills in what's not already
-    set, so it's a no-op for anyone not using a .env file. When main.py is
-    spawned as a subprocess by api.py (the normal path), it already
-    inherits api.py's environment, which has .env merged in at that point —
-    this is a safety net for running `python main.py <url>` standalone.
-    Must run before any local module is imported below, since some (e.g.
-    core.database's DATABASE_PATH) read env vars at import time."""
-    env_path = Path(__file__).parent / ".env"
-    if not env_path.exists():
-        return
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        key = key.strip()
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
-            value = value[1:-1]
-        if key:
-            os.environ.setdefault(key, value)
+# Must run before any other local module is imported — see core/env_file.py.
+from core.env_file import load_env_file
 
-
-_load_env_file()
+load_env_file()
 
 # Import local modules
 from core.link_checker import validate_link

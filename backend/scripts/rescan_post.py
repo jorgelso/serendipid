@@ -29,26 +29,10 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
 
-def _load_env_file():
-    """Load backend/.env into the process environment, if present — see the
-    identical helper in main.py/api.py for the full rationale (not imported
-    from either, per the no-cross-import constraint; this is ~15 lines)."""
-    env_path = BACKEND_DIR / ".env"
-    if not env_path.exists():
-        return
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        key, value = key.strip(), value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
-            value = value[1:-1]
-        if key:
-            os.environ.setdefault(key, value)
+# Must run before any other local module is imported — see core/env_file.py.
+from core.env_file import load_env_file
 
-
-_load_env_file()
+load_env_file()
 
 from core.database import get_db
 from core.rescan_plan import decide_rescan_plan
