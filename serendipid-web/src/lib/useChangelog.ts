@@ -15,8 +15,11 @@ async function loadChangelog(): Promise<ChangelogResponse | null> {
   if (cached) return cached;
   if (!inflight) {
     inflight = fetch("/api/changelog")
-      .then((res) => res.json())
-      .then((data: ChangelogResponse) => {
+      .then(async (res) => {
+        // An error body ({ error }) is not a changelog: don't cache it, so a
+        // later mount retries instead of every card reading `undefined`s.
+        if (!res.ok) return null;
+        const data = (await res.json()) as ChangelogResponse;
         cached = data;
         return data;
       })

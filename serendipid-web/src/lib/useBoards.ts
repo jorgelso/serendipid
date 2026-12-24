@@ -18,8 +18,11 @@ async function loadBoards(): Promise<Board[]> {
   if (cached) return cached;
   if (!inflight) {
     inflight = fetch("/api/boards")
-      .then((res) => res.json())
-      .then((data: { data?: Board[] }) => {
+      .then(async (res) => {
+        // A failed request is not "no boards": return an empty list for this
+        // caller but leave `cached` unset so the next mount/refresh retries.
+        if (!res.ok) return [];
+        const data = (await res.json()) as { data?: Board[] };
         const boards = data.data ?? [];
         cached = boards;
         return boards;
