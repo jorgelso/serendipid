@@ -1,21 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ClientPost } from "@/types/domain";
 import { classifyMedia, isMissingVideo } from "@/lib/media";
 import ReanalyzeButton from "./ReanalyzeButton";
+
+/** Where to go in the media: seconds into the first video, or a slide number
+ * from 1. A new object goes there again, also to the same place. */
+export interface MediaJump {
+  time?: number;
+  slide?: number;
+}
 
 function Carousel({
   items,
   kind,
   onVideoTimeUpdate,
+  jump,
+  heightClass = "max-h-[70vh]",
 }: {
   items: string[];
   kind: "video" | "image";
   onVideoTimeUpdate?: (currentTime: number, duration: number) => void;
+  jump?: MediaJump;
+  heightClass?: string;
 }) {
   const [index, setIndex] = useState(0);
+  const [handledJump, setHandledJump] = useState<MediaJump>();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  if (jump && jump !== handledJump) {
+    setHandledJump(jump);
+    setIndex(kind === "video" ? 0 : Math.max(0, (jump.slide ?? 1) - 1));
+  }
   const src = items[Math.min(index, items.length - 1)];
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const time = jump?.time;
+    if (!video || time === undefined) return;
+    const go = () => {
+      video.currentTime = time;
+    };
+    if (video.readyState > 0) return go();
+    video.addEventListener("loadedmetadata", go, { once: true });
+    return () => video.removeEventListener("loadedmetadata", go);
+  }, [jump]);
 
   return (
     <div>
@@ -23,16 +52,18 @@ function Carousel({
         {kind === "video" ? (
           <video
             key={src}
+            ref={videoRef}
             src={src}
             controls
-            className="w-full max-h-[70vh]"
+            playsInline
+            className={`w-full ${heightClass}`}
             onTimeUpdate={(e) =>
               onVideoTimeUpdate?.(e.currentTarget.currentTime, e.currentTarget.duration)
             }
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" className="w-full max-h-[70vh] object-contain" />
+          <img src={src} alt="" className={`w-full object-contain ${heightClass}`} />
         )}
       </div>
       {items.length > 1 && (
@@ -63,18 +94,30 @@ function Carousel({
 export default function MediaViewer({
   post,
   onVideoTimeUpdate,
+  jump,
+  heightClass,
 }: {
   post: ClientPost;
   onVideoTimeUpdate?: (currentTime: number, duration: number) => void;
+  jump?: MediaJump;
+  heightClass?: string;
 }) {
   const { videos, images } = classifyMedia(post.media_urls);
 
   if (videos.length > 0) {
-    return <Carousel items={videos} kind="video" onVideoTimeUpdate={onVideoTimeUpdate} />;
+    return (
+      <Carousel
+        items={videos}
+        kind="video"
+        onVideoTimeUpdate={onVideoTimeUpdate}
+        jump={jump}
+        heightClass={heightClass}
+      />
+    );
   }
 
   if (images.length > 0) {
-    return <Carousel items={images} kind="image" />;
+    return <Carousel items={images} kind="image" jump={jump} heightClass={heightClass} />;
   }
 
   if (isMissingVideo(post)) {
