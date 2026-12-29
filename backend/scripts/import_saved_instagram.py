@@ -82,6 +82,14 @@ DEFAULT_MAX_ATTEMPTS = 5
 #        status='batch' admission guard) already submitted to a batch
 HANDED_OFF_TO_SERVER = frozenset({202, 409, 503})
 
+
+def queued_message(detail: Any) -> str:
+    """Progress line for a 503 from /analyze: the reel is waiting its turn,
+    which is normal during an import and not an error."""
+    match = re.search(r"position:\s*(\d+)", str(detail))
+    where = f" (position {match.group(1)})" if match else ""
+    return f"Queued{where}, will be analyzed automatically"
+
 # Same shortcode pattern as backend/core/link_checker.py::_validate_instagram
 _IG_URL_RE = re.compile(
     r"https?://(?:www\.)?instagram\.com/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)",
@@ -937,7 +945,7 @@ def run_import(
                 # counted as already saved if the backend finished it, or
                 # it simply gets queued again.
                 if e.status == 503:
-                    print(f"[{i}/{total}]   SERVER BUSY, queued server-side (will be analyzed automatically): {e.detail}")
+                    print(f"[{i}/{total}]   {queued_message(e.detail)}")
                 elif e.status == 409:
                     print(f"[{i}/{total}]   ALREADY IN FLIGHT server-side: {e.detail}")
                 else:
