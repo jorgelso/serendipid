@@ -27,6 +27,7 @@ import sys
 import os
 from contextlib import asynccontextmanager
 from core import sensitive
+from core.run_logs import start_file_logging
 from routes import ROUTERS
 # Re-exported: tests/test_access_token.py (and anything else that treated
 # api.py as the whole backend) imports these from here.
@@ -38,6 +39,7 @@ async def _lifespan(_app: FastAPI):
     """Startup work that must happen exactly once per running server:
     queue recovery, stale-job cleanup, the three batch checks and the queue
     worker. See _run_startup_maintenance() / _start_background_work()."""
+    start_file_logging()
     await asyncio.to_thread(_run_startup_maintenance)
     _start_background_work()
     yield
