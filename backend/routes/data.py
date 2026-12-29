@@ -57,7 +57,8 @@ ALLOWED_POST_FIELDS = {
     'importance_reason', 'model_used', 'transcription_backend', 'caption',
     'date_saved', 'analyzed_at', 'analyzers_current_at', 'is_eloquent',
     'eloquence_rationale', 'is_tutorial', 'eloquence_reviewed', 'visual_failed',
-    'rated_at',
+    'rated_at', 'importance_source', 'ai_importance', 'importance_model',
+    'eloquence_ignored',
 }
 
 class CreativeScope(BaseModel):

@@ -18,18 +18,23 @@ class EloquenceMixin:
         analysis_version — eloquence is a separate scored dimension, not
         part of the core analysis pipeline. is_tutorial is only written when
         explicitly passed (not None), so callers that score eloquence and
-        tutorial-ness separately can still each write just their own field."""
+        tutorial-ness separately can still each write just their own field.
+
+        A post a person marked as ignored is left alone (False), so a verdict
+        from a batch submitted earlier can't undo that."""
         if not self.is_connected():
             return False
         try:
             if is_tutorial is None:
                 cur = self._conn.execute(
-                    "UPDATE analyses SET is_eloquent = ?, eloquence_rationale = ? WHERE shortcode = ?",
+                    "UPDATE analyses SET is_eloquent = ?, eloquence_rationale = ? "
+                    "WHERE shortcode = ? AND eloquence_ignored IS NOT 1",
                     (1 if is_eloquent else 0, rationale, shortcode),
                 )
             else:
                 cur = self._conn.execute(
-                    "UPDATE analyses SET is_eloquent = ?, eloquence_rationale = ?, is_tutorial = ? WHERE shortcode = ?",
+                    "UPDATE analyses SET is_eloquent = ?, eloquence_rationale = ?, is_tutorial = ? "
+                    "WHERE shortcode = ? AND eloquence_ignored IS NOT 1",
                     (1 if is_eloquent else 0, rationale, 1 if is_tutorial else 0, shortcode),
                 )
             self._conn.commit()
@@ -68,7 +73,8 @@ class EloquenceMixin:
                 return "not_found"
             if row["is_eloquent"] is None:
                 self._conn.execute(
-                    "UPDATE analyses SET is_eloquent = 0, eloquence_rationale = ? WHERE shortcode = ?",
+                    "UPDATE analyses SET is_eloquent = 0, eloquence_rationale = ?, eloquence_ignored = NULL "
+                    "WHERE shortcode = ?",
                     ("Manually rejected before scoring: marked not eloquent from the web UI.", shortcode),
                 )
                 self._conn.commit()
@@ -91,6 +97,37 @@ class EloquenceMixin:
         except Exception as e:
             print(f"[WARNING]  Error overriding eloquence for {shortcode}: {e}")
             return "not_found"
+
+    @_write
+    def ignore_eloquence(self, shortcode: str) -> str:
+        """Mark one post as neither eloquent nor not eloquent: it leaves the
+        /eloquent page, is never offered for scoring again, and is not logged
+        in eloquence_overrides (that log is the AI's mistakes; this isn't
+        one). A previous verdict is kept as text in the rationale.
+
+        Returns 'ignored', 'already_ignored' or 'not_found'.
+        """
+        if not self.is_connected():
+            return "not_found"
+        row = self._conn.execute(
+            "SELECT is_eloquent, eloquence_rationale, eloquence_ignored FROM analyses WHERE shortcode = ?",
+            (shortcode,)
+        ).fetchone()
+        if row is None:
+            return "not_found"
+        if row["eloquence_ignored"] == 1:
+            return "already_ignored"
+        rationale = "Ignored by hand: neither eloquent nor not eloquent."
+        if row["is_eloquent"] is not None:
+            verdict = "eloquent" if row["is_eloquent"] == 1 else "not eloquent"
+            rationale += f" Previous verdict: {verdict}. {row['eloquence_rationale'] or ''}".rstrip()
+        self._conn.execute(
+            "UPDATE analyses SET is_eloquent = NULL, is_tutorial = NULL, eloquence_reviewed = NULL, "
+            "eloquence_ignored = 1, eloquence_rationale = ? WHERE shortcode = ?",
+            (rationale, shortcode),
+        )
+        self._conn.commit()
+        return "ignored"
 
     def eloquence_rejected_by_hand(self, shortcode: str) -> bool:
         """Whether the current not-eloquent verdict was given by a person
@@ -170,11 +207,12 @@ class EloquenceMixin:
         long enough to be eloquence-scoring candidates (length filtering
         only — the filler-ratio pre-filter is applied in Python by the
         caller, see core/eloquence.py's passes_prefilter()). Skips posts
-        already scored (is_eloquent IS NOT NULL) unless include_scored."""
+        already scored (is_eloquent IS NOT NULL) unless include_scored, and
+        always skips posts a person marked as ignored."""
         if not self.is_connected():
             return []
         try:
-            query = "SELECT shortcode, title, username, audio_transcription FROM analyses WHERE LENGTH(audio_transcription) > ?"
+            query = "SELECT shortcode, title, username, audio_transcription FROM analyses WHERE LENGTH(audio_transcription) > ? AND eloquence_ignored IS NOT 1"
             params = [min_length]
             if not include_scored:
                 query += " AND is_eloquent IS NULL"

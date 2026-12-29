@@ -107,6 +107,27 @@ async def approve_eloquence(payload: dict, token: str = Depends(verify_token)):
     return {"success": True, **buckets}
 
 
+@router.post("/eloquence/ignore")
+async def ignore_eloquence(payload: dict, token: str = Depends(verify_token)):
+    """
+    The third choice next to approve and override: these posts are neither
+    eloquent nor not eloquent. Works on scoring candidates and on posts that
+    already have a verdict. They leave the /eloquent page and are never
+    offered for scoring again (db.ignore_eloquence()).
+    """
+    shortcodes = payload.get("shortcodes")
+    if not isinstance(shortcodes, list) or not shortcodes or not all(isinstance(s, str) for s in shortcodes):
+        raise HTTPException(status_code=400, detail="shortcodes must be a non-empty list of strings")
+
+    db = get_db()
+    buckets = {"ignored": [], "already_ignored": [], "not_found": []}
+    for shortcode in shortcodes:
+        buckets[db.ignore_eloquence(shortcode)].append(shortcode)
+
+    logger.info(f"✅ Eloquence ignored: {buckets['ignored']}")
+    return {"success": True, **buckets}
+
+
 @router.get("/eloquence/overrides")
 async def list_eloquence_overrides(token: str = Depends(verify_token)):
     """Audit log of manual eloquence corrections (POST /eloquence/override) —

@@ -426,7 +426,8 @@ class AnalysesMixin:
         model's id) for an existing post and stamp it as reviewed under CURRENT_ANALYSIS_VERSION — used
         by the backfill script so it doesn't need to re-run full analysis.
         Bumping the version here is what clears the post from the
-        'needs_review' queue the version-6 bump otherwise flagged it into."""
+        'needs_review' queue the version-6 bump otherwise flagged it into.
+        A score set by hand stays in effect; only the model's own is updated."""
         if not self.is_connected():
             return False
         try:
@@ -445,7 +446,6 @@ class AnalysesMixin:
             print(f"[WARNING]  Error updating importance: {e}")
             return False
 
-    def get_posts_missing_importance(self, include_scored: bool = False):
     @_write
     def set_manual_importance(self, shortcode, importance) -> bool:
         """Put a person's own 1-5 score in effect, keeping the model's in
@@ -476,6 +476,7 @@ class AnalysesMixin:
         self._conn.commit()
         return found
 
+    def get_posts_missing_importance(self, include_scored: bool = False):
         """Return [{shortcode, username, title, summary, tags, category}, ...]
         for posts to (re-)score — used by the backfill script.
 
@@ -931,7 +932,7 @@ class AnalysesMixin:
         "analyzed_at", "analyzers_current_at", "enjoyment_rating",
         "perceived_importance_rating", "should_revisit", "is_eloquent",
         "eloquence_rationale", "is_tutorial", "eloquence_reviewed",
-        "visual_failed", "rated_at",
+        "visual_failed", "rated_at", "eloquence_ignored",
     )
 
     @_write
@@ -952,7 +953,6 @@ class AnalysesMixin:
             if not isinstance(value, (str, int, float)):
                 continue
             updates[col] = value
-        if not updates:
         # Restored as a set, NULLs included: together they say whose score it
         # is. A backup from before importance_source only has model scores.
         if post.get("importance") is not None:
@@ -962,6 +962,7 @@ class AnalysesMixin:
                     updates[col] = post.get(col)
             else:
                 updates.update(importance_source="ai", ai_importance=post["importance"], importance_model=None)
+        if not updates:
             return True
         try:
             with self._write_lock:

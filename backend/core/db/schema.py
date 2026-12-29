@@ -362,6 +362,16 @@ class SchemaMixin:
         except sqlite3.OperationalError:
             pass
 
+        # Migration: eloquence_ignored — 1 when a person marked the post as
+        # neither eloquent nor not eloquent (POST /eloquence/ignore).
+        # is_eloquent is NULL on such a post, so it counts as an example of
+        # neither, and this flag is what keeps it from being scored again.
+        try:
+            self._conn.execute("ALTER TABLE analyses ADD COLUMN eloquence_ignored INTEGER DEFAULT NULL")
+            self._conn.commit()
+        except sqlite3.OperationalError:
+            pass
+
         # Migration: add caption — the raw Instagram post caption (scraped by
         # instaloader into media/<shortcode>/info.txt), stored verbatim for
         # display under the AI summary. Empty for posts with no caption, non-
@@ -1312,16 +1322,6 @@ class SchemaMixin:
             except sqlite3.OperationalError:
                 pass
 
-            # Any collection still marked 'generating' belonged to a
-            # background thread that died with the previous server process —
-            # it is definitely not still running (this codebase has no
-            # cross-restart job resumption for this pipeline, unlike the
-            # OpenAI-Batch-API-backed pipelines elsewhere in this file).
-            # Relabel rather than delete: whatever guides it already saved
-            # via on_guide before the process died are real, valid, and kept.
-            try:
-                self._conn.execute(
-                    "UPDATE study_guide_collections SET status = 'interrupted' WHERE status = 'generating'"
             # Importance scores saved before importance_source existed all came
             # from a model (which one wasn't recorded). Idempotent.
             try:
@@ -1333,6 +1333,16 @@ class SchemaMixin:
             except sqlite3.OperationalError:
                 pass
 
+            # Any collection still marked 'generating' belonged to a
+            # background thread that died with the previous server process —
+            # it is definitely not still running (this codebase has no
+            # cross-restart job resumption for this pipeline, unlike the
+            # OpenAI-Batch-API-backed pipelines elsewhere in this file).
+            # Relabel rather than delete: whatever guides it already saved
+            # via on_guide before the process died are real, valid, and kept.
+            try:
+                self._conn.execute(
+                    "UPDATE study_guide_collections SET status = 'interrupted' WHERE status = 'generating'"
                 )
                 self._conn.commit()
             except sqlite3.OperationalError:
