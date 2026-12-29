@@ -22,6 +22,7 @@ load_env_file()
 
 # Import local modules
 from core.link_checker import validate_link
+from core.connectivity import is_connection_error, is_online
 from core.database import get_db
 from core.importance import parse_importance, parse_importance_reason, apply_trusted_creator_boost, build_importance_prompt
 from core.media_store import relocate_to_media_store
@@ -60,6 +61,22 @@ def _is_quota_error(err: str) -> bool:
     """Return True when an error string looks like a recoverable quota / rate-limit."""
     low = err.lower()
     return any(k in low for k in _QUOTA_KEYWORDS)
+
+
+def _queue_if_unreachable(db, url, shortcode, content_type, error=None) -> bool:
+    """If a step failed because of the network, schedule a retry and return
+    True (the caller exits 2). Losing the connection says nothing about the
+    post, so it must not end as a hard failure that drops it from the queue."""
+    if not is_online():
+        reason, hours = "network_unavailable", 0.25
+    elif is_connection_error(error):
+        # Online, but this one site did not answer: wait longer.
+        reason, hours = "site_unreachable", 1
+    else:
+        return False
+    print(f"❌ No connection ({reason}): {error or 'offline'}")
+    db.queue_for_retry(shortcode, url, content_type, reason, retry_hours=hours)
+    return True
 
 def print_header(title):
     """Print section header"""
@@ -325,6 +342,8 @@ def run_youtube_analysis(url: str, shortcode: str, db):
         if _is_quota_error(err):
             db.queue_for_retry(shortcode, url, 'youtube', 'gemini_quota', retry_hours=24)
             print("⏰ All Gemini models quota-exhausted — queued for retry in 24 hours.")
+        if _queue_if_unreachable(db, url, shortcode, 'youtube'):
+            return RETRY_SENTINEL
             return RETRY_SENTINEL
         print(f"❌ YouTube analysis failed: {err}")
         return
@@ -384,6 +403,8 @@ def run_webpage_analysis(url: str, shortcode: str, db):
         if _is_quota_error(err):
             db.queue_for_retry(shortcode, url, 'webpage', 'ai_quota', retry_hours=24)
             print("⏰ AI models quota-exhausted — queued for retry in 24 hours.")
+            return RETRY_SENTINEL
+        if _queue_if_unreachable(db, url, shortcode, 'webpage'):
             return RETRY_SENTINEL
         print(f"❌ Web page analysis failed: {err}")
         return
@@ -572,7 +593,9 @@ def main():
         from io import StringIO
         
         # Import the downloader function
-        from instagram.instagram_downloader import download_instagram_content, RetryableDownloadError
+        from instagram.instagram_downloader import (
+            DownloadConnectionError, RetryableDownloadError, download_instagram_content,
+        )
         
         # A hand-supplied folder short-circuits the download entirely — it is
         # already shaped like one (core/manual_media.py), so every step below
@@ -585,6 +608,8 @@ def main():
         
         download_folder = download_result
         if media_folder:
+            if _queue_if_unreachable(db, instagram_url, shortcode, 'instagram'):
+                sys.exit(2)
             print(f"\n✓ Using media at: {download_folder}")
         else:
             print(f"\n✓ Content downloaded to: {download_folder}")
@@ -594,6 +619,10 @@ def main():
         print(f"⏰ Instagram download blocked — {msg}")
         if "login required" in msg.lower():
             print("❌ Instagram now requires login for this post.")
+    except DownloadConnectionError as e:
+        _queue_if_unreachable(db, instagram_url, shortcode, 'instagram', e.__cause__)
+        sys.exit(2)
+
             print("   Add INSTAGRAM_USERNAME and INSTAGRAM_PASSWORD in setup (Step 3) and retry.")
             sys.exit(1)
         db.queue_for_retry(shortcode, instagram_url, 'instagram', 'instagram_rate_limit', retry_hours=24)
@@ -727,6 +756,8 @@ def main():
 
         # === PHASE 3: Light tasks in PARALLEL ===
         print(f"\n⚡ Phase 3: Light Tasks (Parallel Execution)")
+            if _queue_if_unreachable(db, instagram_url, shortcode, 'instagram'):
+                sys.exit(2)
     
         light_tasks = []
     
@@ -945,6 +976,8 @@ def main():
                 print("⏰ Queued for retry in 6 hours.")
                 sys.exit(2)
             sys.exit(1)
+            if _queue_if_unreachable(db, instagram_url, shortcode, 'instagram'):
+                sys.exit(2)
 
         print_section("📋 FINAL REPORT")
         print(final_summary)

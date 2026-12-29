@@ -20,10 +20,18 @@ del _sys_
 from urllib.request import urlretrieve as _urlretrieve_il
 
 
+from core.connectivity import is_connection_error  # noqa: E402 (needs the sys.path line above)
+
+
 class RetryableDownloadError(Exception):
     """Raised when Instagram download fails due to a transient issue
     (rate limit / login required) that should be retried later."""
     pass
+
+
+class DownloadConnectionError(Exception):
+    """Raised when Instagram could not be reached at all (no internet, DNS,
+    timeout). Says nothing about the post itself."""
 
 # ── instaloader ───────────────────────────────────────────────────────────────
 try:
@@ -239,11 +247,17 @@ def _download_via_instaloader(url: str) -> str | None:
             "Login required — Instagram blocked anonymous access. Will retry later."
         )
     except instaloader.exceptions.ConnectionException as e:
+        # instaloader uses this class for HTTP refusals too; only the ones
+        # caused by a network error mean Instagram was never reached.
+        if is_connection_error(e):
+            raise DownloadConnectionError(str(e)) from e
         _msg = str(e).lower()
         if any(k in _msg for k in ("too many", "rate", "wait", "429", "blocked", "checkpoint")):
             raise RetryableDownloadError(f"Instagram rate-limited: {e}")
         print(f"  ✗ instaloader: Connection error — {e}")
     except Exception as e:
+        if is_connection_error(e):
+            raise DownloadConnectionError(str(e)) from e
         print(f"  ✗ instaloader error: {e}")
         import traceback; traceback.print_exc()
     return None
