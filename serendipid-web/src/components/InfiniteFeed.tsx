@@ -22,6 +22,7 @@ interface InfiniteFeedProps {
   eloquenceReview?: {
     onApproved: (shortcode: string) => void;
     onRejected: (shortcode: string) => void;
+    onIgnored: (shortcode: string) => void;
   };
   // How many already-loaded posts have since dropped out of the server-side
   // list (rejected, or approved while the "Unreviewed" filter is on). They

@@ -111,13 +111,16 @@ export interface Post {
   // from posts already reviewed (the "Unreviewed" filter). Cleared by a
   // "not eloquent" override.
   eloquence_reviewed: 0 | 1 | null;
+  // 1 when the user marked the post as neither eloquent nor not eloquent
+  // (backend POST /eloquence/ignore); is_eloquent is then null for good.
+  eloquence_ignored?: 1 | null;
 }
+
+export type ImportanceFields = Pick<Post, "importance" | "importance_source" | "ai_importance">;
 
 export type RatingTier = "liked" | "loved" | null;
 
 // Post shape safe to send to the browser. Post itself is safe now that /export
-export type ImportanceFields = Pick<Post, "importance" | "importance_source" | "ai_importance">;
-
 // is fetched without embeddings; kept as its own name so client-facing code
 // keeps saying which shape it means.
 export type ClientPost = Post & {
@@ -682,6 +685,14 @@ export interface EloquenceApproveResponse {
   approved: string[];
   already_approved: string[];
   not_eloquent: string[];
+  not_found: string[];
+}
+
+// Mirrors backend/routes/eloquence.py's POST /eloquence/ignore.
+export interface EloquenceIgnoreResponse {
+  success: boolean;
+  ignored: string[];
+  already_ignored: string[];
   not_found: string[];
 }
 

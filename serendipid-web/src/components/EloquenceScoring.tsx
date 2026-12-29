@@ -9,7 +9,8 @@ import type { EloquenceCandidatesResponse, EloquenceScoringJob } from "@/types/d
 // two-step flow rather than one "score" button: the candidates are listed
 // first (GET /api/eloquence-scoring/candidates) and shown as cards
 // (EloquenceCandidatePicker), and the user picks which ones to spend LLM
-// calls on and which to mark not eloquent without scoring.
+// calls on and which to mark not eloquent, or ignore, without scoring.
+// The cards stay folded away until asked for.
 //
 // Progress is polled from the backend's in-memory job (see api.py's
 // _eloquence_score_job) rather than streamed. In ANALYSIS_MODE=batch the
@@ -48,6 +49,9 @@ export default function EloquenceScoring() {
   const [candidatesLoading, setCandidatesLoading] = useState(true);
 
   const [listVersion, setListVersion] = useState(0);
+  const [cardsOpen, setCardsOpen] = useState(false);
+  // Once opened, the cards stay mounted while folded so choices aren't lost.
+  const [cardsMounted, setCardsMounted] = useState(false);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
@@ -228,15 +232,34 @@ export default function EloquenceScoring() {
         </span>
       </label>
 
-      {candidates && (
-        <EloquenceCandidatePicker
-          // A new list or a different mode starts from a clean slate.
-          key={listVersion}
-          shortcodes={candidates.shortcodes}
-          disabled={candidatesLoading}
-          scanDisabled={starting || running}
-          onScan={start}
-        />
+      {candidates && candidates.shortcodes.length > 0 && (
+        <button
+          type="button"
+          aria-expanded={cardsOpen}
+          aria-controls="eloquence-candidates"
+          onClick={() => {
+            setCardsOpen((v) => !v);
+            setCardsMounted(true);
+          }}
+          className="mt-4 flex w-full items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-bold text-ink hover:bg-surface-2 transition-colors cursor-pointer"
+        >
+          {cardsOpen ? "Hide reels" : "Show reels to review"}
+          <span aria-hidden className={`text-xs transition-transform ${cardsOpen ? "rotate-180" : ""}`}>
+            &#9662;
+          </span>
+        </button>
+      )}
+      {candidates && cardsMounted && (
+        <div id="eloquence-candidates" hidden={!cardsOpen}>
+          <EloquenceCandidatePicker
+            // A new list or a different mode starts from a clean slate.
+            key={listVersion}
+            shortcodes={candidates.shortcodes}
+            disabled={candidatesLoading}
+            scanDisabled={starting || running}
+            onScan={start}
+          />
+        </div>
       )}
 
       {startError && (

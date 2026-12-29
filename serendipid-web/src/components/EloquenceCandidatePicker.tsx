@@ -5,9 +5,9 @@ import type { ClientPost } from "@/types/domain";
 import MasonryGrid from "./MasonryGrid";
 import PostCard from "./PostCard";
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 10;
 
-type Choice = "scan" | "reject";
+type Choice = "scan" | "reject" | "ignore";
 
 interface EloquenceCandidatePickerProps {
   // Every candidate, in backend order. Only the visible page's cards are
@@ -23,8 +23,8 @@ const primaryButton =
   "rounded-full px-4 py-2 text-sm font-bold hover:opacity-85 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed";
 const linkButton = "text-xs font-bold text-ink-muted underline hover:text-coral-ink disabled:opacity-50";
 
-// The admin panel's candidate cards. Each card is marked Scan or Not
-// eloquent; nothing is sent until one of the two buttons in the bar is
+// The admin panel's candidate cards. Each card is marked Scan, Not
+// eloquent or Ignore (neither); nothing is sent until one of the buttons in the bar is
 // pressed, so a misclick can be undone. Handled cards leave the grid and the
 // next candidates move up.
 export default function EloquenceCandidatePicker({
@@ -41,7 +41,7 @@ export default function EloquenceCandidatePicker({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [submitting, setSubmitting] = useState<Choice | null>(null);
-  const [rejectError, setRejectError] = useState<string | null>(null);
+  const [markError, setMarkError] = useState<string | null>(null);
 
   const remaining = shortcodes.filter((s) => !handled.has(s) && posts[s] !== null);
   const visible = remaining.slice(0, visibleCount);
@@ -75,6 +75,7 @@ export default function EloquenceCandidatePicker({
   const chosen = (choice: Choice) => visible.filter((s) => choices[s] === choice);
   const toScan = chosen("scan");
   const toReject = chosen("reject");
+  const toIgnore = chosen("ignore");
   const locked = disabled || submitting !== null;
 
   function toggle(shortcode: string, choice: Choice) {
@@ -105,22 +106,23 @@ export default function EloquenceCandidatePicker({
     setSubmitting(null);
   }
 
-  async function reject() {
-    setSubmitting("reject");
-    setRejectError(null);
+  // Reject and Ignore: a mark by hand, no model call.
+  async function mark(choice: "reject" | "ignore", targets: string[]) {
+    setSubmitting(choice);
+    setMarkError(null);
     try {
-      const res = await fetch("/api/eloquence-override", {
+      const res = await fetch(choice === "reject" ? "/api/eloquence-override" : "/api/eloquence-ignore", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shortcodes: toReject }),
+        body: JSON.stringify({ shortcodes: targets }),
       });
       const data: { not_found?: string[]; error?: string } = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Couldn't update these reels.");
       const failed = new Set(data.not_found ?? []);
-      finish(toReject.filter((s) => !failed.has(s)));
-      if (failed.size > 0) setRejectError(`${failed.size} reel(s) couldn't be updated.`);
+      finish(targets.filter((s) => !failed.has(s)));
+      if (failed.size > 0) setMarkError(`${failed.size} reel(s) couldn't be updated.`);
     } catch (err) {
-      setRejectError(err instanceof Error ? err.message : "Couldn't update these reels.");
+      setMarkError(err instanceof Error ? err.message : "Couldn't update these reels.");
     } finally {
       setSubmitting(null);
     }
@@ -134,7 +136,7 @@ export default function EloquenceCandidatePicker({
         aria-pressed={active}
         disabled={locked}
         onClick={() => toggle(shortcode, choice)}
-        className={`flex-1 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 ${
+        className={`flex-auto whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 ${
           active ? activeClass : "border-line text-ink-muted hover:border-ink hover:text-ink"
         }`}
       >
@@ -160,11 +162,20 @@ export default function EloquenceCandidatePicker({
             </button>
             <button
               type="button"
-              onClick={reject}
+              onClick={() => mark("reject", toReject)}
               disabled={locked || toReject.length === 0}
               className={`${primaryButton} bg-ink text-bg`}
             >
               {submitting === "reject" ? "Marking…" : `Mark ${toReject.length} not eloquent`}
+            </button>
+            <button
+              type="button"
+              onClick={() => mark("ignore", toIgnore)}
+              disabled={locked || toIgnore.length === 0}
+              title="Neither eloquent nor not eloquent: never scored, never offered again"
+              className={`${primaryButton} border border-line bg-surface-2 text-ink`}
+            >
+              {submitting === "ignore" ? "Ignoring…" : `Ignore ${toIgnore.length}`}
             </button>
             <span className="flex flex-wrap items-center gap-3">
               <button type="button" onClick={() => markRest("scan")} disabled={locked} className={linkButton}>
@@ -173,11 +184,14 @@ export default function EloquenceCandidatePicker({
               <button type="button" onClick={() => markRest("reject")} disabled={locked} className={linkButton}>
                 Rest: not eloquent
               </button>
+              <button type="button" onClick={() => markRest("ignore")} disabled={locked} className={linkButton}>
+                Rest: ignore
+              </button>
               <button type="button" onClick={() => setChoices({})} disabled={locked} className={linkButton}>
                 Clear
               </button>
             </span>
-            {rejectError && <p className="w-full text-xs text-danger">{rejectError}</p>}
+            {markError && <p className="w-full text-xs text-danger">{markError}</p>}
           </div>
 
           <MasonryGrid>
@@ -191,9 +205,10 @@ export default function EloquenceCandidatePicker({
                   key={shortcode}
                   post={post}
                   footer={
-                    <div className="mt-4 flex gap-2">
+                    <div className="mt-4 flex gap-1.5">
                       {choiceButton(shortcode, "scan", "Scan", "border-coral bg-coral text-white")}
                       {choiceButton(shortcode, "reject", "Not eloquent", "border-ink bg-ink text-bg")}
+                      {choiceButton(shortcode, "ignore", "Ignore", "border-ink-muted bg-surface-2 text-ink")}
                     </div>
                   }
                 />

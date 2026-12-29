@@ -6,9 +6,10 @@ interface EloquenceReviewButtonsProps {
   shortcode: string;
   onApproved: () => void;
   onRejected: () => void;
+  onIgnored: () => void;
 }
 
-type Pending = "idle" | "confirm-reject" | "approving" | "rejecting";
+type Pending = "idle" | "confirm-reject" | "approving" | "rejecting" | "ignoring";
 
 // Per-card human review on /eloquent, rendered by PostCard when
 // EloquentFeed asks for it. Approve stamps eloquence_reviewed=1 (backend
@@ -17,8 +18,15 @@ type Pending = "idle" | "confirm-reject" | "approving" | "rejecting";
 // /eloquence-override) and the card removes itself. Reject asks for a
 // second click instead of a dialog — an override can't be undone from the
 // UI (only reviewed on /eloquent/overrides), but a modal per card would
-// make reviewing a few hundred reels miserable.
-export default function EloquenceReviewButtons({ shortcode, onApproved, onRejected }: EloquenceReviewButtonsProps) {
+// make reviewing a few hundred reels miserable. Ignore marks the reel as
+// neither (POST /eloquence/ignore): it leaves the page without counting as a
+// correction of the AI.
+export default function EloquenceReviewButtons({
+  shortcode,
+  onApproved,
+  onRejected,
+  onIgnored,
+}: EloquenceReviewButtonsProps) {
   const [pending, setPending] = useState<Pending>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +67,20 @@ export default function EloquenceReviewButtons({ shortcode, onApproved, onReject
     }
   }
 
-  const busy = pending === "approving" || pending === "rejecting";
+  async function ignore() {
+    setPending("ignoring");
+    setError(null);
+    try {
+      const data = await post("/api/eloquence-ignore", "Couldn't ignore this post.");
+      if (data.not_found?.length) throw new Error("This post no longer exists.");
+      onIgnored();
+    } catch (err) {
+      setPending("idle");
+      setError(err instanceof Error ? err.message : "Couldn't ignore this post.");
+    }
+  }
+
+  const busy = pending === "approving" || pending === "rejecting" || pending === "ignoring";
 
   return (
     <div className="mt-4 border-t border-line pt-3">
@@ -91,14 +112,25 @@ export default function EloquenceReviewButtons({ shortcode, onApproved, onReject
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            onClick={() => setPending("confirm-reject")}
-            disabled={busy}
-            className="flex-1 rounded-full bg-danger-soft px-3 py-1.5 text-xs font-bold text-coral-ink hover:bg-danger/20 transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            {pending === "rejecting" ? "Rejecting…" : "✕ Reject"}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setPending("confirm-reject")}
+              disabled={busy}
+              className="flex-1 rounded-full bg-danger-soft px-3 py-1.5 text-xs font-bold text-coral-ink hover:bg-danger/20 transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {pending === "rejecting" ? "Rejecting…" : "✕ Reject"}
+            </button>
+            <button
+              type="button"
+              onClick={ignore}
+              disabled={busy}
+              title="Neither eloquent nor not eloquent"
+              className="flex-1 rounded-full bg-surface-2 px-3 py-1.5 text-xs font-bold text-ink-muted hover:text-ink transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {pending === "ignoring" ? "Ignoring…" : "Ignore"}
+            </button>
+          </>
         )}
       </div>
       {error && <p className="mt-2 text-xs text-danger">{error}</p>}

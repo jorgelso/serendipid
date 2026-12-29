@@ -34,13 +34,14 @@ interface PostCardProps {
   selectable?: boolean;
   selected?: boolean;
   onToggleSelect?: () => void;
-  // Per-card Approve/Reject review on /eloquent (EloquenceReviewButtons) —
+  // Per-card Approve/Reject/Ignore review on /eloquent (EloquenceReviewButtons) —
   // only rendered while the post is eloquent and not yet approved. Reject
-  // collapses the card in place; both notify the caller so it can keep
+  // and Ignore collapse the card in place; all of them notify the caller so it can keep
   // "Load more" offsets honest (see InfiniteFeed's removedCount).
   eloquenceReview?: {
     onApproved: (shortcode: string) => void;
     onRejected: (shortcode: string) => void;
+    onIgnored: (shortcode: string) => void;
   };
   // Extra controls at the bottom of the card (the admin panel's scan/reject
   // choice in EloquenceCandidatePicker.tsx).
@@ -68,18 +69,18 @@ export default function PostCard({
   const missingVideo = isMissingVideo(post);
   const changelog = useChangelog();
 
-  // Rejected from /eloquent's review: the post is no longer eloquent, so it
+  // Rejected or ignored from /eloquent's review: the post is no longer eloquent, so it
   // leaves the list right here rather than lingering until a reload.
-  if (reviewed === "rejected") return null;
+  if (reviewed === "removed") return null;
 
   const showEloquenceReview =
     !!eloquenceReview && post.is_eloquent === 1 && post.eloquence_reviewed !== 1 && reviewed !== "approved";
 
-  return (
   const importanceStar = (
     <ImportanceEditor post={post} onSaved={(fields) => setImportanceEdit({ base: initialPost, fields })} />
   );
 
+  return (
     <article
       className={`self-start rounded-3xl bg-surface border overflow-hidden shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:-translate-y-1 hover:rotate-[-0.3deg] ${
         selected ? "border-ink ring-2 ring-ink" : "border-line"
@@ -209,8 +210,12 @@ export default function PostCard({
               eloquenceReview!.onApproved(post.shortcode);
             }}
             onRejected={() => {
-              setReviewed("rejected");
+              setReviewed("removed");
               eloquenceReview!.onRejected(post.shortcode);
+            }}
+            onIgnored={() => {
+              setReviewed("removed");
+              eloquenceReview!.onIgnored(post.shortcode);
             }}
           />
         )}

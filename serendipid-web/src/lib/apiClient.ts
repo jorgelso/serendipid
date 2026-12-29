@@ -34,6 +34,7 @@ import type {
   FollowerSnapshot,
   EloquenceCandidatesResponse,
   EloquenceApproveResponse,
+  EloquenceIgnoreResponse,
   EloquenceOverridesResponse,
   EloquenceScoringJob,
   ExportPayload,
@@ -545,9 +546,9 @@ export interface PostEdits {
   enjoyment_rating?: RatingTier;
   perceived_importance_rating?: RatingTier;
   should_revisit?: boolean;
-}
   // 1-5 sets the user's own score, null goes back to the model's.
   importance?: number | null;
+}
 
 // The backend's PUT /post/{shortcode} does not validate category/language
 // against any canonical list — it accepts any strings, JSON-encodes them,
@@ -581,6 +582,18 @@ export async function approveEloquence(shortcodes: string[]): Promise<EloquenceA
   return request<EloquenceApproveResponse>("/eloquence/approve", {
     method: "POST",
     body: { shortcodes },
+  });
+}
+
+// Neither verdict: the post leaves /eloquent and is never offered for scoring
+// again. Backend: POST /eloquence/ignore.
+export async function ignoreEloquence(shortcodes: string[]): Promise<EloquenceIgnoreResponse> {
+  return request<EloquenceIgnoreResponse>("/eloquence/ignore", {
+    method: "POST",
+    body: { shortcodes },
+    statusMessages: {
+      404: "The backend doesn't have this feature yet — restart it to load the new code.",
+    },
   });
 }
 

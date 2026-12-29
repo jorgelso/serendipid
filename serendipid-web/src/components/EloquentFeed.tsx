@@ -18,9 +18,27 @@ interface EloquentFeedProps {
 }
 
 type ConfirmState = "idle" | "confirming" | "submitting" | "error";
+type BulkAction = "reject" | "ignore";
 
-// Wraps InfiniteFeed with a "Select" toggle + bulk "mark as not eloquent"
-// toolbar — the human-correction path for scripts/score_eloquence.py false
+const BULK: Record<BulkAction, { path: string; title: string; label: string; busyLabel: string; effect: string }> = {
+  reject: {
+    path: "/api/eloquence-override",
+    title: "Mark as not eloquent?",
+    label: "Mark as not eloquent",
+    busyLabel: "Marking…",
+    effect: "will be removed from the Eloquent list.",
+  },
+  ignore: {
+    path: "/api/eloquence-ignore",
+    title: "Ignore?",
+    label: "Ignore",
+    busyLabel: "Ignoring…",
+    effect: "will count as neither eloquent nor not eloquent, and won't be offered for scoring again.",
+  },
+};
+
+// Wraps InfiniteFeed with a "Select" toggle + bulk "mark as not eloquent" /
+// "ignore" toolbar — the human-correction path for scripts/score_eloquence.py false
 // positives (POST /api/eloquence-override -> backend POST /eloquence/override).
 // Selection state lives here rather than in InfiniteFeed so it survives
 // "Load more" adding fresh posts to that component's own internal state.
@@ -34,6 +52,7 @@ export default function EloquentFeed({
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmState, setConfirmState] = useState<ConfirmState>("idle");
+  const [action, setAction] = useState<BulkAction>("reject");
   const [message, setMessage] = useState<string | null>(null);
   // Loaded posts that have left the server-side list, by shortcode (a set,
   // so a card approved under "Unreviewed" and then bulk-rejected counts
@@ -53,6 +72,7 @@ export default function EloquentFeed({
       if (hidesApproved) markRemoved([shortcode]);
     },
     onRejected: (shortcode: string) => markRemoved([shortcode]),
+    onIgnored: (shortcode: string) => markRemoved([shortcode]),
   };
 
   function toggleSelect(shortcode: string) {
@@ -71,10 +91,15 @@ export default function EloquentFeed({
     setMessage(null);
   }
 
+  function confirm(next: BulkAction) {
+    setAction(next);
+    setConfirmState("confirming");
+  }
+
   async function handleConfirm() {
     setConfirmState("submitting");
     try {
-      const res = await fetch("/api/eloquence-override", {
+      const res = await fetch(BULK[action].path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ shortcodes: Array.from(selected) }),
@@ -85,9 +110,9 @@ export default function EloquentFeed({
       // router.refresh(): the route invalidated the export, so a refresh
       // would remount the feed (its key includes the fetch time) and throw
       // away every page loaded so far.
-      const rejected = Array.from(selected);
-      setBulkHidden((prev) => new Set([...prev, ...rejected]));
-      markRemoved(rejected);
+      const gone = Array.from(selected);
+      setBulkHidden((prev) => new Set([...prev, ...gone]));
+      markRemoved(gone);
       stopSelecting();
     } catch (err) {
       setConfirmState("error");
@@ -107,14 +132,24 @@ export default function EloquentFeed({
         </button>
 
         {selecting && (
-          <button
-            type="button"
-            onClick={() => setConfirmState("confirming")}
-            disabled={selected.size === 0}
-            className="rounded-full bg-danger text-bg text-sm font-bold px-4 py-1.5 hover:opacity-85 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Mark {selected.size > 0 ? selected.size : ""} as not eloquent
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => confirm("reject")}
+              disabled={selected.size === 0}
+              className="rounded-full bg-danger text-bg text-sm font-bold px-4 py-1.5 hover:opacity-85 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Mark {selected.size > 0 ? selected.size : ""} as not eloquent
+            </button>
+            <button
+              type="button"
+              onClick={() => confirm("ignore")}
+              disabled={selected.size === 0}
+              className="rounded-full border border-line text-ink text-sm font-bold px-4 py-1.5 hover:bg-surface-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Ignore {selected.size > 0 ? selected.size : ""}
+            </button>
+          </>
         )}
       </div>
 
@@ -133,13 +168,13 @@ export default function EloquentFeed({
 
       {(confirmState === "confirming" || confirmState === "submitting" || confirmState === "error") && (
         <ConfirmDialog
-          title="Mark as not eloquent?"
+          title={BULK[action].title}
           message={
-            `${selected.size} post${selected.size === 1 ? "" : "s"} will be removed from the Eloquent list.` +
+            `${selected.size} post${selected.size === 1 ? "" : "s"} ${BULK[action].effect}` +
             (confirmState === "error" && message ? `\n\n${message}` : "")
           }
-          confirmLabel={confirmState === "submitting" ? "Marking…" : "Mark as not eloquent"}
-          danger
+          confirmLabel={confirmState === "submitting" ? BULK[action].busyLabel : BULK[action].label}
+          danger={action === "reject"}
           busy={confirmState === "submitting"}
           onConfirm={handleConfirm}
           onCancel={() => setConfirmState("idle")}

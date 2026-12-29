@@ -17,7 +17,7 @@ export default function AnalysisDetails({ post }: { post: ClientPost }) {
     { label: "Audio transcription", value: post.audio_transcription },
     { label: "Text analysis", value: post.text_analysis },
     {
-      label: `Eloquence: ${post.is_eloquent ? "eloquent" : "not eloquent"}${
+      label: `Eloquence: ${post.eloquence_ignored ? "ignored" : post.is_eloquent ? "eloquent" : "not eloquent"}${
         post.is_tutorial != null ? ` (${post.is_tutorial ? "tutorial" : "speech/commentary"})` : ""
       }`,
       value: post.eloquence_rationale,

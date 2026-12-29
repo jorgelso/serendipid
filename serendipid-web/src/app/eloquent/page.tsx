@@ -58,7 +58,7 @@ export default async function EloquentPage(props: PageProps<"/eloquent">) {
           <p className="mt-1 text-ink-muted text-sm">
             Posts judged eloquent in the oratory sense — clear, well-spoken, and rhetorically skilled,
             independent of topic. Filter between speeches/commentary and tutorial-style delivery, and
-            approve or reject each card so new scoring runs don&rsquo;t mix into what you&rsquo;ve already checked.
+            approve, reject or ignore (neither) each card so new scoring runs don&rsquo;t mix into what you&rsquo;ve already checked.
           </p>
         </div>
         <Link
