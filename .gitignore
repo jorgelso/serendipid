@@ -26,6 +26,8 @@ backend/config/*.tmp
 
 # Runtime state written by the backend and start.py
 backend/config/model_rankings.json
+backend/config/model_rankings.lock
+backend/config/model_rankings.json.*.tmp
 backend/config/openrouter_free_models.json
 backend/config/ngrok_enabled.txt
 backend/config/whisper_model.txt
