@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import type { ClientPost } from "@/types/domain";
+import type { ClientPost, ImportanceFields } from "@/types/domain";
 import { isMissingVideo } from "@/lib/media";
 import { useChangelog } from "@/lib/useChangelog";
 import {
   CategoryBadge,
   CategoryBadges,
   EloquentBadge,
-  ImportanceBadge,
   LanguageBadges,
   MissingVideoBadge,
   TagChips,
@@ -20,6 +19,7 @@ import ReviewActions from "./ReviewActions";
 import PostModal from "./PostModal";
 import DeletePostButton from "./DeletePostButton";
 import AddToBoardMenu from "./AddToBoardMenu";
+import ImportanceEditor from "./ImportanceEditor";
 import EloquenceReviewButtons from "./EloquenceReviewButtons";
 
 interface PostCardProps {
@@ -48,7 +48,7 @@ interface PostCardProps {
 }
 
 export default function PostCard({
-  post,
+  post: initialPost,
   rescanMode,
   selectable,
   selected,
@@ -57,7 +57,14 @@ export default function PostCard({
   footer,
 }: PostCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [reviewed, setReviewed] = useState<"approved" | "rejected" | null>(null);
+  const [reviewed, setReviewed] = useState<"approved" | "removed" | null>(null);
+  // An importance edit made on this card, until the list hands down a post
+  // that was updated since.
+  const [importanceEdit, setImportanceEdit] = useState<{ base: ClientPost; fields: ImportanceFields } | null>(null);
+  const post =
+    importanceEdit && importanceEdit.base.updated_at === initialPost.updated_at
+      ? { ...initialPost, ...importanceEdit.fields }
+      : initialPost;
   const missingVideo = isMissingVideo(post);
   const changelog = useChangelog();
 
@@ -69,6 +76,10 @@ export default function PostCard({
     !!eloquenceReview && post.is_eloquent === 1 && post.eloquence_reviewed !== 1 && reviewed !== "approved";
 
   return (
+  const importanceStar = (
+    <ImportanceEditor post={post} onSaved={(fields) => setImportanceEdit({ base: initialPost, fields })} />
+  );
+
     <article
       className={`self-start rounded-3xl bg-surface border overflow-hidden shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:-translate-y-1 hover:rotate-[-0.3deg] ${
         selected ? "border-ink ring-2 ring-ink" : "border-line"
@@ -101,12 +112,10 @@ export default function PostCard({
           <div className="absolute top-3 left-3 pointer-events-none">
             <CategoryBadge category={post.category} />
           </div>
-          {(post.importance != null || post.is_eloquent === 1) && (
-            <div className="absolute bottom-3 left-3 flex flex-col items-start gap-1.5 pointer-events-none">
-              {post.importance != null && <ImportanceBadge importance={post.importance} />}
-              {post.is_eloquent === 1 && <EloquentBadge isTutorial={post.is_tutorial} />}
-            </div>
-          )}
+          <div className="absolute bottom-3 left-3 flex flex-col items-start gap-1.5 pointer-events-none">
+            {importanceStar}
+            {post.is_eloquent === 1 && <EloquentBadge isTutorial={post.is_tutorial} />}
+          </div>
           <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none">
             {post.shelf_label && (
               <span className="bg-ink text-bg font-display text-[13px] font-semibold px-3 py-1 rounded-full">
@@ -159,7 +168,10 @@ export default function PostCard({
           >
             @{post.username}
           </a>
-          <AddToBoardMenu shortcode={post.shortcode} />
+          <div className="flex items-center gap-2">
+            {!post.thumbnail && importanceStar}
+            <AddToBoardMenu shortcode={post.shortcode} />
+          </div>
         </div>
 
         {(post.category.length > 1 || post.language.length > 0) && (

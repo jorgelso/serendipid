@@ -23,7 +23,15 @@ export interface Post {
   likes: number | null;
   // 1-5 rating of lasting/reusable value (backend/core/importance.py) — null
   // for posts saved before this feature existed or unscored so far.
+  // This is the score in effect: the user's own when importance_source is
+  // "manual" (ImportanceEditor.tsx), otherwise the model's.
   importance: number | null;
+  // Absent from a backend that predates them.
+  importance_source?: "ai" | "manual" | null;
+  // The model's own score, kept while a manual one is in effect, and the id
+  // of the model that gave it (null for scores made before it was recorded).
+  ai_importance?: number | null;
+  importance_model?: string | null;
   // The model's justification for the importance score above (now a
   // mandatory part of its response, not optional) — null for posts scored
   // before this was tracked, or where importance itself is null.
@@ -108,6 +116,8 @@ export interface Post {
 export type RatingTier = "liked" | "loved" | null;
 
 // Post shape safe to send to the browser. Post itself is safe now that /export
+export type ImportanceFields = Pick<Post, "importance" | "importance_source" | "ai_importance">;
+
 // is fetched without embeddings; kept as its own name so client-facing code
 // keeps saying which shape it means.
 export type ClientPost = Post & {

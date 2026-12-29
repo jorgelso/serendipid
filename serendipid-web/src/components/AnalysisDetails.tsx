@@ -1,6 +1,16 @@
 import type { ClientPost } from "@/types/domain";
 import Markdown from "./Markdown";
 
+function importanceLabel(post: ClientPost): string | null {
+  const model = (score: number) => `${score}/5${post.importance_model ? ` by ${post.importance_model}` : ""}`;
+  if (post.importance_source === "manual") {
+    return `${post.importance}/5, set by you (${
+      post.ai_importance != null ? `the model gave ${model(post.ai_importance)}` : "no model score"
+    })`;
+  }
+  return post.importance ? model(post.importance) : null;
+}
+
 export default function AnalysisDetails({ post }: { post: ClientPost }) {
   const markdownFields = [
     { label: "Visual analysis", value: post.visual_analysis },
@@ -18,7 +28,7 @@ export default function AnalysisDetails({ post }: { post: ClientPost }) {
     { label: "Music", value: post.music },
     { label: "Posted", value: post.post_date },
     { label: "Likes", value: post.likes },
-    { label: "Importance", value: post.importance ? `${post.importance}/5` : null },
+    { label: "Importance", value: importanceLabel(post) },
   ].filter((f) => f.value !== null && f.value !== "");
 
   if (markdownFields.length === 0 && metaFields.length === 0) return null;
