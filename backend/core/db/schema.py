@@ -544,6 +544,23 @@ class SchemaMixin:
         """)
         self._conn.commit()
 
+        # post_shelves — which posts the Creativity section shows on its Style
+        # and Recommendations tabs (core/creative/shelves.py). A post without
+        # a row has not been sorted yet; 'none' means sorted, on no shelf.
+        # source is 'ai' or 'manual'; the sorter never overwrites 'manual'.
+        self._conn.execute("""
+            CREATE TABLE IF NOT EXISTS post_shelves (
+                shortcode   TEXT PRIMARY KEY,
+                shelf       TEXT NOT NULL,   -- 'style' | 'recommendation' | 'none'
+                kind        TEXT,            -- 'movie' | 'show' | 'anime' | 'other', recommendations only
+                medium      TEXT,            -- what an 'other' is: book, substack, youtube, game, ...
+                source      TEXT DEFAULT 'ai',
+                model       TEXT,
+                created_at  TEXT
+            )
+        """)
+        self._conn.commit()
+
         # Collections table
         self._conn.executescript("""
             CREATE TABLE IF NOT EXISTS collections (

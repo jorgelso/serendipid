@@ -28,6 +28,7 @@ from core.db.jobs import JobsMixin
 from core.db.collections import CollectionsMixin
 from core.db.chat import ChatMixin
 from core.db.study_guides import StudyGuidesMixin
+from core.db.shelves import ShelvesMixin
 
 
 class Database(
@@ -40,6 +41,7 @@ class Database(
     CollectionsMixin,
     ChatMixin,
     StudyGuidesMixin,
+    ShelvesMixin,
 ):
     """SQLite database manager with caching functionality"""
 

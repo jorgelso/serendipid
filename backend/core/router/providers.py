@@ -142,7 +142,8 @@ class ProvidersMixin:
         return params
 
     def _openai_text(self, model_id: str, prompt: str, api_key: Optional[str] = None,
-                      max_tokens: int = 4000, timeout: int = 60) -> str:
+                      max_tokens: int = 4000, timeout: int = 60, usage: Optional[Dict] = None) -> str:
+        """`usage`, if given, is filled with the token counts of the answer."""
         import requests
         resp = requests.post(
             "https://api.openai.com/v1/chat/completions",
@@ -160,7 +161,10 @@ class ProvidersMixin:
         if resp.status_code == 429:
             raise Exception(f"429 rate limit: {resp.text[:200]}")
         resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"].strip()
+        answer = resp.json()
+        if usage is not None:
+            usage.update(answer.get("usage") or {})
+        return answer["choices"][0]["message"]["content"].strip()
 
     def _openai_vision(self, model_id: str, prompt: str, images_b64: List[str]) -> str:
         import requests
