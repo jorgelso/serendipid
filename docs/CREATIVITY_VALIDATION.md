@@ -1,6 +1,19 @@
-# Creativity section: what to test with real API keys
+# Creativity section: testing with real API keys
 
-The parts below were written and tested without calling a paid API: the backend tests use fakes that answer in the documented shape. That proves the code around the model, not the model's answer. This file says what to try, what it costs, and when to call it good. Nothing here is needed to use the rest of the section.
+The backend tests use fakes that answer in the documented shape. That proves the code around the model, not the model's answer. This file says what to try with real keys, what it costs, when to call it good, and what came out on 29 December 2026.
+
+## Results of 29 December 2026 (about $3.70)
+
+| Part | Result |
+|---|---|
+| 1. "Find out more" | Passed. Five runs: a post, a post with a question, two projects, a post whose maker names a source. Each ended within two minutes, $0.41 to $0.74. All sources shown support their sentence; the one step marked as the maker's is. The check corrected at least 5 statements of the first three runs. A connection cut during the second check kept the answer hidden as not checked, counted the cut request at its maximum, and "Check the sources" finished it without a new search. A pause of the API never came up |
+| 2. Project ideas, prompt version 4 | Passed. Two rounds: 17 of 17 credited lines supported, three of six ideas near a confirmed taste, none near the denied one. Test 3, by the owner, is open |
+| 3. A new post | Sorting 4 of 4, records and index complete. Technique names failed (3 of 5 right, 6 without a name) and are now given by a small model: 6 of 7, and 83% on 275 techniques |
+| 4. Search | 14 of 20, then 21 of 24 with new questions. Titles in the index, other ways to rank, translating the question, and text-embedding-3-large were tried: none found 3 more of the 24, so nothing was changed |
+
+What was changed because of it: a corrected step keeps its text, settings and tip apart (research prompt version 2), and `techniques.py` asks a model instead of comparing embeddings.
+
+## How to test
 
 Work on a copy of the database, never on the live one, and give the copy its own limit:
 
@@ -13,20 +26,20 @@ SERENDIPID_CONFIG=/tmp/try.json DATABASE_PATH=/tmp/try.db .venv/bin/python -m uv
 
 The copy starts with this month's spending in it, so raise the limit by that much. Point a second web app at it with `SERENDIPID_API_URL`. Every request and its price is in the table `creative_spend`.
 
-## 1. "Find out more" (never run through the API)
+## 1. "Find out more"
 
-Cost: about $0.70 each by estimate, at most about $1.60. Do three first, then ten.
+Cost: about $0.63 each, at most about $1.60.
 
 1. **Does it run at all?** Start one on a post with a visible effect. Expect `working`, then `done`. Then one with a question, and one on a project.
 2. **Time.** `claude.send()` waits 600 seconds and does not stream. Write down how long step 1 takes. If any takes over 8 minutes, stream the request, or send it as a batch: the Batch API supports these tools at half the token price, and `jobs.py` shows how to poll one.
 3. **A pause.** The API may stop with `pause_turn`, and the code then sends the unfinished answer back. Check in `creative_spend.usage` that a research with more than one `research` row for step 1 ended normally.
 4. **Sources.** Read every source shown for three answers yourself. Pass: each page says what its sentence says, and no general advice is marked as said by the maker. With the same instructions followed outside the API, all sources of ten posts passed after the check.
-5. **What the check changes.** Compare the answer of step 1 with the final one. In the trial, 28 of 71 statements were fully supported, 43 went further than their page and were corrected, none was missing from it. If the second model corrects nothing, it is not reading. Read the summary at the top as well: in the trial it was not part of the check, and two of ten said something of the maker that no source in the answer said. The check now rewrites it, which has never run on a real answer. Pass: it claims nothing the steps below it do not.
+5. **What the check changes.** Compare the answer of step 1 with the final one. In the trial, 28 of 71 statements were fully supported, 43 went further than their page and were corrected, none was missing from it. If the second model corrects nothing, it is not reading. Read the summary at the top as well: in the trial it was not part of the check, and two of ten said something of the maker that no source in the answer said. The check now rewrites it. Pass: it claims nothing the steps below it do not.
 6. **The price.** After three, the page shows the measured average instead of the estimate. If it is far from $0.70, change `TYPICAL_USD`.
 7. **Failure.** Take the network away during step 3: the answer must be kept as "not checked" and not shown, and "Check the sources" must finish it without paying for step 1 again. The cut request must appear on the Costs page as "without an answer"; compare it with the bill in the Anthropic Console.
 8. **Tool versions.** The code uses `web_search_20250305` and `web_fetch_20250910`. Newer ones (`web_search_20260318`, `web_fetch_20260318`) filter results with code before the model reads them, which may be cheaper. Before switching, check that the whole page text still comes back in the answer: step 2 looks quotations up in it.
 
-## 2. Project ideas (prompt version 4 never run; version 3 was)
+## 2. Project ideas
 
 Version 4 adds confirmed tastes to the request, and may leave out the post the app adds by itself. Cost: about $0.20 a round.
 
@@ -38,11 +51,11 @@ Version 4 adds confirmed tastes to the request, and may leave out the post the a
 
 Cost: about $0.04 a post. Save three creative posts and one that is not, then press "Sort now" and "Analyse" in the Library.
 
-Pass: the one that is not creative stays out; each of the others gets a record; its techniques get shared names (table `creative_statements`, column `technique_by` is `app`), at least about 8 in 10 of them right; it appears in the filters and, if a saved tutorial fits, shows it. The names need an OpenAI key but only embeddings.
+Pass: the one that is not creative stays out; each of the others gets a record; its techniques get shared names (table `creative_statements`, column `technique_by` is `app`), at least about 8 in 10 of them right; it appears in the filters and, if a saved tutorial fits, shows it.
 
 ## 4. Search by meaning
 
-Cost: under one cent. It gave sensible results on five questions and has no formal test. Write 20 questions with the posts you expect, before you search. Pass: an expected post is among the first five for at least 16. Try some in another language than the captions.
+Cost: under one cent. Write 20 questions with the posts you expect, before you search. Pass: an expected post is among the first five for at least 16. Try some in another language than the captions.
 
 ## 5. After four weeks of use (free)
 

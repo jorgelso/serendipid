@@ -271,7 +271,7 @@ Planned additions: `docs/CREATIVITY_STYLE_TODO.md`.
 
 ## Creativity Library
 
-What it does, costs and cannot do: `docs/CREATIVITY.md`. What was never run with real API keys, and how to test it: `docs/CREATIVITY_VALIDATION.md`.
+What it does, costs and cannot do: `docs/CREATIVITY.md`. What came out with real API keys, and how to test it again: `docs/CREATIVITY_VALIDATION.md`.
 
 `core/creative/` analyses creative posts once, closely, and stores a record per post. Separate from `main.py`'s pipeline and never run by it.
 

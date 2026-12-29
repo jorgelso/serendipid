@@ -17,13 +17,13 @@ What still has to be tested with real API keys is in [CREATIVITY_VALIDATION.md](
 | Style, Recommendations | Posts that are kept out of everything above | Only sorting |
 | Costs | What was spent on what, and the monthly limit | No |
 
-Paid work starts only when you press a button that says what it costs. The one exception is embeddings, at a fraction of a cent: each search sends its words, and at startup the backend embeds statements that have none yet.
+Paid work starts only when you press a button that says what it costs. The exceptions cost a fraction of a cent: each search sends its words to be embedded, and at startup the backend finishes statements that have no embedding or technique name yet.
 
 ## How it works
 
 **Single posts.** A cheap model decides from the text whether a post belongs, and from its frames when the text does not settle it. Code measures cuts, colors, brightness and camera movement and draws contact sheets. One model looks at the sheets, the caption and the transcript and writes a record. Every statement names its evidence: a time, a slide, a quotation or a measurement. Code drops the ones whose evidence does not hold up. The page shows whether something was seen, read, said, measured or only inferred.
 
-**The collection.** Each technique gets a shared name from a fixed list by comparing embeddings, so that "sun behind them" and "rim light from the back" meet. From these names code links works to tutorials, counts which looks return and meet, and finds what goes in "Found for you". No model writes any of this.
+**The collection.** A small model gives each technique a shared name from a fixed list, so that "sun behind them" and "rim light from the back" meet, and says whether a tutorial really teaches it or only uses it. From these names code links works to tutorials, counts which looks return and meet, and finds what goes in "Found for you". No model writes any of that.
 
 **New things.** The idea maker reads records, never media. It can search the Library for a post that fills a gap. Every line names its post, and an idea that names a post the model was not shown is dropped. "Find out more" searches the web in three steps: one model searches and reads pages, code looks up every quotation in the page it came from, and a second model reads the pages again and corrects what goes further than the page, the summary included. What no page supports is shown as a suggestion. "The maker says so" appears only for words of the maker about that very work.
 
@@ -39,11 +39,12 @@ Measured in December 2026, unless it says estimate.
 |---|---|---|---|
 | Deciding whether a post belongs | gpt-6-luna, claude-haiku-5-5 | under $0.001 a post | seconds for 15 posts |
 | Analysing a post | claude-sonnet-5-6, batch | $0.035 | 469 posts in 47 minutes |
-| Search index and technique names of a post | text-embedding-3-small | about $0.00002 | about a second |
+| Search index of a post | text-embedding-3-small | about $0.00002 | about a second |
+| Technique names of a post | claude-haiku-5-5 | $0.0005 | a few seconds |
 | Three ideas from up to five posts | claude-opus-5-6 | $0.14 to $0.22 | 41 to 57 s |
 | Three ideas from six to eight posts | claude-opus-5-6 | $0.26 to $0.33 | 82 to 101 s |
 | Changing one idea | claude-opus-5-6 | $0.10 | under a minute |
-| "Find out more" | claude-sonnet-5-6, checked by claude-opus-5-6 | about $0.70 (estimate), at most about $1.60 | some minutes (estimate) |
+| "Find out more" | claude-sonnet-5-6, checked by claude-opus-5-6 | $0.41 to $0.74, $0.63 on average (5 runs), at most about $1.60 | 1 to 2 minutes |
 | Finds, tastes, looks, filters | none | nothing | under 0.3 s on a library of 469 |
 
 Twenty new creative posts a week cost about $3 a month. The monthly limit (`creative_monthly_limit_usd`) is checked before every request against the most that request can cost. A request that got no answer may still be on the bill, so it counts at the most it can cost ("Requests without an answer" on the Costs page). The limit counts a calendar month in UTC and knows nothing about the credit left on your account.
@@ -54,11 +55,12 @@ Twenty new creative posts a week cost about $3 a month. The monthly limit (`crea
 |---|---|---|
 | Records | 20 posts never seen before, statements judged blind by another model | 98% correct, 2% partly, none wrong |
 | Records against an analysis made by hand | 142 posts with both | same kind of post in 89%; 33 of 40 techniques found by hand are clearly in the app's record, 4 partly, 3 missing |
-| Technique names | against a reader | 81% the same; two readers agree on 83% |
+| Technique names | 275 techniques of 70 posts, against a reader | 251 named, 83% of them the same; two readers agree on 83%. Of 40 it called taught, 35 are |
+| Search | 44 questions written before searching, 17 of them in Spanish, one expected post each | the post is among the first five for 35: 14 of 20 in the first round, 21 of 24 in the second. Weakest in Spanish |
 | Links from works to tutorials | 50 drawn at random, judged by a model | 24 helpful, 21 partly, 5 wrong |
 | The same links, what they miss | 7 pairs found by hand | 2 found; 2 more works got other tutorials for the same technique. The rule prefers no link to a wrong one |
-| Credited lines in ideas | 107 lines read next to the record | 104 supported, 3 stretched, none invented |
-| Research | 10 posts, done with the app's instructions but not through the API | after the check, every source shown supports its sentence |
+| Credited lines in ideas | 107 lines read next to the record; 17 more with the present prompt | 104 supported, 3 stretched, none invented; 17 of 17 |
+| Research | 5 runs through the API, sources read by the lead model; before that 10 posts outside the API | every source shown supports its sentence |
 | Found for you | 13 finds as the page would show them, judged by a model | 5 worth it, 8 dull, none wrong |
 | Whether ideas are better than those of a plain prompt | blind, judged by models as a stand-in | no difference shown. Those judges do not predict the owner's taste, so this is open |
 
@@ -75,7 +77,7 @@ Twenty new creative posts a week cost about $3 a month. The monthly limit (`crea
 ## Extending it
 
 - **Another craft**: add it to `DISCIPLINES` in `core/creative/look.py` and to `creativeLabels.ts`, say so in `creative_interests`, and raise `PROMPT_VERSION`. Old records stay valid.
-- **More techniques**: add name and meaning to `core/creative/techniques.json`. New meanings are embedded when the next post is named, and statements that had no fitting name are tried again.
+- **More techniques**: add name and meaning to `core/creative/techniques.json`. It is used from the next post on. To try older statements that had no fitting name again, set their `technique` to NULL in `creative_statements` and restart.
 - **Another kind of find**: write a function that yields finds in `core/creative/found.py`, add it to `KINDS`, and add its sentence to `FindCard.tsx`. Judge what it would show for ten simulated weeks before you switch it on: most first versions were dull.
 - **Another model**: change the constant in the module that uses it, add its price to `claude.PRICES`, and repeat the test of that part. A cheaper model got 66% of its statements right where the present one gets 96%.
 - **Training a model** was looked into and rejected for now. The first candidate is a small ranking of your own references on top of the stored embeddings. It is worth a test at about 150 creative posts with your own yes or no, and worth using only if it beats "newest first" on posts it has not seen. Your answers and kept ideas are stored for that.
