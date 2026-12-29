@@ -391,7 +391,7 @@ def _rescan_instagram_sync(db, row: dict) -> int:
         content_type="instagram", thumbnail=state["thumbnail"],
         source_hashtags=state["source_hashtags"], embedding=embedding,
         language=language, media_files=state["media_files"], importance=importance,
-        importance_reason=importance_reason,
+        importance_reason=importance_reason, importance_model=router.last_importance_model,
         model_used=router.last_model_used, transcription_backend=state["transcription_backend"],
         caption=state["caption"], analyzers_current=state.get("analyzers_current", False),
         visual_failed=state.get("visual_failed"),
@@ -432,7 +432,7 @@ def _rescan_youtube_or_webpage_sync(db, row: dict) -> int:
     saved = db.save_analysis(
         shortcode=shortcode, url=url, username=author, title=title, summary=summary,
         tags=tags, music=music, category=category, language=language, importance=importance,
-        importance_reason=importance_reason,
+        importance_reason=importance_reason, importance_model=router.last_importance_model,
         visual_analysis="", audio_transcription="", text_analysis=raw,
         content_type=content_type, thumbnail=result.get("thumbnail", ""),
         embedding=embedding, post_date=result.get("post_date"),

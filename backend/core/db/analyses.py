@@ -24,6 +24,7 @@ class AnalysesMixin:
         "shortcode, url, username, content_type, analyzed_at, updated_at, "
         "post_date, likes, thumbnail, title, summary, tags, music, category, "
         "language, is_hidden, analysis_version, media_files, importance, "
+        "importance_source, ai_importance, importance_model, "
         "enjoyment_rating, perceived_importance_rating, rated_at, caption, date_saved, "
         "visual_failed, "
         + _is_sensitive_column()
@@ -140,7 +141,7 @@ class AnalysesMixin:
                       language=None, media_files=None, importance=None,
                       model_used=None, transcription_backend=None, caption=None,
                       date_saved=None, importance_reason=None, analyzers_current=False,
-                      visual_failed=None):
+                      visual_failed=None, importance_model=None):
         """Insert or update an analysis record. Returns True on success.
 
         analyzers_current: pass True when the visual/audio analyzer output
@@ -185,6 +186,10 @@ class AnalysesMixin:
         blanking treatment as importance itself (see the ON CONFLICT clause
         below) — a rescan that skips re-scoring must not wipe a prior
         justification.
+
+        importance_model: id of the model that gave `importance`. A post whose
+        score was set by hand keeps that score: a new model score then only
+        updates ai_importance, importance_model and importance_reason.
 
         model_used: AI Model Router key that generated this post's summary
         (e.g. "openai_gpt41"), or None/"" if not tracked for this call site.
@@ -265,8 +270,9 @@ class AnalysesMixin:
                          thumbnail, title, summary, tags, music, category,
                          visual_analysis, audio_transcription, text_analysis, source_hashtags, embedding,
                          analysis_version, language, media_files, importance, model_used, transcription_backend,
-                         caption, date_saved, importance_reason, analyzers_current_at, visual_failed)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, 0))
+                         caption, date_saved, importance_reason, analyzers_current_at, visual_failed,
+                         ai_importance, importance_source, importance_model)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, 0), ?, ?, ?)
                     ON CONFLICT(shortcode) DO UPDATE SET
                         url                   = excluded.url,
                         username              = excluded.username,
@@ -288,7 +294,12 @@ class AnalysesMixin:
                         analysis_version      = excluded.analysis_version,
                         language              = excluded.language,
                         media_files           = CASE WHEN excluded.media_files != '[]' THEN excluded.media_files ELSE analyses.media_files END,
-                        importance            = CASE WHEN excluded.importance IS NOT NULL THEN excluded.importance ELSE analyses.importance END,
+                        importance            = CASE WHEN excluded.importance IS NOT NULL AND analyses.importance_source IS NOT 'manual'
+                                                     THEN excluded.importance ELSE analyses.importance END,
+                        importance_source     = CASE WHEN excluded.importance IS NOT NULL AND analyses.importance_source IS NOT 'manual'
+                                                     THEN 'ai' ELSE analyses.importance_source END,
+                        ai_importance         = CASE WHEN excluded.importance IS NOT NULL THEN excluded.importance ELSE analyses.ai_importance END,
+                        importance_model      = CASE WHEN excluded.importance IS NOT NULL THEN excluded.importance_model ELSE analyses.importance_model END,
                         model_used            = excluded.model_used,
                         transcription_backend = excluded.transcription_backend,
                         caption               = CASE WHEN excluded.caption != '' THEN excluded.caption ELSE analyses.caption END,
@@ -302,7 +313,10 @@ class AnalysesMixin:
                       version, language_json, media_files_json, importance,
                       model_used or "", transcription_backend or "", caption or "", date_saved, importance_reason,
                       now if analyzers_current else None,
-                      _vf, _vf))
+                      _vf,
+                      importance, None if importance is None else "ai",
+                      None if importance is None else importance_model,
+                      _vf))
 
                 # The embedding is stored beside the row, not in it. None/empty
                 # on this call keeps whatever is stored (in either place).
@@ -407,9 +421,9 @@ class AnalysesMixin:
             return False
 
     @_write
-    def update_importance(self, shortcode, importance, importance_reason=None) -> bool:
-        """Set the importance score (and its justification) for an existing
-        post and stamp it as reviewed under CURRENT_ANALYSIS_VERSION — used
+    def update_importance(self, shortcode, importance, importance_reason=None, importance_model=None) -> bool:
+        """Set the model's importance score (with its justification and the
+        model's id) for an existing post and stamp it as reviewed under CURRENT_ANALYSIS_VERSION — used
         by the backfill script so it doesn't need to re-run full analysis.
         Bumping the version here is what clears the post from the
         'needs_review' queue the version-6 bump otherwise flagged it into."""
@@ -418,8 +432,12 @@ class AnalysesMixin:
         try:
             with self._write_lock:
                 self._conn.execute(
-                    "UPDATE analyses SET importance = ?, importance_reason = ?, analysis_version = ? WHERE shortcode = ?",
-                    (importance, importance_reason, CURRENT_ANALYSIS_VERSION, shortcode),
+                    "UPDATE analyses SET "
+                    "importance = CASE WHEN importance_source IS 'manual' THEN importance ELSE ? END, "
+                    "importance_source = CASE WHEN importance_source IS 'manual' THEN 'manual' ELSE 'ai' END, "
+                    "ai_importance = ?, importance_model = ?, importance_reason = ?, analysis_version = ? "
+                    "WHERE shortcode = ?",
+                    (importance, importance, importance_model, importance_reason, CURRENT_ANALYSIS_VERSION, shortcode),
                 )
                 self._conn.commit()
             return True
@@ -428,6 +446,36 @@ class AnalysesMixin:
             return False
 
     def get_posts_missing_importance(self, include_scored: bool = False):
+    @_write
+    def set_manual_importance(self, shortcode, importance) -> bool:
+        """Put a person's own 1-5 score in effect, keeping the model's in
+        ai_importance. None drops the manual score and goes back to the
+        model's (unscored if there is none). False if the post doesn't exist."""
+        if not self.is_connected():
+            return False
+        now = datetime.utcnow().isoformat()
+        if importance is None:
+            cur = self._conn.execute(
+                "UPDATE analyses SET importance = ai_importance, "
+                "importance_source = CASE WHEN ai_importance IS NULL THEN NULL ELSE 'ai' END, updated_at = ? "
+                "WHERE shortcode = ? AND importance_source IS 'manual'",
+                (now, shortcode),
+            )
+            found = cur.rowcount > 0 or self._conn.execute(
+                "SELECT 1 FROM analyses WHERE shortcode = ?", (shortcode,)
+            ).fetchone() is not None
+        else:
+            # A row not labelled yet (see run_startup_maintenance()) still has
+            # the model's score only in `importance`.
+            found = self._conn.execute(
+                "UPDATE analyses SET "
+                "ai_importance = CASE WHEN importance_source IS NULL THEN importance ELSE ai_importance END, "
+                "importance = ?, importance_source = 'manual', updated_at = ? WHERE shortcode = ?",
+                (importance, now, shortcode),
+            ).rowcount > 0
+        self._conn.commit()
+        return found
+
         """Return [{shortcode, username, title, summary, tags, category}, ...]
         for posts to (re-)score — used by the backfill script.
 
@@ -905,6 +953,15 @@ class AnalysesMixin:
                 continue
             updates[col] = value
         if not updates:
+        # Restored as a set, NULLs included: together they say whose score it
+        # is. A backup from before importance_source only has model scores.
+        if post.get("importance") is not None:
+            updates["importance"] = post["importance"]
+            if post.get("importance_source") in ("ai", "manual"):
+                for col in ("importance_source", "ai_importance", "importance_model"):
+                    updates[col] = post.get(col)
+            else:
+                updates.update(importance_source="ai", ai_importance=post["importance"], importance_model=None)
             return True
         try:
             with self._write_lock:

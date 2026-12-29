@@ -103,6 +103,9 @@ class ModelRouter(FreeModelsMixin, ProvidersMixin, OpenAIBatchMixin):
         # actually produced a given result (e.g. main.py stamping
         # analyses.model_used) read this right after the call returns.
         self.last_model_used: Optional[str] = None
+        # Id of the model behind the last generate_importance_text() answer,
+        # stored with the score as analyses.importance_model.
+        self.last_importance_model: Optional[str] = None
         # Dynamically discovered free OpenRouter models (FreeRide approach)
         self._dynamic_models: Dict[str, Dict] = {}
         self._dynamic_models_lock = threading.Lock()
@@ -545,11 +548,15 @@ class ModelRouter(FreeModelsMixin, ProvidersMixin, OpenAIBatchMixin):
         tracks whatever OPENAI_TEXT_MODEL actually resolves to, a different
         model) would misattribute them. Same trap documented on
         generate_openai_only_text() below.
+
+        Sets last_importance_model to the id of the model that answered.
         """
+        self.last_importance_model = None
         if preferred_provider() == "anthropic" and self._is_available("anthropic_claude"):
             try:
                 result = self._anthropic_text(ANTHROPIC_TEXT_MODEL, prompt)
                 if result:
+                    self.last_importance_model = ANTHROPIC_TEXT_MODEL
                     return result
                 raise EmptyModelResponse("model returned an empty response")
             except Exception as e:
@@ -558,11 +565,16 @@ class ModelRouter(FreeModelsMixin, ProvidersMixin, OpenAIBatchMixin):
             try:
                 result = self._openai_text(IMPORTANCE_MODEL, prompt)
                 if result:
+                    self.last_importance_model = IMPORTANCE_MODEL
                     return result
                 raise EmptyModelResponse("model returned an empty response")
             except Exception as e:
                 print(f"  ✗ [{IMPORTANCE_MODEL}] importance scoring failed ({e}), falling back to ranked order …", flush=True)
-        return self.generate_text(prompt)
+        result = self.generate_text(prompt)
+        key = self.last_model_used
+        model = MODELS_BY_KEY.get(key) or self._dynamic_models.get(key) or {}
+        self.last_importance_model = model.get("model_id") or key
+        return result
 
     def generate_openai_only_text(self, prompt: str, model: str, max_tokens: int = 4000, timeout: int = 60) -> str:
         """

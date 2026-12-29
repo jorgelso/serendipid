@@ -297,6 +297,7 @@ def _finalize_scoring_phase(db, job: dict) -> bool:
         language=state.get("language", []),
         importance=importance,
         importance_reason=importance_reason,
+        importance_model=IMPORTANCE_MODEL,
         media_files=state.get("media_files", []),
         visual_analysis=state.get("visual_text", ""),
         audio_transcription=state.get("audio_text", ""),

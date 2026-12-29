@@ -202,6 +202,26 @@ class SchemaMixin:
         except sqlite3.OperationalError:
             pass  # already exists
 
+        # Migration: where `importance` came from. `importance` is always the
+        # score in effect; importance_source says whose it is: 'ai' or
+        # 'manual' (set from a post's card, see set_manual_importance()).
+        # ai_importance and importance_model are the model's own score and the
+        # model id that gave it. They (and importance_reason) are kept, and
+        # still updated by re-scoring, while a manual score is in effect, so
+        # the two can be compared. importance_model is NULL for scores made
+        # before it was recorded; existing scores are labelled 'ai' by
+        # run_startup_maintenance().
+        for _col, _type in [
+            ("importance_source", "TEXT"),
+            ("ai_importance", "INTEGER"),
+            ("importance_model", "TEXT"),
+        ]:
+            try:
+                self._conn.execute(f"ALTER TABLE analyses ADD COLUMN {_col} {_type} DEFAULT NULL")
+                self._conn.commit()
+            except sqlite3.OperationalError:
+                pass
+
         # Migration: add analyzers_current_at — when this post's analyzer
         # outputs (visual/audio) were last brought up to date. analyzed_at
         # can't serve for this: it is the feed's "recent" sort key, so a
@@ -1302,6 +1322,17 @@ class SchemaMixin:
             try:
                 self._conn.execute(
                     "UPDATE study_guide_collections SET status = 'interrupted' WHERE status = 'generating'"
+            # Importance scores saved before importance_source existed all came
+            # from a model (which one wasn't recorded). Idempotent.
+            try:
+                self._conn.execute(
+                    "UPDATE analyses SET importance_source = 'ai', ai_importance = importance "
+                    "WHERE importance IS NOT NULL AND importance_source IS NULL"
+                )
+                self._conn.commit()
+            except sqlite3.OperationalError:
+                pass
+
                 )
                 self._conn.commit()
             except sqlite3.OperationalError:

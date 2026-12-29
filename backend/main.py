@@ -121,21 +121,24 @@ def score_importance(title, summary_text, tags, category, username):
     latency-ranked router hands back for that request, for the same
     consistency reason.
 
-    Returns (importance, importance_reason) — the model's justification is
+    Returns (importance, importance_reason, importance_model) — the model's justification is
     mandatory (see IMPORTANCE_PROMPT) and stored alongside the score so a
     surprising rating can be checked against its own stated reasoning.
     """
     from core.model_router import get_router
     prompt = build_importance_prompt(title, summary_text, tags, category)
+    model = None
     try:
-        response = get_router().generate_importance_text(prompt)
+        router = get_router()
+        response = router.generate_importance_text(prompt)
+        model = router.last_importance_model
         importance = parse_importance(response) if response else None
         reason = parse_importance_reason(response) if response else None
     except Exception as e:
         print(f"⚠️  Importance scoring failed: {e}")
         importance = None
         reason = None
-    return apply_trusted_creator_boost(importance, username, reason)
+    return (*apply_trusted_creator_boost(importance, username, reason), model)
 
 
 def parse_info_txt(info_files):
@@ -339,11 +342,11 @@ def run_youtube_analysis(url: str, shortcode: str, db):
 
     if result.get('error'):
         err = result['error']
+        if _queue_if_unreachable(db, url, shortcode, 'youtube'):
+            return RETRY_SENTINEL
         if _is_quota_error(err):
             db.queue_for_retry(shortcode, url, 'youtube', 'gemini_quota', retry_hours=24)
             print("⏰ All Gemini models quota-exhausted — queued for retry in 24 hours.")
-        if _queue_if_unreachable(db, url, shortcode, 'youtube'):
-            return RETRY_SENTINEL
             return RETRY_SENTINEL
         print(f"❌ YouTube analysis failed: {err}")
         return
@@ -361,7 +364,7 @@ def run_youtube_analysis(url: str, shortcode: str, db):
 
     title, summary_text, tags, music, category, language = parse_summary(raw)
     yt_channel = result.get('channel', '')
-    importance, importance_reason = score_importance(title, summary_text, tags, category, yt_channel)
+    importance, importance_reason, importance_model = score_importance(title, summary_text, tags, category, yt_channel)
 
     # Use upload date scraped directly from YouTube page (always accurate)
     yt_post_date = result.get('post_date')
@@ -379,6 +382,7 @@ def run_youtube_analysis(url: str, shortcode: str, db):
         language=language,
         importance=importance,
         importance_reason=importance_reason,
+        importance_model=importance_model,
         visual_analysis='',
         audio_transcription='',
         text_analysis=raw,
@@ -400,11 +404,11 @@ def run_webpage_analysis(url: str, shortcode: str, db):
 
     if result.get('error'):
         err = result['error']
+        if _queue_if_unreachable(db, url, shortcode, 'webpage'):
+            return RETRY_SENTINEL
         if _is_quota_error(err):
             db.queue_for_retry(shortcode, url, 'webpage', 'ai_quota', retry_hours=24)
             print("⏰ AI models quota-exhausted — queued for retry in 24 hours.")
-            return RETRY_SENTINEL
-        if _queue_if_unreachable(db, url, shortcode, 'webpage'):
             return RETRY_SENTINEL
         print(f"❌ Web page analysis failed: {err}")
         return
@@ -421,7 +425,7 @@ def run_webpage_analysis(url: str, shortcode: str, db):
 
     title, summary_text, tags, music, category, language = parse_summary(raw)
     webpage_author = result.get('author', '')
-    importance, importance_reason = score_importance(title, summary_text, tags, category, webpage_author)
+    importance, importance_reason, importance_model = score_importance(title, summary_text, tags, category, webpage_author)
     # Use on-page title as fallback if AI did not extract one
     if not title and page_title:
         title = page_title
@@ -439,6 +443,7 @@ def run_webpage_analysis(url: str, shortcode: str, db):
         language=language,
         importance=importance,
         importance_reason=importance_reason,
+        importance_model=importance_model,
         visual_analysis='',
         audio_transcription='',
         text_analysis=raw,
@@ -603,26 +608,26 @@ def main():
         download_result = media_folder or download_instagram_content(instagram_url)
         
         if download_result is None:
+            if _queue_if_unreachable(db, instagram_url, shortcode, 'instagram'):
+                sys.exit(2)
             print("❌ Download failed!")
             sys.exit(1)
         
         download_folder = download_result
         if media_folder:
-            if _queue_if_unreachable(db, instagram_url, shortcode, 'instagram'):
-                sys.exit(2)
             print(f"\n✓ Using media at: {download_folder}")
         else:
             print(f"\n✓ Content downloaded to: {download_folder}")
+
+    except DownloadConnectionError as e:
+        _queue_if_unreachable(db, instagram_url, shortcode, 'instagram', e.__cause__)
+        sys.exit(2)
 
     except RetryableDownloadError as e:
         msg = str(e)
         print(f"⏰ Instagram download blocked — {msg}")
         if "login required" in msg.lower():
             print("❌ Instagram now requires login for this post.")
-    except DownloadConnectionError as e:
-        _queue_if_unreachable(db, instagram_url, shortcode, 'instagram', e.__cause__)
-        sys.exit(2)
-
             print("   Add INSTAGRAM_USERNAME and INSTAGRAM_PASSWORD in setup (Step 3) and retry.")
             sys.exit(1)
         db.queue_for_retry(shortcode, instagram_url, 'instagram', 'instagram_rate_limit', retry_hours=24)
@@ -751,13 +756,13 @@ def main():
         if audio_transcription_failed:
             print("⏰ Audio transcription failed (Groq + local Whisper both unavailable) — queuing for retry.")
             relocate_to_media_store(download_folder, shortcode)
+            if _queue_if_unreachable(db, instagram_url, shortcode, 'instagram'):
+                sys.exit(2)
             db.queue_for_retry(shortcode, instagram_url, 'instagram', 'audio_transcription_failed', retry_hours=6)
             sys.exit(2)
 
         # === PHASE 3: Light tasks in PARALLEL ===
         print(f"\n⚡ Phase 3: Light Tasks (Parallel Execution)")
-            if _queue_if_unreachable(db, instagram_url, shortcode, 'instagram'):
-                sys.exit(2)
     
         light_tasks = []
     
@@ -971,13 +976,13 @@ def main():
             print(f"❌ Summary generation failed: {e}")
             relocate_to_media_store(download_folder, shortcode)
             err = str(e)
+            if _queue_if_unreachable(db, instagram_url, shortcode, 'instagram'):
+                sys.exit(2)
             if _is_quota_error(err) or "all text models failed" in err.lower():
                 db.queue_for_retry(shortcode, instagram_url, 'instagram', 'summary_unavailable', retry_hours=6)
                 print("⏰ Queued for retry in 6 hours.")
                 sys.exit(2)
             sys.exit(1)
-            if _queue_if_unreachable(db, instagram_url, shortcode, 'instagram'):
-                sys.exit(2)
 
         print_section("📋 FINAL REPORT")
         print(final_summary)
@@ -1002,7 +1007,7 @@ def main():
         post_date = _info["post_date"]
         caption = _info["caption"]
 
-        importance, importance_reason = score_importance(title, summary_text, tags, category, username)
+        importance, importance_reason, importance_model = score_importance(title, summary_text, tags, category, username)
 
         # Save to database
         print_section("💾 Saving to Database")
@@ -1065,6 +1070,7 @@ def main():
         language=language,
         importance=importance,
         importance_reason=importance_reason,
+        importance_model=importance_model,
         media_files=media_files,
         visual_analysis=visual_text,
         audio_transcription=audio_text,

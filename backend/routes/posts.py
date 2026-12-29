@@ -384,6 +384,8 @@ async def update_post(shortcode: str, updates: dict, token: str = Depends(verify
         allowed_fields = {
             'category', 'language', 'title', 'summary', 'reviewed',
             'enjoyment_rating', 'perceived_importance_rating', 'should_revisit',
+            # 1-5 set by hand, or null to go back to the model's score.
+            'importance',
         }
         filtered_updates = {k: v for k, v in updates.items() if k in allowed_fields}
 
@@ -400,15 +402,23 @@ async def update_post(shortcode: str, updates: dict, token: str = Depends(verify
         if 'should_revisit' in filtered_updates and not isinstance(filtered_updates['should_revisit'], bool):
             raise HTTPException(status_code=400, detail="should_revisit must be a boolean")
 
-        result = db.update_post(shortcode, filtered_updates)
-        
+        updated_fields = list(filtered_updates)
+        result = True
+        if 'importance' in filtered_updates:
+            importance = filtered_updates.pop('importance')
+            if importance is not None and (type(importance) is not int or not 1 <= importance <= 5):
+                raise HTTPException(status_code=400, detail="importance must be null or an integer from 1 to 5")
+            result = db.set_manual_importance(shortcode, importance)
+        if result and filtered_updates:
+            result = db.update_post(shortcode, filtered_updates)
+
         if result:
-            logger.info(f"✅ Updated post: {shortcode} - {list(filtered_updates.keys())}")
+            logger.info(f"✅ Updated post: {shortcode} - {updated_fields}")
             return {
                 "success": True,
                 "message": "Post updated successfully",
                 "shortcode": shortcode,
-                "updated_fields": list(filtered_updates.keys())
+                "updated_fields": updated_fields
             }
         else:
             raise HTTPException(status_code=404, detail="Post not found")

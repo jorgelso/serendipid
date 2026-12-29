@@ -261,19 +261,22 @@ def score_and_stamp_importance(db, shortcode: str, title: str, summary: str, tag
     share one implementation instead of duplicating the prompt/parse/boost/
     save sequence.
 
-    Returns the final 1-5 score on success, or None if the model didn't
+    A score the user set by hand stays in effect (db.update_importance()).
+
+    Returns the model's 1-5 score on success, or None if the model didn't
     return a parseable score (nothing is written to the DB in that case).
     """
     from core.model_router import get_router
 
     prompt = build_importance_prompt(title, summary, tags, category)
-    response = get_router().generate_importance_text(prompt)
+    router = get_router()
+    response = router.generate_importance_text(prompt)
     importance = parse_importance(response) if response else None
     if importance is None:
         return None
 
     reason = parse_importance_reason(response)
     importance, reason = apply_trusted_creator_boost(importance, username, reason)
-    if not db.update_importance(shortcode, importance, reason):
+    if not db.update_importance(shortcode, importance, reason, router.last_importance_model):
         return None
     return importance
