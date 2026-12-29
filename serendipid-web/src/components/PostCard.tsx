@@ -108,6 +108,11 @@ export default function PostCard({
             </div>
           )}
           <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none">
+            {post.shelf_label && (
+              <span className="bg-ink text-bg font-display text-[13px] font-semibold px-3 py-1 rounded-full">
+                {post.shelf_label}
+              </span>
+            )}
             {typeof post.similarity === "number" && (
               <span className="bg-ink/70 text-bg text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm">
                 {(post.similarity * 100).toFixed(0)}% match

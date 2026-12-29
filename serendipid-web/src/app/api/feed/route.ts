@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getExport } from "@/lib/cache";
 import { filterPosts, toDisplayPost } from "@/lib/posts";
 import { errorResponse } from "@/lib/routeError";
+import { loadShelf, parseTab } from "@/lib/shelves";
 
 const DEFAULT_LIMIT = 24;
 const MAX_LIMIT = 60;
@@ -36,7 +37,16 @@ export async function GET(request: NextRequest) {
   const reviewedParam = searchParams.get("reviewed");
   const reviewed = reviewedParam === "yes" || reviewedParam === "no" ? reviewedParam : undefined;
 
+  const shelf = searchParams.get("shelf");
+
   try {
+    // /creativity's tabs. A shelf is its own list; the filters above don't
+    // apply to it.
+    if (shelf === "style" || shelf === "recommendation") {
+      const { posts } = await loadShelf(shelf, parseTab(searchParams.get("kind")));
+      return NextResponse.json({ posts: posts.slice(offset, offset + limit), total: posts.length, offset, limit });
+    }
+
     const { posts, collections } = await getExport();
 
     const filtered = filterPosts(posts, collections, {

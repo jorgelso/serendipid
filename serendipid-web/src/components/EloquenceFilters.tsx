@@ -25,7 +25,7 @@ const REVIEWED_TABS: { value: Reviewed; label: string }[] = [
   { value: "yes", label: "Approved" },
 ];
 
-function SegmentedControl<T extends string>({
+export function SegmentedControl<T extends string>({
   tabs,
   value,
   onChange,
