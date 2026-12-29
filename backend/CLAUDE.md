@@ -47,6 +47,11 @@ python test_backend.py                                     # manual smoke test, 
 | `test_database.py` | queue rows keep caption/hashtags/save date/force across a retry, blank analyzer output never overwrites stored text, `analyzers_current_at`, rollback of a failed write, concurrent writers |
 | `test_model_router.py` | failure classification, ranking state shared between processes, empty answers, offline behaviour |
 | `test_summary_parser.py`, `test_importance.py`, `test_analyzers.py`, `test_import_scripts.py` | parsing, analyzer exit codes, the import scripts' ordering |
+| `test_shelves.py` | the Creativity shelves: validation of the model's answer, hidden and sensitive posts left out, manual rows kept, routes |
+| `test_creative.py`, `test_look.py` | the Creativity Library: jobs, retries, crash recovery, the spending limit, scope, search, routes, backup, cut detection, and the evidence checks. No paid call is ever made |
+| `test_ideas.py` | project ideas and projects: combined posts, searches, invented posts dropped, the limit per call, interrupted rounds, changes, hidden posts, backup |
+| `test_techniques.py`, `test_research.py`, `test_found.py` | shared technique names and tutorial links; web research with fake answers (sources looked up, second check, pauses, the limit); finds, tastes, boards, the mixed idea |
+| `test_creative_manual.py` | the read-only view of posts analysed by hand: shape, hidden posts left out, missing or unset file |
 | `test_access_token.py` | token auth |
 
 `tests/test_api.py` and `tests/test_db.py` are older manual scripts that expect a server already running; `conftest.py` excludes them from collection — run them with `python`.
@@ -252,6 +257,57 @@ On a failed/expired/cancelled batch, or a result with no parseable verdict, the 
 **Manual override**: `POST /eloquence/override` (`{"shortcodes": [...]}`) is the human-correction path for a batch-scoring false positive. `db.override_eloquence_not_eloquent()` does the actual work per shortcode: if the post is currently `is_eloquent=1`, it logs the AI's prior verdict/rationale/is_tutorial to the append-only `eloquence_overrides` table *before* flipping `is_eloquent` to `False` — the point of keeping this log (rather than just overwriting `eloquence_rationale`) is that a cluster of overrides sharing a similar rationale pattern is the actual signal for what to fix in `ELOQUENCE_PROMPT`, not any single post. A post with no verdict yet (rejected from the admin panel's candidate cards before scoring) is set to `is_eloquent = 0` and counted as `updated`, without a log entry since there was no AI verdict to correct. A shortcode that's already not eloquent is bucketed as `already_not_eloquent` rather than logged again (nothing was actually corrected), and one that doesn't exist as `not_found`. `GET /eloquence/overrides` reads the log back (newest first) for review.
 
 Driven from `serendipid-web`: `/eloquent`'s `EloquentFeed.tsx` adds a "Select" mode to `InfiniteFeed`/`PostCard` (selection state lives in `EloquentFeed`, not `InfiniteFeed`, so it survives "Load more") and a bulk "Mark N as not eloquent" action, calling `POST /api/eloquence-override` (`src/lib/apiClient.ts`'s `overrideEloquence()`). `/eloquent/overrides` is the review page — a server component that joins `GET /eloquence/overrides`'s log against the cached `/export` payload by shortcode (`fetchEloquenceOverrides()`) so each entry can show the post's title/link alongside the AI's original rationale.
+
+## Creativity shelves (Style and Recommendations)
+
+`core/creative/shelves.py` puts each post on one shelf (`style`, `recommendation` or `none`; recommendations also get a `kind`: `movie`, `show`, `anime`, `other`, and a `medium` such as `book` for `other`). The web app gives the mediums `youtube`, `substack` and `book` a tab of their own; the stored `kind` stays `other`. Sorting for the Library below only considers posts whose shelf is `none`.
+
+- One call per 25 posts from stored text (title, category, tags, the start of the summary and caption, and the words around any mention of Substack), model pinned in `SHELVES_MODEL`, no fallback to other providers. `parse_answer()` drops any entry that is not exactly valid. A dropped or skipped post stays without a row, which is what "unsorted" means, and the next run picks it up.
+- Rows live in `post_shelves` (`core/db/shelves.py`). `source = 'manual'` rows are never overwritten; nothing writes them yet. The table is not part of `/export`.
+- Hidden and sensitive posts are never sent to the model or returned, even under `--show-sensitive`.
+- `GET /creative/shelves` returns the shelved posts, the number of unsorted ones, whether a sort is running and the last error. `POST /creative/shelves/sort` sorts the unsorted posts, and then decides which of them belong in the Library, in a background thread, one sort at a time (`started: false` if one is already running). `python scripts/sort_shelves.py [--dry-run] [--limit N]` is the terminal version.
+
+Planned additions: `docs/CREATIVITY_STYLE_TODO.md`.
+
+## Creativity Library
+
+What it does, costs and cannot do: `docs/CREATIVITY.md`. What was never run with real API keys, and how to test it: `docs/CREATIVITY_VALIDATION.md`.
+
+`core/creative/` analyses creative posts once, closely, and stores a record per post. Separate from `main.py`'s pipeline and never run by it.
+
+| File | Does |
+|---|---|
+| `scope.py` | which posts belong: `gpt-6-luna` on stored text, then `claude-haiku-5-5` on the frames of "maybe" posts and of "no" posts with under 30 transcribed words. Told what the owner makes by the `creative_interests` config key |
+| `measure.py`, `cuts.py` | cuts, colors, brightness, camera movement and the contact sheets, in a process of its own per post (`python -m core.creative.measure`). Raise `EXTRACTOR_VERSION` when results change |
+| `look.py` | the request to `claude-sonnet-5-6` and the check of its answer. `check()` drops statements with an impossible time, a quotation that is not in the post, or no evidence. `look_and_feel` holds up to 3 moods, 3 styles and 2 themes; moods and themes come from the fixed lists `MOODS` and `THEMES`, style names are free but `STYLES` is suggested, so the same look gets the same name. Each needs a time, slide or quotation. Raise `PROMPT_VERSION` when `BRIEF` or `SCHEMA` changes |
+| `claude.py` | HTTP calls, batches, prices, `worst_case_usd()`. Not the model router, on purpose: the router would fall back to a weaker model, whose record looks just as valid |
+| `jobs.py` | the one background thread that works through `creative_jobs`: measure, send batches of about 8 MB, poll, store |
+| `ideas.py` | project ideas: `claude-opus-5-6` writes three from 1 to 8 chosen posts, a wish, or both, and can search the Library while writing. It reads records, never media. `check()` drops an idea that names a post the model was not shown. Runs in a thread per round. Raise `PROMPT_VERSION` when `BRIEF` or `SCHEMA` changes |
+| `techniques.py`, `techniques.json` | gives each technique statement one of the shared names by comparing vectors with examples a reader named (`technique_by`: `reader` is never overwritten by `app`), and links works to tutorials whose note `teaches` the technique. No model call, only embeddings |
+| `research.py` | "Find out more": search and read, look quotations up, second model checks. Runs in a thread per request |
+| `found.py` | the weekly finds: counting over names and vectors, made when `GET /creative/found` is opened and the last ones are a week old. The thresholds come from judging what the page would show; `BASIC` holds techniques that only made dull finds |
+| `taste.py` | what the owner likes: counted guesses, their answers, their own words. `for_prompt()` passes on answered or own claims only |
+| `manual.py` | read-only view of a separate database of posts analysed by hand, named by the `CREATIVE_MANUAL_DB` environment variable. Never mixed with the app's own records; without the variable the routes answer `null` or 404 |
+| `search.py` | words (FTS5) and meaning (embeddings) over single statements. Works on words alone without an OpenAI key |
+
+Rules that are easy to break:
+
+- **The models are pinned.** Haiku was tested for `look.py` and got 66% of its statements right against 96% for Sonnet. Test a new model the same way before switching.
+- **The limit cannot be passed.** A request is only sent when this month's spending, the reservations of everything in flight and its own worst case fit under `creative_monthly_limit_usd`. Every paid call must go through `db.log_creative_spend()`, with a price in `claude.PRICES`.
+- **Nothing is paid twice.** Jobs are marked `sending` before a batch goes out. After a crash or a dropped connection, `claude.find_batch()` looks for the batch before anything is sent again.
+- **`decided_by = 'owner'` is final** in `creative_posts`. Sorting never overwrites it.
+- Hidden posts and sensitive folders are never sent or shown, even under `--show-sensitive`. An idea or project made from a post that was hidden later keeps its text; the post's name becomes `HIDDEN`.
+- **A round of ideas** (`creative_rounds`) is several calls. Each one reserves its worst case first (`reserve_creative()`) and is logged with `pay_creative()`, also when its answer is unusable. A dropped connection or a restart ends the round and nothing is sent again, because the request may have been paid for: its worst case is logged as spending under `lost`, unless it never left the computer (`claude.may_be_paid()`). Research works the same way. The conversation is only ever appended to: the API refuses changed history.
+- **Projects** (`creative_projects`) hold a copy of the idea, so they outlive their round. `source = 'manual'` marks ideas from the trial made by hand; they lack `steps`, `other_way`, `risk`, `help` and `left_out`.
+- **Research** (`creative_research`): an answer whose sources were not checked has state `unchecked` and is never shown; the pages stay in `creative_sources` until the research is deleted. The second model also rewrites `short_answer`, because the summary can repeat a statement that the check removed. A shown address is always the one that was opened. Deleting a project deletes its research. `source = 'manual'` marks answers made outside the app with the same check. The backend must never fetch a page itself: it has no protection against internal addresses.
+- **Taste**: saving a post is not liking it. Liking is a reference, a rating, a kept find, a post the owner chose for a kept idea (not one the app `added`), or a post under a claim they confirmed (`get_creative_liked()`). A claim with `source = 'manual'` was taken from the owner's own notes about its posts, so those posts count until the claim is refused; the claim itself reaches the idea maker only once answered. An idea from a wish alone has only `added` posts, also after a change (`app_chose` in the request). Boards only change the order of finds, and only while `creative_use_boards` is true.
+- **Finds** are stored for good, so nothing is shown twice. Deleting rows brings old finds back.
+- **Only the owner marks references** (`creative_references`, `set_creative_reference()`). No code may add, suggest or remove one by itself. Marking a post outside the Library adds it, without queueing an analysis.
+- `/export` holds only the owner's choices (`creative.scope`, `creative.wrong`, `creative.references`, `creative.projects`, `creative.finds`, `creative.claims`); records and research can be made again. Like the rest of an export it names no hidden or sensitive post. An import never changes an answer that is already here.
+- Records made before prompt version 5 have no `look_and_feel`. Read it as optional.
+- `record_statements()` in `core/db/creative.py` and `CreativeReel.tsx` in the web app must build the same text for a statement, because "wrong" marks are keyed by it.
+
+Routes (`routes/creative.py`): `GET /creative/library` (each post with its `looks`, without the ones marked wrong), `/status`, `/search?q=`, `/spend`, `/posts/{shortcode}`, `/manual`, `/manual/{shortcode}`; `POST /creative/analyse` (an empty `shortcodes` list only continues a stopped queue), `DELETE /creative/analyse` (drops what was not sent), `POST /creative/posts/{shortcode}/scope`, `/posts/{shortcode}/wrong`, `/posts/{shortcode}/reference`, `/limit`. Ideas: `GET` and `POST /creative/ideas` (with `change` it rewrites one idea of an earlier round), `GET /creative/ideas/{id}` (poll until `state` is not `working`), `POST /creative/about`. Projects: `GET` and `POST /creative/projects`, `GET`, `PATCH` and `DELETE /creative/projects/{id}`. Techniques: `GET /creative/techniques`. Research: `GET` (`?shortcode=` or `?project_id=`) and `POST /creative/research`, `POST /creative/research/{id}/check`, `DELETE /creative/research/{id}`. Found for you: `GET /creative/found`, `POST /creative/found/{id}`, `GET` and `POST /creative/taste`, `PATCH` and `DELETE /creative/taste/{id}`, `POST /creative/boards`.
 
 ## Study guides
 
