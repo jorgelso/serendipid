@@ -33,7 +33,11 @@ Any top-level key in `user_config.json` replaces the default for that key entire
   "eloquent_creators": ["some_speaker"],
   "excluded_import_folders": ["Send to friends"],
   "sensitive_folders": ["Private"],
-  "priority_folder": "Important"
+  "priority_folder": "Important",
+  "creative_interests": "photographs, short films, journals and zines",
+  "creative_about_you": "I take photographs with my phone. Nothing that needs a studio.",
+  "creative_monthly_limit_usd": 10,
+  "creative_use_boards": true
 }
 ```
 
@@ -47,6 +51,10 @@ Any top-level key in `user_config.json` replaces the default for that key entire
 | `excluded_import_folders` | list of folder names | Instagram collections that are never imported. A post saved only in one of them is skipped. |
 | `sensitive_folders` | list of folder names | Collections that are imported but hidden from every client, and never used for recommendations. Start the backend with `--show-sensitive` (or `SERENDIPID_SHOW_SENSITIVE=1`) to show them. |
 | `priority_folder` | string or null | The collection imported first in by-collection imports, and preselected on the web app's Admin page. |
+| `creative_interests` | string | What you make or want to make, in a few words. It is given to the models that decide which posts belong in the Creativity Library. |
+| `creative_about_you` | string, up to 2000 characters | What project ideas should take into account: what you like to make, what you own, what you do not want. It is sent to Anthropic with each request for ideas. Also editable on the web app's Creativity > Make page. When empty, `creative_interests` is used. |
+| `creative_monthly_limit_usd` | number, 0 to 1000 | The most the Creativity section may spend in a calendar month (UTC), on your own API keys. At the limit new work waits. `0` turns its paid work off. Also editable on the web app's Creativity > Costs page. The rest of the app is not counted. |
+| `creative_use_boards` | true or false | Whether finds about posts on your boards come first on Creativity > Found for you. Boards never count as something you like. The "Trusted Authors" board, which fills itself, is left out. Also a switch on that page. |
 
 Folder names are matched case-insensitively, ignoring surrounding spaces. The category `other` and the languages `other` and `no dialogue / visual only` are always present; they are added automatically if your list leaves them out.
 

@@ -64,5 +64,9 @@
   "excluded_import_folders": [],
   "sensitive_folders": [],
   "priority_folder": null,
-  "famous_accounts": []
+  "famous_accounts": [],
+  "creative_interests": "photographs, films, video edits, animation, design, illustration, journals, writing, music and craft",
+  "creative_about_you": "",
+  "creative_monthly_limit_usd": 10,
+  "creative_use_boards": true
 }

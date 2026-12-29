@@ -27,6 +27,16 @@ Keys:
                           never used as a recommendation signal.
   priority_folder         str | null: default folder imported first in
                           by-collection imports.
+  creative_interests      str: what the owner makes or wants to make, told to
+                          the model that sorts posts into /creativity.
+  creative_about_you      str: told to the model that writes project ideas:
+                          equipment, what to make more of, what to avoid.
+  creative_monthly_limit_usd
+                          number: the most the Creativity section may spend
+                          in a calendar month (UTC). 0 turns its paid work off.
+  creative_use_boards     bool: whether being on a moodboard decides which finds
+                          on /creativity/found come first. Boards never say
+                          what the owner likes.
 
 "other" (categories) and "other" / "no dialogue / visual only" (languages)
 are always present, appended if a config leaves them out, since the
@@ -62,6 +72,10 @@ KEYS = (
     "sensitive_folders",
     "priority_folder",
     "famous_accounts",
+    "creative_interests",
+    "creative_about_you",
+    "creative_monthly_limit_usd",
+    "creative_use_boards",
 )
 
 _lock = threading.Lock()
@@ -139,6 +153,25 @@ def validate(data: dict) -> dict:
         if pf is not None and not isinstance(pf, str):
             raise ConfigError("'priority_folder' must be a string or null")
         out["priority_folder"] = (pf or "").strip() or None
+    if "creative_interests" in data:
+        interests = data["creative_interests"]
+        if not isinstance(interests, str) or not interests.strip():
+            raise ConfigError("'creative_interests' must be a non-empty string")
+        out["creative_interests"] = interests.strip()
+    if "creative_about_you" in data:
+        about = data["creative_about_you"]
+        if not isinstance(about, str) or len(about) > 2000:
+            raise ConfigError("'creative_about_you' must be a text of up to 2000 characters")
+        out["creative_about_you"] = about.strip()
+    if "creative_monthly_limit_usd" in data:
+        limit = data["creative_monthly_limit_usd"]
+        if isinstance(limit, bool) or not isinstance(limit, (int, float)) or not 0 <= limit <= 1000:
+            raise ConfigError("'creative_monthly_limit_usd' must be a number from 0 to 1000")
+        out["creative_monthly_limit_usd"] = limit
+    if "creative_use_boards" in data:
+        if not isinstance(data["creative_use_boards"], bool):
+            raise ConfigError("'creative_use_boards' must be true or false")
+        out["creative_use_boards"] = data["creative_use_boards"]
     return out
 
 
@@ -257,6 +290,22 @@ def sensitive_folders() -> set:
 
 def priority_folder():
     return get()["priority_folder"]
+
+
+def creative_interests() -> str:
+    return get()["creative_interests"]
+
+
+def creative_about_you() -> str:
+    return get()["creative_about_you"]
+
+
+def creative_monthly_limit_usd() -> float:
+    return float(get()["creative_monthly_limit_usd"])
+
+
+def creative_use_boards() -> bool:
+    return get()["creative_use_boards"]
 
 
 def famous_accounts() -> set:
