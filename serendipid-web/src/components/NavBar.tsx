@@ -32,6 +32,7 @@ const GROUPS = [
       { href: "/versions", label: "Versions" },
     ],
   },
+  { label: "You", links: [{ href: "/life", label: "Life" }, { href: "/style", label: "Style" }] },
 ];
 
 const ADMIN_LINK = { href: "/admin", label: "Admin" };
