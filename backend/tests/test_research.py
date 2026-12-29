@@ -73,11 +73,12 @@ def replies(monkeypatch, *given):
 
 
 def verdicts(**given):
-    """steps_0="supported", or a tuple (verdict, about this work, corrected)"""
+    """steps_0="supported", or a tuple (verdict, about this work, corrected, its settings, what was left over)"""
     out = []
     for name, v in given.items():
-        verdict, about, corrected = v if isinstance(v, tuple) else (v, False, "")
-        out.append({"id": "-".join(name.rsplit("_", 1)), "verdict": verdict, "about_this_work": about, "corrected": corrected, "why": ""})
+        verdict, about, corrected, settings, left = (*v, "", "")[:5] if isinstance(v, tuple) else (v, False, "", "", "")
+        out.append({"id": "-".join(name.rsplit("_", 1)), "verdict": verdict, "about_this_work": about, "corrected": corrected,
+                    "corrected_settings": settings, "left_over": left, "why": ""})
     return {"verdicts": out, "short_answer": "Checked summary."}
 
 
@@ -130,7 +131,7 @@ def test_the_second_model_decides_what_a_page_supports(client, db, monkeypatch):
     replies(monkeypatch, ("end_turn", fetched(), answer(
         step("A", "maker"), step("B", "maker"), step("C"), step("D"), step("E"), other_ways=[other],
         maker_says=[{"what": "This work", "url": URL, "quote": QUOTE}, {"what": "In general", "url": URL, "quote": QUOTE}])),
-        ("end_turn", verdicts(steps_0=("supported", True, ""), steps_1="supported", steps_2=("goes_further", False, "Only this."),
+        ("end_turn", verdicts(steps_0=("supported", True, ""), steps_1="supported", steps_2=("goes_further", False, "Only this.", "", "Try 1/15 s."),
                               steps_3="not_there", other_ways_0="not_there",
                               maker_says_0=("supported", True, ""), maker_says_1="supported")))
     ask(client)
@@ -139,7 +140,7 @@ def test_the_second_model_decides_what_a_page_supports(client, db, monkeypatch):
         ("A", "maker", True), ("B", "documented", True),  # a general remark by the maker confirms nothing about this work
         ("Only this.", "documented", True), ("D", "proposed", False), ("E", "proposed", False)]  # E was not judged
     assert got["steps"][2]["settings"] == "", "settings the page does not give are not kept next to its link"
-    assert got["steps"][2]["tip"] == "C 1/15 s", "but as a suggestion"
+    assert got["steps"][2]["tip"] == "Try 1/15 s.", "but as a suggestion"
     assert (got["other_ways"][0]["url"], got["other_ways"][0]["price"]) == ("", "unknown")
     assert [m["what"] for m in got["maker_says"]] == ["This work"]
 
@@ -151,10 +152,17 @@ def test_a_corrected_price_is_not_part_of_the_text():
     assert [(o["way"], o["price"]) for o in done["other_ways"]] == [("Use darktable.", "unknown"), ("It has a paid version", "paid")]
 
 
-def test_a_suggestion_does_not_repeat_the_checked_sentence():
-    done = research.apply_verdicts(answer({**step("Pick a sky. Prints are free here. Keep it pale.", "documented"), "settings": "A4"}), verdicts(
-        steps_0=("goes_further", False, "Prints are free here."))["verdicts"])
-    assert (done["steps"][0]["do"], done["steps"][0]["tip"]) == ("Prints are free here.", "Pick a sky. Keep it pale. A4")
+def test_a_corrected_step_keeps_its_parts_apart():
+    before = {**step("At the jump, lay a burn over the cut.", "documented"), "settings": "Blend: Screen, 0.5 s", "tip": "Try red."}
+    done = research.apply_verdicts(answer(before), verdicts(
+        steps_0=("goes_further", False, "Lay a burn over a cut.", "Blend: Screen", "Keep it to 0.5 s."))["verdicts"])["steps"][0]
+    assert (done["do"], done["settings"], done["tip"]) == ("Lay a burn over a cut.", "Blend: Screen", "Keep it to 0.5 s. Try red.")
+
+
+def test_the_second_model_gets_the_settings_apart_from_the_step():
+    asked = research.check_request(answer({**step("Lay a burn over the cut.", "documented"), "settings": "Blend: Screen"}),
+                                   [{"url": URL, "title": "", "text": QUOTE}], {"shortcode": None}, "")["messages"][0]["content"][0]["text"]
+    assert '"statement": "Lay a burn over the cut.", "settings": "Blend: Screen"' in asked
 
 
 def test_the_posts_own_words_are_a_source(client, db, monkeypatch):  # noqa: F811
