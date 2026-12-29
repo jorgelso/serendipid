@@ -11,6 +11,7 @@ api_common.py.
 from api_common import (
     _active_processes,
     _active_processes_lock,
+    _release_slot,
     logger,
     resolve_client_env,
     verify_token,
@@ -349,7 +350,7 @@ async def delete_post(shortcode: str, token: str = Depends(verify_token)):
             logger.info(f"🛑 Killed active analysis for: {shortcode}")
 
         # Remove from queue (handles both 'queued' and 'processing' states)
-        db.remove_from_queue(shortcode)
+        _release_slot(shortcode)
 
         result = db.delete_post(shortcode)
 

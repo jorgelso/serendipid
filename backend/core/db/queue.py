@@ -56,7 +56,7 @@ class QueueMixin:
                 """, (shortcode, url, content_type, now_str, now_str,
                       retry_at, attempts, reason))
                 self._conn.commit()
-            print(f"⏰ Queued for retry in {retry_hours:.0f}h: {shortcode} ({reason})")
+            print(f"⏰ Queued for retry in {retry_hours:g}h: {shortcode} ({reason})")
             return True
         except Exception as e:
             print(f"[WARNING]  Error queuing for retry: {e}")
@@ -275,7 +275,7 @@ class QueueMixin:
         try:
             cur = self._conn.cursor()
             cur.execute(
-                "SELECT shortcode, url, position, caption, hashtags, date_saved, media_folder, force "
+                "SELECT shortcode, url, content_type, position, caption, hashtags, date_saved, media_folder, force "
                 "FROM processing_queue WHERE status = 'queued' ORDER BY position"
             )
             result = []
@@ -287,6 +287,7 @@ class QueueMixin:
                 result.append({
                     "shortcode": r["shortcode"],
                     "url": r["url"],
+                    "content_type": r["content_type"] or '',
                     "position": r["position"],
                     "caption": r["caption"] or '',
                     "hashtags": hashtags,

@@ -17,6 +17,7 @@ from api_common import (
     _hidden_shortcodes,
     _main_py_cmd,
     _queue_admission_lock,
+    _release_slot,
     db,
     logger,
     max_concurrent,
@@ -40,6 +41,7 @@ from core.link_checker import validate_link
 from core.importance import score_and_stamp_importance
 from core.rescan_plan import is_importance_only_gap
 from core import sensitive
+from core.run_logs import failure_reason, open_analysis_log
 import import_saved_instagram as _ig_import
 from fastapi import APIRouter
 
@@ -343,9 +345,12 @@ async def _run_or_queue_analysis(
         )
         with _active_processes_lock:
             _active_processes[shortcode] = proc
+        run_log = open_analysis_log(shortcode)
         lines = []
         for line in proc.stdout:
             lines.append(line)
+            if run_log:
+                run_log.write(line)
             lc = line.strip()
             if "Step 4: Visual Analysis" in lc:
                 logger.info(f"🎬 [{shortcode}] Phase 2: Visual analysis (AI processing)...")
@@ -360,6 +365,8 @@ async def _run_or_queue_analysis(
             elif "Cleaned up temp folder" in lc:
                 logger.info(f"🗑️ [{shortcode}] Phase 7: Cleanup complete")
         proc.wait()
+        if run_log:
+            run_log.close()
         with _active_processes_lock:
             _active_processes.pop(shortcode, None)
         return proc.returncode, ''.join(lines)
@@ -370,14 +377,18 @@ async def _run_or_queue_analysis(
             timeout=ANALYSIS_SUBPROCESS_TIMEOUT
         )
 
+        if returncode in (2, 3):
+            # Normally a no-op: main.py already moved the row on.
+            _release_slot(shortcode, retry=(url_str, content_type))
+
         if returncode == 2:
             # main.py detected quota exhaustion (Instagram block or AI) and queued item for retry.
             # NOTE: Do NOT remove from queue here — main.py already called
             # queue_for_retry() which set status='retry'. Removing would lose it.
-            logger.info(f"⏰ [{shortcode}] Rate limit or quota exhausted (often Instagram blocking the download). Your request has been queued for automatic retry in 24 hours.")
+            logger.info(f"⏰ [{shortcode}] Could not finish now (Instagram blocked the download, an AI quota ran out, or there is no internet connection). Your request has been queued for automatic retry.")
             raise HTTPException(
                 status_code=202,
-                detail="Rate limit or quota exhausted (often Instagram blocking the download). Your request has been queued for automatic retry in 24 hours.",
+                detail="Could not finish now (Instagram blocked the download, an AI quota ran out, or there is no internet connection). Your request has been queued for automatic retry.",
                 headers={ANALYSIS_OUTCOME_HEADER: "retry_scheduled"},
             )
 
@@ -395,8 +406,7 @@ async def _run_or_queue_analysis(
 
         if returncode != 0:
             # Extract last meaningful error line from stdout for the error message
-            error_lines = [l.strip() for l in stdout.splitlines() if l.strip() and ('❌' in l or 'Error' in l or 'failed' in l.lower())]
-            error_detail = error_lines[-1] if error_lines else (stdout.strip()[-200:] or "Analysis failed")
+            error_detail = failure_reason(stdout)
             logger.error(f"❌ [{shortcode}] Analysis failed: {error_detail}")
             logger.debug(f"[{shortcode}] stdout tail:\n{stdout[-800:]}")
             raise HTTPException(
@@ -440,7 +450,7 @@ async def _run_or_queue_analysis(
             'needs_review': analysis.get('needs_review', False)
         }
 
-        db.remove_from_queue(shortcode)
+        _release_slot(shortcode)
         logger.info(f"🔓 [{shortcode}] Released from processing queue")
 
         return {"status": "ran", "data": filtered_data}
@@ -455,7 +465,7 @@ async def _run_or_queue_analysis(
                 proc.wait()
             except Exception:
                 pass
-        db.remove_from_queue(shortcode)
+        _release_slot(shortcode)
         raise HTTPException(
             status_code=504,
             detail=f"Analysis timed out. The process took longer than the allowed maximum ({ANALYSIS_SUBPROCESS_TIMEOUT}s)."
@@ -464,15 +474,15 @@ async def _run_or_queue_analysis(
         # Don't remove from queue for 202 (retry-queued) — the item was
         # intentionally kept in the retry queue by main.py.
         if he.status_code != 202:
-            db.remove_from_queue(shortcode)
+            _release_slot(shortcode)
         raise
     except subprocess.SubprocessError as e:
         logger.error(f"❌ [{shortcode}] Subprocess error: {str(e)}")
-        db.remove_from_queue(shortcode)
+        _release_slot(shortcode)
         raise HTTPException(status_code=500, detail=f"Processing error: {str(e)}")
     except Exception as e:
         logger.error(f"❌ [{shortcode}] Unexpected error: {str(e)}")
-        db.remove_from_queue(shortcode)
+        _release_slot(shortcode)
         raise HTTPException(status_code=500, detail=f"Server error: {str(e)}")
 
 
@@ -669,7 +679,7 @@ def _spawn_rescan_batch_background(shortcodes: list):
             still_processing = set(db.get_processing())  # already a list of shortcodes, not rows
             for sc in shortcodes:
                 if sc in still_processing:
-                    db.remove_from_queue(sc)
+                    _release_slot(sc)
 
     threading.Thread(target=_run, daemon=True).start()
 
@@ -979,13 +989,9 @@ async def flush_retry_queue(
 @router.delete("/queue/{shortcode}")
 async def delete_queue_item(shortcode: str, token: str = Depends(verify_token)):
     """Remove an item from the processing or retry queue"""
-    try:
-        db = get_db()
-        db.remove_from_queue(shortcode)
-        return {"success": True, "message": f"Removed {shortcode} from queue"}
-    except Exception as e:
-        logger.error(f"Error removing {shortcode} from queue: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+    if not _release_slot(shortcode):
+        raise HTTPException(status_code=500, detail="Could not remove it from the queue. Please try again.")
+    return {"success": True, "message": f"Removed {shortcode} from queue"}
 
 
 # ─────────────────────────────────────────────────────────────────

@@ -25,10 +25,12 @@ import secrets
 import threading
 import time
 from pathlib import Path
+from core.connectivity import is_online
 from core.database import get_db
 from core import sensitive
 from core.access_token import generate_token as generate_api_token, read_token, write_token, mask as mask_token, TOKEN_FILE
 from core.media_store import MEDIA_DIR
+from core.run_logs import analysis_log_path, last_failure_reason, open_analysis_log
 
 # The backend/ directory. Every path this server builds (static/, media/,
 # config/, scripts/, uploads/, the main.py subprocess cwd) is relative to
@@ -249,14 +251,77 @@ def _main_py_cmd(url, caption=None, hashtags=None, date_saved=None,
     return cmd
 
 
+# Slots whose analysis has ended but whose queue row could not be updated
+# (typically "database is locked"): shortcode -> (url, content_type) if the
+# item should become a scheduled retry, or None if the row should just go.
+# A row left at status='processing' holds the only slot and stalls the whole
+# queue until a restart, so queue_worker() keeps retrying these.
+_pending_releases: dict = {}
+_pending_releases_lock = threading.Lock()
+
+
+def _release_slot(shortcode: str, retry: Optional[tuple] = None) -> bool:
+    """Take a finished item out of status='processing'.
+
+    By default its queue row is removed. With retry=(url, content_type) the
+    item was handed off by main.py (exit 2 or 3), which normally moved the
+    row to 'retry' or 'batch' itself; only if it is still 'processing' is a
+    retry scheduled here. If the write fails, queue_worker() tries again.
+    """
+    if retry is None:
+        ok = db.remove_from_queue(shortcode)
+    elif db.get_queue_status(shortcode) != "processing":
+        ok = True
+    else:
+        ok = db.queue_for_retry(shortcode, retry[0], retry[1], "handoff_not_recorded", retry_hours=6)
+    with _pending_releases_lock:
+        if ok:
+            _pending_releases.pop(shortcode, None)
+        else:
+            _pending_releases[shortcode] = retry
+    if not ok:
+        logger.warning(f"⚠️ [{shortcode}] Could not release its queue slot — will keep trying")
+    return ok
+
+
+def _retry_pending_releases():
+    """Retry the releases that failed. Skips a row that has since left
+    'processing': it no longer holds a slot, and may be a new request."""
+    with _pending_releases_lock:
+        pending = list(_pending_releases.items())
+    for shortcode, retry in pending:
+        with _queue_admission_lock:
+            if db.get_queue_status(shortcode) != "processing":
+                with _pending_releases_lock:
+                    _pending_releases.pop(shortcode, None)
+                continue
+            if _release_slot(shortcode, retry):
+                logger.info(f"🔓 [{shortcode}] Released its queue slot")
+
+
+OFFLINE_CHECK_SECONDS = 60
+
+
 # Background worker to process queue
 def queue_worker():
     """Background thread that processes queued items automatically"""
     logger.info("🔧 Queue worker thread started")
     _retry_check_counter = 0
+    offline = False  # set when an analysis failed and there is no internet
     
     while True:
         try:
+            _retry_pending_releases()
+
+            # Starting anything now would only fail it too. An outage used
+            # to run through the whole queue and drop every item.
+            if offline:
+                if not is_online():
+                    time.sleep(OFFLINE_CHECK_SECONDS)
+                    continue
+                offline = False
+                logger.info("🌐 Back online — resuming the queue")
+
             # ── Periodic retry-queue drain (every ~2.5 min) ─────────────────
             _retry_check_counter += 1
             if _retry_check_counter >= 30:
@@ -297,17 +362,24 @@ def queue_worker():
                         item.get('date_saved'), item.get('media_folder'),
                         item.get('force', False),
                     )
-                    # Output is discarded, not piped: nothing here reads it,
-                    # and an undrained pipe blocks main.py once it has
-                    # written more than the OS pipe buffer (it would then
-                    # sit until the timeout below killed it).
-                    process = subprocess.Popen(
-                        cmd,
-                        cwd=BACKEND_DIR,
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        env={**os.environ, 'PYTHONIOENCODING': 'utf-8'},
-                    )
+                    # Output goes straight to logs/analysis/<shortcode>.log,
+                    # not a pipe: nothing here reads it while it runs, and an
+                    # undrained pipe blocks main.py once it has written more
+                    # than the OS pipe buffer (it would then sit until the
+                    # timeout below killed it). Unbuffered, so the file is
+                    # complete even when the process gets killed.
+                    run_log = open_analysis_log(shortcode)
+                    try:
+                        process = subprocess.Popen(
+                            cmd,
+                            cwd=BACKEND_DIR,
+                            stdout=run_log or subprocess.DEVNULL,
+                            stderr=subprocess.STDOUT,
+                            env={**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONUNBUFFERED': '1'},
+                        )
+                    finally:
+                        if run_log:
+                            run_log.close()  # the child has its own copy
 
                     # Register so delete_post can kill it
                     with _active_processes_lock:
@@ -322,26 +394,35 @@ def queue_worker():
                         process.wait()
                         with _active_processes_lock:
                             _active_processes.pop(shortcode, None)
-                        db.remove_from_queue(shortcode)
+                        _release_slot(shortcode)
                         continue
 
                     with _active_processes_lock:
                         _active_processes.pop(shortcode, None)
 
+                    if process.returncode in (1, 2) and not is_online():
+                        offline = True
+                        logger.warning(f"🌐 No internet connection — queue paused, checking every "
+                                       f"{OFFLINE_CHECK_SECONDS}s")
+
                     # If the post was deleted while processing, skip queue cleanup
                     # (delete_post already called remove_from_queue)
                     if process.returncode == -9 or process.returncode == -15:
                         logger.info(f"🛑 [{shortcode}] Analysis killed (post was deleted)")
+                        # Killed by something else, the row is still here.
+                        if db.get_queue_status(shortcode) == "processing":
+                            _release_slot(shortcode)
                     elif process.returncode == 0:
                         logger.info(f"✅ Queue item completed: {shortcode}")
-                        db.remove_from_queue(shortcode)
+                        _release_slot(shortcode)
                     elif process.returncode == 2:
                         # main.py called queue_for_retry(), which set this
                         # row to status='retry'. Do NOT remove it — that row
                         # IS the scheduled retry, and deleting it loses the
                         # item for good (same rule as the inline path in
                         # _run_or_queue_analysis()).
-                        logger.info(f"⏰ [{shortcode}] Rate limit or quota exhausted — left in retry queue")
+                        logger.info(f"⏰ [{shortcode}] Left in retry queue — {last_failure_reason(shortcode)}")
+                        _release_slot(shortcode, retry=(url, item.get('content_type') or 'instagram'))
                     elif process.returncode == 3:
                         # main.py submitted this item to OpenAI's Batch API
                         # (ANALYSIS_MODE=batch) — db.enqueue_batch_job() already
@@ -350,15 +431,23 @@ def queue_worker():
                         # on startup / POST /batches/check) finishes the item
                         # later and removes the row itself once saved.
                         logger.info(f"📦 [{shortcode}] Submitted to OpenAI batch — leaving as batch-pending")
+                        _release_slot(shortcode, retry=(url, item.get('content_type') or 'instagram'))
+                    elif offline:
+                        # main.py didn't recognize it as a network failure,
+                        # but with no internet that is the likely cause.
+                        logger.warning(f"⏰ [{shortcode}] Failed while offline — will retry: "
+                                       f"{last_failure_reason(shortcode)}")
+                        _release_slot(shortcode, retry=(url, item.get('content_type') or 'instagram'))
                     else:
-                        logger.error(f"❌ Queue item failed (rc={process.returncode}): {shortcode}")
-                        db.remove_from_queue(shortcode)
+                        logger.error(f"❌ Queue item failed (rc={process.returncode}): {shortcode} — "
+                                     f"{last_failure_reason(shortcode)} (full output: {analysis_log_path(shortcode)})")
+                        _release_slot(shortcode)
 
                 except Exception as e:
                     with _active_processes_lock:
                         _active_processes.pop(shortcode, None)
                     logger.error(f"❌ Error processing queue item {shortcode}: {e}")
-                    db.remove_from_queue(shortcode)
+                    _release_slot(shortcode)
             
             # Sleep before next check
             time.sleep(5)
