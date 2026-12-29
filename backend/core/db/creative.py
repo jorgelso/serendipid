@@ -308,24 +308,19 @@ class CreativeMixin:
                 taught.setdefault(r["technique"], set()).add(r["shortcode"])
         return {name: (len(found), len(taught.get(name, ()))) for name, found in posts.items()}
 
-    def get_technique_examples(self) -> list:
-        """[(shared name or '', embedding)] of the statements a reader named."""
-        return [tuple(r) for r in self._conn.execute(
-            "SELECT technique, embedding FROM creative_statements "
-            "WHERE technique_by = 'reader' AND embedding IS NOT NULL ORDER BY id")]
-
     def get_unnamed_techniques(self) -> list:
-        """[{id, shortcode, role, embedding}] of technique statements nobody named yet."""
-        return [dict(r) for r in self._conn.execute(
-            "SELECT s.id, s.shortcode, r.role, s.embedding FROM creative_statements s "
-            "JOIN creative_records r ON r.shortcode = s.shortcode "
-            "WHERE s.kind = 'technique' AND s.technique IS NULL AND s.embedding IS NOT NULL ORDER BY s.id")]
-
-    def get_embeddings_of(self, shortcode: str, kind: str) -> list:
-        """The vectors of one post's statements of one kind."""
-        return [r[0] for r in self._conn.execute(
-            "SELECT embedding FROM creative_statements WHERE shortcode = ? AND kind = ? AND embedding IS NOT NULL",
-            (shortcode, kind))]
+        """[{shortcode, role, one_line, steps, notes: [(statement id, text)]}] of posts with technique statements nobody named yet."""
+        posts = {}
+        for r in self._conn.execute(
+                "SELECT s.id, s.text, s.shortcode, r.role, r.one_line FROM creative_statements s "
+                "JOIN creative_records r ON r.shortcode = s.shortcode "
+                "WHERE s.kind = 'technique' AND s.technique IS NULL ORDER BY s.id"):
+            posts.setdefault(r["shortcode"], {"shortcode": r["shortcode"], "role": r["role"], "one_line": r["one_line"],
+                                              "steps": [], "notes": []})["notes"].append((r["id"], r["text"]))
+        for post in posts.values():
+            post["steps"] = [r[0] for r in self._conn.execute(
+                "SELECT text FROM creative_statements WHERE shortcode = ? AND kind = 'step' ORDER BY id", (post["shortcode"],))]
+        return list(posts.values())
 
     @_write
     def save_technique_names(self, rows: list, by: str) -> None:
@@ -335,16 +330,6 @@ class CreativeMixin:
             "UPDATE creative_statements SET technique = ?, teaches = ?, technique_by = ? "
             "WHERE id = ? AND kind = 'technique' AND (? = 'reader' OR technique_by IS NOT 'reader')",
             [(name, int(teaches), by, i, by) for i, name, teaches in rows])
-        self._conn.commit()
-
-    def get_technique_meanings(self) -> dict:
-        """{shared name: (what it means, embedding)}"""
-        return {r["name"]: (r["what"], r["embedding"]) for r in self._conn.execute("SELECT * FROM creative_techniques")}
-
-    @_write
-    def save_technique_meanings(self, rows: list) -> None:
-        """[(shared name, what it means, float32 bytes)]"""
-        self._conn.executemany("INSERT OR REPLACE INTO creative_techniques VALUES (?, ?, ?)", rows)
         self._conn.commit()
 
     # ── Jobs ───────────────────────────────────────────────────────────────

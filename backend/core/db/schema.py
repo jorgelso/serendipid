@@ -680,7 +680,7 @@ class SchemaMixin:
             CREATE TABLE IF NOT EXISTS creative_spend (
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
                 created_at  TEXT NOT NULL,
-                what        TEXT NOT NULL,   -- look | sort | frames | index | ideas | research
+                what        TEXT NOT NULL,   -- look | sort | frames | index | names | ideas | research | lost
                 shortcode   TEXT,
                 model       TEXT NOT NULL,
                 batch_id    TEXT,
@@ -753,11 +753,6 @@ class SchemaMixin:
                 answer      TEXT,            -- yes | no
                 posts       TEXT NOT NULL,   -- JSON list
                 created_at  TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS creative_techniques (
-                name       TEXT PRIMARY KEY,   -- the shared names of core/creative/techniques.json
-                what       TEXT NOT NULL,
-                embedding  BLOB NOT NULL
             );
         """)
         # Which shared name a technique statement has: NULL not decided, '' none fits.

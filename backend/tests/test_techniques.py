@@ -1,9 +1,11 @@
-"""Shared names for techniques. No paid call is made: the vectors are made up."""
+"""Shared names for techniques. No paid call is made: the model's answers and the vectors are made up."""
+
+import json
 
 import numpy as np
 import pytest
 
-from core.creative import search, techniques
+from core.creative import claude, search, techniques
 from core.model_router import ModelRouter
 from .test_creative import auth, clean, client, store  # noqa: F401
 
@@ -19,17 +21,23 @@ def vector(**parts):
 
 
 @pytest.fixture
-def meanings(monkeypatch, db):
-    """Every meaning gets an axis of its own."""
-    asked = []
+def named(monkeypatch):
+    """The model gives each note the name in `named.names`, or none; the posts it was asked about are in `named.asked`."""
+    class Model:
+        names, taught, asked, stop = {}, set(), [], "end_turn"
 
-    def embed_all(db, texts):
-        asked.append(texts)
-        return [vector(**{t.split(":")[0].replace(" ", "_"): 1}) for t in texts]
+    def send(request, key, resend=True):
+        given = json.loads(request["messages"][0]["content"])
+        Model.asked.append(given)
+        notes = [{"number": int(n), "name": Model.names.get(text.split(":")[0], "none"), "teaches": text.split(":")[0] in Model.taught}
+                 for n, text in given["notes"].items()]
+        return {"stop_reason": Model.stop, "usage": {"input_tokens": 1000, "output_tokens": 100},
+                "content": [{"type": "text", "text": json.dumps({"notes": notes})}]}
 
-    db._conn.execute("DELETE FROM creative_techniques")
-    monkeypatch.setattr(search, "embed_all", embed_all)
-    return asked
+    Model.names, Model.taught, Model.asked = {}, set(), []
+    monkeypatch.setattr(ModelRouter, "_key", lambda self, name: "key")
+    monkeypatch.setattr(claude, "send", send)
+    return Model
 
 
 def post(db, shortcode, *found, role="work", steps=(), subject=vector(other=1)):
@@ -53,46 +61,52 @@ def names_of(db, shortcode):
         "ORDER BY id", (shortcode,))]
 
 
-def test_without_examples_the_meaning_decides_or_nothing_does(db, meanings):
-    post(db, "A", ("Rim of light", vector(backlight=1, other=.3)), ("Something else", vector(backlight=.4, other=1)))
+def test_a_note_gets_a_name_of_the_list_or_none_and_is_paid_for_once(db, named):
+    post(db, "A", ("Rim of light", vector()), ("Odd thing", vector()), ("Made up", vector()))
+    named.names = {"Rim of light": "backlight", "Made up": "a name that is not on the list"}
     assert techniques.name_new(db) == 1
-    assert names_of(db, "A") == [("backlight", 0, "app"), (None, None, None)]
-    assert len(meanings) == 1
+    assert names_of(db, "A") == [("backlight", 0, "app"), ("", 0, "app"), ("", 0, "app")]
+    assert techniques.name_new(db) == 0 and len(named.asked) == 1
+    assert [tuple(r) for r in db._conn.execute("SELECT shortcode, model FROM creative_spend WHERE what = 'names'")] == [("A", techniques.MODEL)]
+
+
+def test_the_app_does_not_replace_a_readers_name(db, named):
+    ids = post(db, "A", ("Sun behind them", vector()), ("Another", vector()))
+    db.save_technique_names([(ids[0], "backlight", False)], "reader")
+    named.names = {"Sun behind them": "silhouette", "Another": "silhouette"}
     techniques.name_new(db)
-    assert len(meanings) == 1, "the meanings are embedded once"
+    assert names_of(db, "A") == [("backlight", 0, "reader"), ("silhouette", 0, "app")]
+    assert list(named.asked[0]["notes"].values()) == ["Another: seen"], "only what has no name is asked"
 
 
-def test_examples_of_a_reader_teach_names_and_none_fits(db, meanings):
-    ids = post(db, "A", ("Sun behind them", vector(other=1)), ("Odd thing", vector(silhouette=.5, collage=1)))
-    db.save_technique_names([(ids[0], "backlight", False), (ids[1], "", False)], "reader")
-    post(db, "B", ("Light from the back", vector(other=1, backlight=.2)), ("Another odd thing", vector(silhouette=.5, collage=1)))
+def test_only_a_tutorial_teaches_and_never_its_own_form(db, named):
+    form = next(iter(techniques.FORM))
+    named.names, named.taught = {"Backlight": "backlight", "Form": form}, {"Backlight", "Form"}
+    post(db, "T", ("Backlight", vector()), ("Form", vector()), role="tutorial", steps=[vector()])
+    post(db, "W", ("Backlight", vector()), role="work")
     techniques.name_new(db)
-    assert names_of(db, "B")[0] == ("backlight", 0, "app")
-    assert names_of(db, "B")[1][0] in (None, "collage")
-    db.save_technique_names([(ids[0], "silhouette", True)], "app")
-    assert names_of(db, "A")[0] == ("backlight", 0, "reader"), "the app does not replace a reader's name"
+    assert [n[:2] for n in names_of(db, "T")] == [("backlight", 1), (form, 0)]
+    assert names_of(db, "W")[0][1] == 0
+    assert {tuple(a["steps"]) for a in named.asked} == {("Step 0",), ()}
 
 
-def test_a_tutorial_teaches_what_a_step_and_its_summary_are_about(db, meanings):
-    light, captions = vector(backlight=1), vector(**{"burned-in_captions": 1})
-    post(db, "T", ("Backlight", light), ("Captions", captions), role="tutorial",
-         steps=[light, captions], subject=vector(backlight=1, **{"burned-in_captions": 1}))
-    post(db, "U", ("Backlight", light), role="tutorial", steps=[vector(other=1)], subject=light)
-    post(db, "V", ("Backlight", light), role="tutorial", steps=[light], subject=captions)
-    post(db, "W", ("Backlight", light), role="work", steps=[light], subject=light)
-    techniques.name_new(db)
-    assert [n[:2] for n in names_of(db, "T")] == [("backlight", 1), ("burned-in captions", 0)]
-    assert [names_of(db, sc)[0][1] for sc in "UVW"] == [0, 0, 0]
+def test_what_fails_is_named_later(db, named, monkeypatch):
+    post(db, "A", ("Backlight", vector()))
+    named.names, named.stop = {"Backlight": "backlight"}, "max_tokens"
+    assert techniques.name_new(db) == 0 and names_of(db, "A") == [(None, None, None)]
+    named.stop = "end_turn"
+    monkeypatch.setattr(techniques.app_config, "creative_monthly_limit_usd", lambda: 0)
+    assert techniques.name_new(db) == 0 and len(named.asked) == 1, "nothing is asked past the monthly limit"
+    monkeypatch.undo()
 
 
 def test_without_a_key_nothing_is_named(db, monkeypatch):
-    db._conn.execute("DELETE FROM creative_techniques")
     monkeypatch.setattr(ModelRouter, "_key", lambda self, name: None)
     post(db, "A", ("Backlight", vector(backlight=1)))
     assert techniques.name_new(db) == 0
 
 
-def test_routes_show_shared_names_and_who_teaches_them(client, auth, db, meanings):  # noqa: F811
+def test_routes_show_shared_names_and_who_teaches_them(client, auth, db):  # noqa: F811
     (work,) = post(db, "W", ("Sun behind them", vector(backlight=1)))
     (unlike,) = post(db, "UNLIKE", ("A lamp in the back", vector(backlight=.3, other=1)))
     near, far = post(db, "NEAR", ("Shoot into the sun", vector(backlight=1, other=.1))), post(

@@ -67,7 +67,7 @@ Creative posts get a second, closer look, separate from the pipeline above (`bac
 2. **Measure**: code finds the cuts, colors, brightness and camera movement and draws contact sheets of the frames.
 3. **Look**: one pinned Claude model reads the sheets, caption and transcript and writes a record: what makes the post work, its mood, style and themes, how to get the look, techniques, and what another project could borrow. Every statement names its evidence (a time, a slide, a quotation, a measurement), and code drops the ones whose evidence does not hold up.
 
-Techniques get a shared name from a fixed list by comparing embeddings, so that posts which call the same thing differently meet. From these names and the moods, styles and themes, code counts what returns, links works to saved tutorials, and makes the finds and taste guesses of "Found for you", without another model call.
+A small model gives techniques a shared name from a fixed list, so that posts which call the same thing differently meet. From these names and the moods, styles and themes, code counts what returns, links works to saved tutorials, and makes the finds and taste guesses of "Found for you", without another model call.
 
 **Ideas and projects.** You choose one post or up to eight, say what you want from each, or only what you want to make. One pinned Claude model reads the records of those posts and writes three project ideas. While writing it can search the Library for a post that fills a gap and for saved tutorials that teach a step. Every line names the post it comes from, and code drops an idea that names a post the model was not shown. An idea you keep becomes a project with a state, notes and a moodboard.
 
