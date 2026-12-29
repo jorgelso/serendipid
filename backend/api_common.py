@@ -160,6 +160,8 @@ def _run_startup_maintenance():
     stale_jobs = db.mark_stale_import_jobs_failed()
     if stale_jobs > 0:
         logger.info(f"🔄 Marked {stale_jobs} stale import job(s) as failed (server restarted mid-run)")
+    db.end_interrupted_creative_rounds()
+    db.fail_creative_research()
 
 
 # Check for any OpenAI batch jobs (ANALYSIS_MODE=batch) that completed while
@@ -201,6 +203,18 @@ _background_started = False
 _background_start_lock = threading.Lock()
 
 
+def _resume_creative_jobs():
+    """Continue the Creativity section's work where the last process stopped."""
+    try:
+        from core.creative import search, techniques
+        from core.creative.jobs import runner
+        runner.start(get_db())
+        search.index_statements(get_db())  # what an earlier run could not index
+        techniques.name_new(get_db())
+    except Exception as e:
+        logger.error(f"Creativity: could not resume the analysis: {e}")
+
+
 def _start_background_work():
     """Start the batch checks and the queue worker — once per process."""
     global _background_started
@@ -210,6 +224,7 @@ def _start_background_work():
         _background_started = True
     for check in (_startup_batch_check, _startup_rescan_batch_check, _startup_eloquence_batch_check):
         threading.Thread(target=check, daemon=True).start()
+    threading.Thread(target=_resume_creative_jobs, daemon=True).start()
     threading.Thread(target=queue_worker, daemon=True).start()
     logger.info("✅ Background queue worker initialized")
 
