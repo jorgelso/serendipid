@@ -22,7 +22,7 @@ from api_common import (
 from fastapi import BackgroundTasks, HTTPException, Query, Depends, UploadFile, File, Body
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ValidationError
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Literal
 import subprocess
 import asyncio
 import sys
@@ -60,10 +60,60 @@ ALLOWED_POST_FIELDS = {
     'rated_at',
 }
 
+class CreativeScope(BaseModel):
+    shortcode: str
+    in_scope: bool
+
+
+class CreativeWrong(BaseModel):
+    shortcode: str
+    kind: str
+    text: str
+
+
+class CreativeProject(BaseModel):
+    title: str
+    status: Literal["idea", "doing", "done", "dropped"]
+    source: Literal["app", "manual"]
+    idea: dict
+    notes: str = ""
+    board_id: Optional[str] = None
+    created_at: str
+    updated_at: str
+
+
+class CreativeClaim(BaseModel):
+    text: Optional[str] = None
+    name: Optional[str] = None
+    source: Literal["app", "owner", "manual"] = "owner"
+    answer: Optional[Literal["yes", "no"]] = None
+    posts: List[str] = []
+
+
+class CreativeFind(BaseModel):
+    kind: str
+    key: str
+    technique: Optional[str] = None
+    posts: List[str] = []
+    facts: dict = {}
+    answer: Optional[Literal["kept", "dismissed"]] = None
+    created_at: str
+
+
+class CreativeChoices(BaseModel):
+    scope: List[CreativeScope] = []
+    wrong: List[CreativeWrong] = []
+    references: List[str] = []
+    projects: List[CreativeProject] = []
+    claims: List[CreativeClaim] = []
+    finds: List[CreativeFind] = []
+
+
 class ImportData(BaseModel):
     version: Optional[str] = None
     posts: List[dict] = []
     collections: List[dict] = []
+    creative: Optional[CreativeChoices] = None
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -187,7 +237,10 @@ async def export_data(
             "exported_at": datetime.now().isoformat(),
             "posts": posts_list,
             "collections": collections,
-            "stats": stats
+            "stats": stats,
+            # The owner's choices in the Creativity section. Its records can
+            # be made again and are not part of the export.
+            "creative": db.export_creative_choices(),
         }
         if not include_embeddings:
             for p in posts_list:
@@ -769,6 +822,9 @@ async def _process_import_data(data: dict, mode: str):
             )
             imported_collections += 1
             imported_collection_ids.add(coll_id)
+
+        if validated.creative:
+            db.import_creative_choices(validated.creative.model_dump())
 
         if replacing:
             removed = db.prune_after_replace_import(imported_shortcodes, imported_collection_ids)
