@@ -1,0 +1,53 @@
+{
+  "life": [
+    {"id": "life.occupation", "heading": "Your days", "text": "Are you studying, working, or both? Roughly what hours?", "why": "A plan has to fit into the time that is really free."},
+    {"id": "life.home", "heading": "Your days", "text": "Where do you live (country and city), and with whom: family, housemates, a partner, alone?", "why": "Groups, climate, shops and what an evening can hold all depend on it."},
+    {"id": "life.sleep", "heading": "Your days", "text": "On an ordinary weekday, when do you go to bed and when do you get up?"},
+    {"id": "life.free_hours", "heading": "Your days", "text": "How many hours in a week are truly free, with nothing owed to anyone?"},
+
+    {"id": "life.screen_time", "heading": "The phone", "text": "From your phone's screen time report for last week: the daily average, the hours in the app you use most, and pickups per day.", "why": "Saved posts about scrolling never say how much you scroll. Every sensible limit starts from your own number."},
+    {"id": "life.screen_when", "heading": "The phone", "text": "When does most of it happen?", "choices": ["Mornings in bed", "Breaks during the day", "Evenings", "Late at night"]},
+    {"id": "life.screen_need", "heading": "The phone", "text": "Is there anything on social apps you would miss if you used them less: messages from friends, a hobby you post, a group?"},
+
+    {"id": "life.exercise", "heading": "Body", "text": "What exercise do you actually do in a normal week now? What equipment do you have? Any injury or pain?"},
+    {"id": "life.body_goal", "heading": "Body", "text": "Is there a physical skill or goal in your saved posts that you really want, and not only liked watching?"},
+
+    {"id": "life.interests", "heading": "Interests: practised or wished for", "text": "Which hobbies and skills are you doing now, which did you start and stop, and which have you only saved posts about?", "why": "Saving a post about something is not the same as wanting to do it. This is the fastest way to tell them apart."},
+    {"id": "life.keep_three", "heading": "Interests: practised or wished for", "text": "If you could keep only three of them for the next three months, which?"},
+
+    {"id": "life.people", "heading": "People", "text": "In a normal week, how many people do you spend unhurried time with outside class, work and family? Is there a group you already belong to?"},
+    {"id": "life.people_want", "heading": "People", "text": "What would you most like more of?", "choices": ["A close friend or two", "A group I belong to", "A partner", "Easier conversation with people I already know"]},
+
+    {"id": "life.faith", "heading": "Faith and meaning", "text": "Do you practise a religion or keep a spiritual practice? Should the plan include it, or leave it to you?"},
+
+    {"id": "life.money", "heading": "Money", "text": "Have you started saving or investing, or is the money still waiting? Is there any expensive debt?"},
+
+    {"id": "life.one_thing", "heading": "Priorities", "text": "If only one thing in your life were clearly better three months from now, which should it be?"},
+    {"id": "life.support", "heading": "Priorities", "text": "Are you seeing anyone for your mood or attention, such as a therapist or a doctor? Optional.", "why": "Some of what recurs in saved posts is better handled with a person than with a plan."},
+
+    {"id": "life.leave_out", "heading": "Scope", "text": "Is there a folder or a subject in your saved posts that the research should leave out?"},
+    {"id": "life.hard_topic", "heading": "Scope", "text": "Is there something hard that you keep saving posts about and want the plan to address directly? You do not need to say what it is in detail."}
+  ],
+  "style": [
+    {"id": "style.body", "heading": "You", "text": "Your height and build, and the sizes you usually buy: top, trousers (waist and length), shoes.", "why": "The same outfit is cut differently for different bodies. Outfits are also made for the choice at the top of the Outfits page: men's, women's or both."},
+    {"id": "style.week", "heading": "You", "text": "Where do you spend the week (campus, an office, home, outdoors), and is there a dress code?"},
+    {"id": "style.climate", "heading": "You", "text": "Where do you live, and what is the weather like across the year: how hot, how cold, how wet?"},
+
+    {"id": "style.wardrobe", "heading": "What you own", "text": "Do you want to build on what you own, or start again? If you are building on it, list the fifteen things you wear most, or add photos under My pictures.", "choices": ["Start again: assume a whole new wardrobe", "Build on what I own"]},
+    {"id": "style.today", "heading": "What you own", "text": "What do you wear on a normal day now, and what do you dislike about it?"},
+
+    {"id": "style.budget", "heading": "Money and buying", "text": "Roughly, your budget for clothes over the next six months. Would you buy second-hand, and would you use a tailor for hems and waists?"},
+    {"id": "style.shops", "heading": "Money and buying", "text": "Where can you shop: only in your country, online, on trips abroad? Which shops do you already use?"},
+
+    {"id": "style.people", "heading": "Taste", "text": "Whose style do you like: creators you follow, people you know, characters in films? Say what it is about them if you can."},
+    {"id": "style.warm_or_dark", "heading": "Taste", "text": "If you had to choose one for a year: warm and earthy (brown, cream, olive, camel), or black, white and grey?", "choices": ["Warm and earthy", "Black, white and grey", "Both, about equally"]},
+    {"id": "style.other_looks", "heading": "Taste", "text": "Some of the looks you save may be worn by someone whose clothes you would not wear yourself. What do you like in those: the colours, the mood, a garment, the whole picture?", "why": "Those looks are still read for what carries over: colours and where they sit, cloth, proportions, kinds of shoe."},
+    {"id": "style.noticed", "heading": "Taste", "text": "Do you want to be noticed for how you dress, or to look quietly good?", "choices": ["Noticed", "Quietly good", "Depends on the day"]},
+    {"id": "style.effort", "heading": "Taste", "text": "How much effort will you really make on an ordinary day: ironing, tucking a shirt in, leather shoes that need care?"},
+    {"id": "style.never", "heading": "Taste", "text": "Is there anything you will not wear, whatever the plan says?"},
+
+    {"id": "style.hair", "heading": "Hair and grooming", "text": "Your hair now (length, straight, wavy or curly, thick or fine) and where you want it to go."},
+    {"id": "style.grooming", "heading": "Hair and grooming", "text": "Is there a grooming concern you want sourced answers on?"},
+    {"id": "style.accessories", "heading": "Hair and grooming", "text": "Do you wear glasses, a watch or any jewellery?"}
+  ]
+}
