@@ -66,7 +66,10 @@ class Database(
 
     def _connect(self):
         try:
-            self._conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
+            # cached_statements=0: with the cache on, two threads running the
+            # same SQL share one prepared statement and take each other's rows,
+            # so a SELECT now and then came back empty or raised.
+            self._conn = sqlite3.connect(str(self.db_path), check_same_thread=False, cached_statements=0)
             self._conn.row_factory = sqlite3.Row
             # WAL mode for better concurrent read performance
             self._conn.execute("PRAGMA journal_mode=WAL")

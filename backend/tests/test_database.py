@@ -216,6 +216,26 @@ def test_concurrent_writers_do_not_interleave(db):
             assert db.check_cache(f"CONC{n}_{i}") is not None
 
 
+def test_concurrent_readers_get_their_own_rows(db):
+    wrong = []
+
+    def reader():
+        for _ in range(2000):
+            try:
+                row = db._conn.execute("SELECT COUNT(*) FROM analyses WHERE shortcode <> ?", ("",)).fetchone()
+            except Exception as e:
+                row = e
+            if not hasattr(row, "keys"):
+                wrong.append(row)
+
+    threads = [threading.Thread(target=reader) for _ in range(6)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert wrong == []
+
+
 def test_sort_indexes_exist_and_are_used(db):
     names = {row[1] for row in db._conn.execute("PRAGMA index_list(analyses)")}
     assert {"idx_analyses_updated_at", "idx_analyses_sort_importance",
