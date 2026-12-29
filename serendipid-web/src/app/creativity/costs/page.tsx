@@ -14,6 +14,7 @@ const WORK: Record<CreativeSpend["spend"][number]["what"], string> = {
   sort: "Sorting new posts by their text",
   frames: "Sorting new posts by their frames",
   index: "Preparing search",
+  names: "Naming techniques",
 };
 
 export default async function CostsPage() {

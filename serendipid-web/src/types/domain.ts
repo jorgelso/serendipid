@@ -533,7 +533,7 @@ export interface CreativeProject {
 }
 
 export interface CreativeSpend {
-  spend: { month: string; what: "look" | "sort" | "frames" | "index" | "ideas" | "research" | "lost"; model: string; calls: number; usd: number }[];
+  spend: { month: string; what: "look" | "sort" | "frames" | "index" | "names" | "ideas" | "research" | "lost"; model: string; calls: number; usd: number }[];
   spent_usd: number;
   reserved_usd: number;
   limit_usd: number;
