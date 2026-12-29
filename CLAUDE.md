@@ -69,3 +69,23 @@ Categories, languages, trusted authors/creators, excluded/sensitive Instagram fo
 
 - Do not add Claude, or any `Co-Authored-By: Claude` / Claude Code attribution trailer, to commit messages in this repo.
 - Use Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`, etc.) for commit message subject lines, matching existing history.
+
+
+## Creative Intelligence Initiative
+
+The authoritative specification for this initiative is:
+docs/creativity/MASTER_SPEC.md
+
+After every context compaction or session restart:
+
+1. Reread the complete master specification.
+2. Read the latest persistent project state and handoff documentation.
+3. Review the requirements traceability matrix.
+4. Review completed and ongoing agent tasks and workflows.
+5. Recover pending decisions, dependencies and approval checkpoints.
+6. Verify that the next planned actions remain consistent with the original specification.
+7. Resume execution without unnecessarily repeating completed work.
+
+Never treat a compacted conversation summary as a substitute for the master specification.
+
+Do not silently omit requirements because they were absent from a compaction summary.
