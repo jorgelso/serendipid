@@ -291,3 +291,120 @@ def test_eloquent_creators_config_key_ignores_case_and_at_sign(monkeypatch):
     cfg = app_config.validate({"eloquent_creators": ["@Good.Speaker", " other "]})
     monkeypatch.setattr(app_config, "_cache", {**app_config.get(), **cfg})
     assert app_config.eloquent_creators() == {"good.speaker", "other"}
+
+
+def test_ignored_posts_are_neither_and_are_never_scored_again(client, auth, db):
+    speech = "Every generation inherits questions that earlier ones left unanswered. " * 20
+    for sc in ("ELIG1", "ELIG2"):
+        make_post(db, sc, audio_transcription=speech)
+    db.update_eloquence("ELIG2", True, "Strong cadence.", is_tutorial=False)
+    db.approve_eloquence("ELIG2")
+
+    assert client.post("/eloquence/ignore", json={"shortcodes": ["ELIG1"]}).status_code == 401
+    assert client.post("/eloquence/ignore", headers=auth, json={"shortcodes": []}).status_code == 400
+    body = client.post("/eloquence/ignore", headers=auth, json={"shortcodes": ["ELIG1", "ELIG2", "NOPE"]}).json()
+    assert body["ignored"] == ["ELIG1", "ELIG2"] and body["not_found"] == ["NOPE"]
+
+    post = db.check_cache("ELIG2")
+    assert (post["is_eloquent"], post["eloquence_reviewed"], post["eloquence_ignored"]) == (None, None, 1)
+    assert "Strong cadence." in post["eloquence_rationale"]  # the old verdict stays readable
+    assert not {"ELIG1", "ELIG2"} & {o["shortcode"] for o in db.get_eloquence_overrides()}
+
+    for force in ("false", "true"):
+        listed = client.get(f"/eloquence/candidates?force={force}", headers=auth).json()["shortcodes"]
+        assert not {"ELIG1", "ELIG2"} & set(listed)
+    # A verdict from a batch submitted before the post was ignored.
+    assert db.update_eloquence("ELIG1", True, "late", is_tutorial=False) is False
+    assert db.check_cache("ELIG1")["is_eloquent"] is None
+    # A re-analysis keeps the mark; an explicit rejection replaces it.
+    make_post(db, "ELIG1", audio_transcription=speech)
+    assert db.check_cache("ELIG1")["eloquence_ignored"] == 1
+    assert db.override_eloquence_not_eloquent("ELIG1") == "rejected_unscored"
+    assert db.check_cache("ELIG1")["eloquence_ignored"] is None
+
+
+def importance_of(db, shortcode):
+    post = db.check_cache(shortcode)
+    return tuple(post[k] for k in ("importance", "importance_source", "ai_importance", "importance_model"))
+
+
+def test_manual_importance_wins_and_keeps_the_models_score(client, auth, db):
+    make_post(db, "IMP1", importance=2, importance_reason="thin", importance_model="model-a")
+    assert importance_of(db, "IMP1") == (2, "ai", 2, "model-a")
+
+    def put(value):
+        return client.put("/post/IMP1", headers=auth, json={"importance": value}).status_code
+
+    assert put(5) == 200
+    assert importance_of(db, "IMP1") == (5, "manual", 2, "model-a")
+    for bad in (0, 6, "4", 3.5, True):
+        assert put(bad) == 400
+    assert put(4) == 200  # a second edit doesn't replace the model's score
+    assert importance_of(db, "IMP1") == (4, "manual", 2, "model-a")
+
+    # Both ways a model re-scores a post.
+    make_post(db, "IMP1", importance=3, importance_model="model-b")
+    assert importance_of(db, "IMP1") == (4, "manual", 3, "model-b")
+    make_post(db, "IMP1")  # a save without a score changes nothing
+    assert importance_of(db, "IMP1") == (4, "manual", 3, "model-b")
+    db.update_importance("IMP1", 1, "meme", "model-c")
+    assert importance_of(db, "IMP1") == (4, "manual", 1, "model-c")
+
+    assert put(None) == 200
+    assert importance_of(db, "IMP1") == (1, "ai", 1, "model-c")
+    db.update_importance("IMP1", 2, "ok", "model-d")
+    assert importance_of(db, "IMP1") == (2, "ai", 2, "model-d")
+    assert client.put("/post/NOPE", headers=auth, json={"importance": 3}).status_code == 404
+
+
+def test_manual_importance_on_unscored_and_unlabelled_posts(client, auth, db):
+    make_post(db, "IMP2")
+    client.put("/post/IMP2", headers=auth, json={"importance": 3})
+    assert importance_of(db, "IMP2") == (3, "manual", None, None)
+    client.put("/post/IMP2", headers=auth, json={"importance": None})
+    assert importance_of(db, "IMP2") == (None, None, None, None)
+
+    # Rows scored before importance_source existed.
+    for sc in ("IMP3", "IMP4"):
+        make_post(db, sc, importance=4)
+        db._conn.execute("UPDATE analyses SET importance_source = NULL, ai_importance = NULL WHERE shortcode = ?", (sc,))
+    db._conn.commit()
+    client.put("/post/IMP3", headers=auth, json={"importance": 1})
+    db.run_startup_maintenance()
+    assert importance_of(db, "IMP3") == (1, "manual", 4, None)
+    assert importance_of(db, "IMP4") == (4, "ai", 4, None)
+
+
+def test_backup_restores_manual_importance_and_ignored_flag(client, auth, db):
+    make_post(db, "IMP5", importance=2, importance_model="model-a")
+    db.set_manual_importance("IMP5", 5)
+    db.ignore_eloquence("IMP5")
+    exported = next(p for p in client.get("/export", headers=auth).json()["posts"] if p["shortcode"] == "IMP5")
+    db.hard_delete_post("IMP5")
+
+    def restore(post):
+        res = client.post("/import?mode=merge", headers=auth, json={"posts": [post], "collections": []})
+        assert res.status_code == 200, res.text
+
+    restore(exported)
+    assert importance_of(db, "IMP5") == (5, "manual", 2, "model-a")
+    assert db.check_cache("IMP5")["eloquence_ignored"] == 1
+
+    # A backup from before the source was recorded.
+    db.hard_delete_post("IMP5")
+    restore({k: v for k, v in exported.items() if k not in ("importance_source", "ai_importance", "importance_model")})
+    assert importance_of(db, "IMP5") == (5, "ai", 5, None)
+
+
+def test_importance_records_the_model_that_answered(monkeypatch, router_module):
+    router = router_module.ModelRouter()
+    monkeypatch.setattr(router, "_is_available", lambda key: True)
+    monkeypatch.setattr(router_module, "preferred_provider", lambda: "anthropic")
+    monkeypatch.setattr(router, "_anthropic_text", lambda model, prompt: "4: good")
+    monkeypatch.setattr(router, "_openai_text", lambda model, prompt: "3: fine")
+    router.generate_importance_text("p")
+    assert router.last_importance_model == router_module.ANTHROPIC_TEXT_MODEL
+
+    monkeypatch.setattr(router_module, "preferred_provider", lambda: None)
+    router.generate_importance_text("p")
+    assert router.last_importance_model == router_module.IMPORTANCE_MODEL
