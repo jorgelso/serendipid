@@ -10,9 +10,13 @@ There is no hosted service and no account to create. You run the backend, you br
 
 - **Analyzes every saved post**: visual analysis of video frames, audio transcription, on-screen text, background music identification, then a combined summary with title, tags, categories, language and a 1 to 5 importance score.
 - **Semantic search and chat**: posts are embedded, so you can search by meaning and ask questions answered from your own library.
-- **Browse and organize**: filter by category, language and Instagram collection; build your own boards; see your library as clusters of themes or as a 3D map.
+- **Browse and organize**: filter by category, language and Instagram collection; build your own boards; see your library as clusters of themes or as a 3D map. The importance score can be replaced with your own from any post's card.
+- **Rediscover old saves**: a home rail of recommendations based on what you watched, rated and searched, and a page that brings back posts you saved long ago.
+- **Eloquent posts**: a separate pass judges transcripts for well-spoken delivery; you approve, reject or ignore each verdict.
 - **Study guides**: pick a board, a search result or a cluster and get a single distilled document (rendered as PDF) instead of rewatching dozens of reels.
-- **Imports from Instagram's data export**, with resumable bulk import, retry handling for posts Instagram refuses to serve, and manual upload as a last resort.
+- **Creativity section**: for posts about photography, film, drawing and other crafts. It writes a record of what makes each post work, links works to the saved tutorials that teach their techniques, and proposes project ideas. Paid work only starts from a button that shows its price, under a monthly limit you set. See [docs/CREATIVITY.md](docs/CREATIVITY.md).
+- **Life and Style sections** (optional): two pages that show research kept in a folder outside the app. See [Life and Style](#life-and-style-optional) below.
+- **Imports from Instagram's data export**, with resumable bulk import, retry handling for posts Instagram refuses to serve, and manual upload as a last resort. A lost internet connection pauses the queue and nothing is dropped.
 - **Configurable taxonomy**: categories, languages and a few personal lists live in a JSON config file you can export and import (see [Configuration](docs/CONFIGURATION.md)).
 
 ## How it fits together
@@ -20,10 +24,10 @@ There is no hosted service and no account to create. You run the backend, you br
 | Folder | What it is |
 |---|---|
 | `backend/` | Python / FastAPI server. Runs the analysis pipeline and owns the SQLite database. Everything else talks to it over HTTP. |
-| `serendipid-web/` | Next.js web app for browsing, searching, chatting, study guides and running imports. Password protected. |
+| `serendipid-web/` | Next.js web app for browsing, searching, chatting, boards, study guides, the Creativity, Life and Style sections, and running imports. Password protected. |
 | `serendipid-ios/` | Native iOS app with a share extension. Currently behind the backend (see [TODO](TODO.md)). |
 | `serendipid-extension/` | Chrome extension that imports Instagram saved posts and collections straight from the browser. |
-| `docs/` | Architecture, configuration and deployment notes. |
+| `docs/` | Architecture, configuration, deployment and the Creativity section. |
 
 The backend and the web app do not need to run on the same machine. The web app only needs to reach the backend's URL; browsers only ever talk to the web app.
 
@@ -40,7 +44,9 @@ The backend routes every model call through a fallback chain, so a rate limit or
 
 OpenAI and Anthropic are only tried when their keys are set. Without them, analysis runs on the free tiers of Groq, Gemini and OpenRouter, with local Ollama as a last resort.
 
-**Some features require an OpenAI key.** Study guides, importance scoring, embeddings (and therefore semantic search, related posts and chat retrieval), eloquence scoring and `ANALYSIS_MODE=batch` currently call OpenAI directly with no fallback. Analysis itself works without it. Removing this requirement is on the [TODO list](TODO.md).
+**Some features require an OpenAI key.** Study guides, embeddings (and therefore semantic search, related posts, chat retrieval and the 3D map), eloquence scoring and `ANALYSIS_MODE=batch` currently call OpenAI directly with no fallback. Importance scoring prefers a pinned OpenAI model and falls back to the other providers when OpenAI is not available. Analysis itself works without it. Removing this requirement is on the [TODO list](TODO.md).
+
+**The Creativity section requires an Anthropic key.** Its analysis, project ideas and web research use pinned Claude models with no fallback, because a weaker model would produce records that look just as valid. Deciding which posts belong and searching by meaning also use OpenAI. Its spending is capped by `creative_monthly_limit_usd` in the configuration (10 USD a month by default).
 
 ## Requirements
 
@@ -68,6 +74,8 @@ The access token is how every client authenticates. To see it:
 ```
 
 Check that the backend is up with `curl http://localhost:5050/ping`. Interactive API docs are at `http://localhost:5050/docs`.
+
+The server writes its log to `backend/logs/backend.log`, and everything an analysis printed to `backend/logs/analysis/<shortcode>.log`. Look there first when a post fails to analyze.
 
 To run it with Docker instead, see [Docker](#docker) below.
 
@@ -99,6 +107,16 @@ Use `npm run dev` while developing. Sign-in sessions last three weeks; changing 
 ### 3. Your configuration (optional)
 
 Out of the box Serendipid uses a general-purpose list of categories and languages. To change them, or to set up trusted creators and hidden folders, create `backend/config/user_config.json`. The format, and how to export and import it, is described in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+## Life and Style (optional)
+
+The web app has two sections under "You" in the navigation, Life and Style. They do not analyze anything themselves: they show research kept in a separate folder on the backend's machine, and nothing on those pages makes the backend call a model.
+
+- Set `PERSONAL_DIR` in `backend/.env` to that folder. The backend reads `data/pi.db` inside it (read-only) and writes what you do in the app to `data/feedback.db` and `data/uploads/` in the same folder: answers to questions, choices, ticks and uploaded pictures. The library database is never written.
+- Without the variable, or without `pi.db`, both sections show a "not set up" notice and the rest of the app is unaffected.
+- This repository does not include a tool that builds `pi.db`. It is meant to be made by a coding agent that works through your own collection, so the result is personal and stays out of the repository. The tables the app expects are the ones `backend/core/personal.py` reads.
+
+Life shows a plan with one step at a time, a library of practices and the claims that were checked. Style shows a taste profile, outfits drawn from their pieces (with real pictures where the folder has them), the saved references, a wardrobe plan and a page to upload your own pictures. The questions both sections ask ship with the app and are general.
 
 ## Importing from Instagram
 
@@ -217,6 +235,7 @@ If you open the backend's port to the internet, anyone who learns the token has 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the pieces fit, the analysis pipeline, and the data model
 - [docs/CONFIGURATION.md](docs/CONFIGURATION.md): the config file, environment variables and API keys
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): running the backend and web app on separate hosts, Docker details, backups
+- [docs/CREATIVITY.md](docs/CREATIVITY.md): what the Creativity section does, what it costs and what it cannot do; [docs/CREATIVITY_VALIDATION.md](docs/CREATIVITY_VALIDATION.md) lists what has not been tested with real API keys
 - [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - [TODO.md](TODO.md): known gaps and planned work
 
@@ -234,6 +253,6 @@ Every push to `main` that touches the backend publishes a Docker image to `ghcr.
 
 ## Credits and license
 
-Serendipid started as a fork of [SuperBrain](https://github.com/sidinsearch/superbrain) by Siddharth Shinde and has since been substantially extended and rewritten by Jorge Salcedo, beginning in August 2026: the web app, the iOS app, semantic search and chat, study guides, boards, importance and eloquence scoring, the Instagram export importer, the configuration system, and most of the analysis pipeline.
+Serendipid started as a fork of [SuperBrain](https://github.com/sidinsearch/superbrain) by Siddharth Shinde and has since been substantially extended and rewritten by Jorge Salcedo, beginning in August 2026: the web app, the iOS app, semantic search and chat, study guides, boards, importance and eloquence scoring, the Creativity, Life and Style sections, the Instagram export importer, the configuration system, and most of the analysis pipeline.
 
 Licensed under the [GNU Affero General Public License v3.0](LICENSE), the same license as the original project. If you run a modified version as a network service, the AGPL requires you to make your source code available to its users.
