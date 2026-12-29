@@ -243,3 +243,51 @@ def test_eloquence_candidates_can_be_hand_picked_or_rejected(client, auth, db, m
     assert scored == ["ELOQ2"]
 
     assert client.post("/eloquence/score", headers=auth, json={"shortcodes": []}).status_code == 400
+
+
+def test_eloquent_creators_skip_the_model_but_not_a_rejection(db, monkeypatch):
+    import score_eloquence
+    from core import app_config, model_router
+
+    speech = "Every generation inherits questions that earlier ones left unanswered. " * 20
+    for sc, user in (("ELOC1", "Good.Speaker"), ("ELOC2", "good.speaker"), ("ELOC3", "someone_else")):
+        make_post(db, sc, username=user, audio_transcription=speech)
+    monkeypatch.setattr(app_config, "eloquent_creators", lambda: {"good.speaker"})
+    asked, submitted = [], []
+
+    class Router:
+        def _openai_text(self, model, prompt):
+            asked.append(model)
+            return "VERDICT: NO\nTUTORIAL: NO\nRATIONALE: plain."
+
+        def build_batch_chat_request(self, shortcode, prompt, model_id):
+            return shortcode
+
+        def submit_openai_batch(self, requests, endpoint):
+            submitted.extend(requests)
+            return "batch-1"
+
+    monkeypatch.setattr(model_router, "get_router", lambda: Router())
+    assert db.override_eloquence_not_eloquent("ELOC2") == "rejected_unscored"
+
+    def rows():
+        return [r for r in db.get_posts_for_eloquence_scoring(100, include_scored=True) if r["shortcode"].startswith("ELOC")]
+
+    counts = score_eloquence.run_immediate(db, rows())
+    assert counts == {"eloquent": 1, "not_eloquent": 2, "failed": 0}
+    assert len(asked) == 1  # only the other creator's post
+    assert db.check_cache("ELOC1")["is_eloquent"] == 1
+    assert "eloquent_creators" in db.check_cache("ELOC1")["eloquence_rationale"]
+    assert db.check_cache("ELOC2")["is_eloquent"] == 0  # a person's rejection stands
+
+    assert score_eloquence.run_batch(db, rows()) == {"submitted": 1, "batch_jobs": 1}
+    assert submitted == ["ELOC3"]
+    db.delete_eloquence_batch_job("ELOC3")
+
+
+def test_eloquent_creators_config_key_ignores_case_and_at_sign(monkeypatch):
+    from core import app_config
+
+    cfg = app_config.validate({"eloquent_creators": ["@Good.Speaker", " other "]})
+    monkeypatch.setattr(app_config, "_cache", {**app_config.get(), **cfg})
+    assert app_config.eloquent_creators() == {"good.speaker", "other"}

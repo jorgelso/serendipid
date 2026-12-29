@@ -19,6 +19,8 @@ Keys:
   trusted_authors         [username, ...]: posts auto-added to the
                           "Trusted Authors" board on save.
   trusted_creators        {username: reason}: importance score floored at 4.
+  eloquent_creators       [username, ...]: their spoken posts count as
+                          eloquent without asking the model.
   excluded_import_folders [folder, ...]: never imported or stored.
   sensitive_folders       [folder, ...]: imported, but hidden from clients
                           unless the server runs with --show-sensitive, and
@@ -55,6 +57,7 @@ KEYS = (
     "languages",
     "trusted_authors",
     "trusted_creators",
+    "eloquent_creators",
     "excluded_import_folders",
     "sensitive_folders",
     "priority_folder",
@@ -123,7 +126,7 @@ def validate(data: dict) -> dict:
         out["categories"] = cleaned
     if "languages" in data:
         out["languages"] = [l.lower() for l in _clean_str_list(data["languages"], "languages")]
-    for key in ("trusted_authors", "excluded_import_folders", "sensitive_folders", "famous_accounts"):
+    for key in ("trusted_authors", "eloquent_creators", "excluded_import_folders", "sensitive_folders", "famous_accounts"):
         if key in data:
             out[key] = _clean_str_list(data[key], key)
     if "trusted_creators" in data:
@@ -238,6 +241,10 @@ def trusted_authors() -> set:
 
 def trusted_creators() -> dict:
     return {k.strip().lower(): v for k, v in get()["trusted_creators"].items()}
+
+
+def eloquent_creators() -> set:
+    return {v.strip().lstrip("@").casefold() for v in get()["eloquent_creators"]}
 
 
 def excluded_import_folders() -> set:

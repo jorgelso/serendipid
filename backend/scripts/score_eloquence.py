@@ -58,6 +58,7 @@ from core.eloquence import (
     build_eloquence_batch_request,
     score_and_stamp_eloquence,
     select_eloquence_candidates,
+    stamp_if_eloquent_creator,
 )
 
 # See scripts/rescan_post.py's OPENAI_BATCH_CHUNK_SIZE for the same rationale:
@@ -89,7 +90,9 @@ def run_immediate(db, candidates: list, on_result=None) -> dict:
         shortcode = row["shortcode"]
         print(f"[{i}/{len(candidates)}] {shortcode} — {row['title']!r} ...", end=" ", flush=True)
 
-        is_eloquent = score_and_stamp_eloquence(db, shortcode, row["audio_transcription"])
+        is_eloquent = stamp_if_eloquent_creator(db, row)
+        if is_eloquent is None:
+            is_eloquent = score_and_stamp_eloquence(db, shortcode, row["audio_transcription"])
         if is_eloquent is None:
             fail += 1
             print("FAILED (no parseable verdict returned)")
@@ -109,8 +112,16 @@ def run_immediate(db, candidates: list, on_result=None) -> dict:
 def run_batch(db, candidates: list) -> dict:
     """Submit `candidates` as OpenAI Batch API jobs (chunked) and return
     immediately — {"submitted": n, "batch_jobs": k}. Results are picked up
-    later by core/eloquence_batch_processor.py."""
+    later by core/eloquence_batch_processor.py. Posts by the config's
+    eloquent_creators are settled here and never submitted."""
     from core.model_router import get_router
+
+    total = len(candidates)
+    candidates = [row for row in candidates if stamp_if_eloquent_creator(db, row) is None]
+    if total > len(candidates):
+        print(f"{total - len(candidates)} post(s) by eloquent_creators settled without a model call.")
+    if not candidates:
+        return {"submitted": 0, "batch_jobs": 0}
 
     router = get_router()
     submitted = 0

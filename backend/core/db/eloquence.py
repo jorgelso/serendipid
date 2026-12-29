@@ -92,6 +92,17 @@ class EloquenceMixin:
             print(f"[WARNING]  Error overriding eloquence for {shortcode}: {e}")
             return "not_found"
 
+    def eloquence_rejected_by_hand(self, shortcode: str) -> bool:
+        """Whether the current not-eloquent verdict was given by a person
+        (override_eloquence_not_eloquent() writes both rationales)."""
+        if not self.is_connected():
+            return False
+        row = self._conn.execute(
+            "SELECT 1 FROM analyses WHERE shortcode = ? AND is_eloquent = 0 AND eloquence_rationale LIKE 'Manually %'",
+            (shortcode,)
+        ).fetchone()
+        return row is not None
+
     @_write
     def approve_eloquence(self, shortcode: str) -> str:
         """Stamp one post as human-reviewed-and-confirmed eloquent
@@ -155,7 +166,7 @@ class EloquenceMixin:
             return False
 
     def get_posts_for_eloquence_scoring(self, min_length: int, include_scored: bool = False):
-        """Return [{shortcode, title, audio_transcription}, ...] for posts
+        """Return [{shortcode, title, username, audio_transcription}, ...] for posts
         long enough to be eloquence-scoring candidates (length filtering
         only — the filler-ratio pre-filter is applied in Python by the
         caller, see core/eloquence.py's passes_prefilter()). Skips posts
@@ -163,12 +174,12 @@ class EloquenceMixin:
         if not self.is_connected():
             return []
         try:
-            query = "SELECT shortcode, title, audio_transcription FROM analyses WHERE LENGTH(audio_transcription) > ?"
+            query = "SELECT shortcode, title, username, audio_transcription FROM analyses WHERE LENGTH(audio_transcription) > ?"
             params = [min_length]
             if not include_scored:
                 query += " AND is_eloquent IS NULL"
             cur = self._conn.execute(query, params)
-            return [{"shortcode": r[0], "title": r[1], "audio_transcription": r[2]} for r in cur.fetchall()]
+            return [dict(r) for r in cur.fetchall()]
         except Exception as e:
             print(f"[WARNING]  Error getting eloquence-scoring candidates: {e}")
             return []

@@ -60,6 +60,7 @@
   ],
   "trusted_authors": [],
   "trusted_creators": {},
+  "eloquent_creators": [],
   "excluded_import_folders": [],
   "sensitive_folders": [],
   "priority_folder": null,

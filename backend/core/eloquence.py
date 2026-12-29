@@ -199,6 +199,26 @@ def parse_eloquence(raw: str):
     return is_eloquent, is_tutorial, rationale
 
 
+def stamp_if_eloquent_creator(db, row: dict):
+    """For a candidate by one of the config's `eloquent_creators`: mark it
+    eloquent without a model call and return True. Returns False, changing
+    nothing, if a person already rejected that post, so --force can't undo
+    the rejection. Returns None for every other creator: ask the model.
+    """
+    from core import app_config
+
+    username = (row.get("username") or "").strip().lstrip("@").casefold()
+    if not username or username not in app_config.eloquent_creators():
+        return None
+    if db.eloquence_rejected_by_hand(row["shortcode"]):
+        return False
+    db.update_eloquence(
+        row["shortcode"], True,
+        f"Always eloquent: @{username} is listed in eloquent_creators, so no model judged this post.",
+    )
+    return True
+
+
 def score_and_stamp_eloquence(db, shortcode: str, transcript: str):
     """Score one post's transcript and write is_eloquent/is_tutorial/
     eloquence_rationale. Returns is_eloquent (bool) on success, or None if

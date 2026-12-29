@@ -30,6 +30,7 @@ Any top-level key in `user_config.json` replaces the default for that key entire
   "languages": ["english", "spanish", "other", "no dialogue / visual only"],
   "trusted_authors": ["some_creator"],
   "trusted_creators": { "some_creator": "consistently useful study tips" },
+  "eloquent_creators": ["some_speaker"],
   "excluded_import_folders": ["Send to friends"],
   "sensitive_folders": ["Private"],
   "priority_folder": "Important"
@@ -42,6 +43,7 @@ Any top-level key in `user_config.json` replaces the default for that key entire
 | `languages` | list of strings | The languages the AI may assign to a post's spoken or on-screen content. |
 | `trusted_authors` | list of usernames | Posts from these accounts are added automatically to a "Trusted Authors" board when they are saved. |
 | `trusted_creators` | object, username to reason | Posts from these accounts get an importance score of at least 4. The reason is stored with the score. |
+| `eloquent_creators` | list of usernames | Spoken posts from these accounts count as eloquent without asking the model, whenever eloquence is scored. The usual length and filler-word limits still apply, and a post you rejected by hand stays rejected. |
 | `excluded_import_folders` | list of folder names | Instagram collections that are never imported. A post saved only in one of them is skipped. |
 | `sensitive_folders` | list of folder names | Collections that are imported but hidden from every client, and never used for recommendations. Start the backend with `--show-sensitive` (or `SERENDIPID_SHOW_SENSITIVE=1`) to show them. |
 | `priority_folder` | string or null | The collection imported first in by-collection imports, and preselected on the web app's Admin page. |
