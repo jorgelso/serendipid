@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // `next dev` only trusts "localhost" and refuses its scripts to any other
+  // name, which leaves http://127.0.0.1:3000 with buttons that do nothing.
+  allowedDevOrigins: ["127.0.0.1"],
   // The page was called Ideas until the Creativity section needed the word.
   redirects: async () => [{ source: "/ideas", destination: "/topics", permanent: false }],
   experimental: {
