@@ -39,7 +39,7 @@ export default function NavDropdown({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-bold transition-colors ${
+        className={`flex items-center gap-1 px-2.5 min-[1120px]:px-4 py-2 rounded-full text-sm font-bold transition-colors ${
           active ? "bg-ink text-bg" : "text-ink-muted hover:bg-surface-2 hover:text-ink"
         }`}
       >

@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import NavDropdown from "./NavDropdown";
 import SerendipidMark from "./icons/SerendipidMark";
 
 const LINKS = [
-  { href: "/eloquent", label: "Eloquent" },
+  { href: "/creativity", label: "Creativity" },
   { href: "/chat", label: "Chat" },
-  { href: "/space", label: "Space" },
   { href: "/boards", label: "Boards" },
   { href: "/study-guides", label: "Study guides" },
 ];
@@ -20,6 +20,8 @@ const GROUPS = [
       { href: "/browse", label: "Browse" },
       { href: "/search", label: "Search" },
       { href: "/rediscovery", label: "Rediscover" },
+      { href: "/eloquent", label: "Eloquent" },
+      { href: "/space", label: "Space" },
     ],
   },
   {
@@ -41,6 +43,9 @@ function isActive(pathname: string, href: string) {
 export default function NavBar() {
   const pathname = usePathname();
   const router = useRouter();
+  // The path the phone menu was opened on: going to another page closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const menuOpen = openOn === pathname;
   if (pathname === "/login") return null;
 
   async function signOut() {
@@ -56,7 +61,7 @@ export default function NavBar() {
           <SerendipidMark className="w-7 h-7" />
           <span className="font-display font-bold text-xl tracking-tight">Serendipid</span>
         </Link>
-        <nav className="flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-1">
           {GROUPS.map((group) => (
             <NavDropdown
               key={group.label}
@@ -71,7 +76,7 @@ export default function NavBar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-4 py-2 rounded-full text-sm font-bold transition-colors ${
+                className={`px-2.5 min-[1120px]:px-4 py-2 rounded-full text-sm font-bold transition-colors ${
                   active
                     ? "bg-ink text-bg"
                     : "text-ink-muted hover:bg-surface-2 hover:text-ink"
@@ -82,10 +87,18 @@ export default function NavBar() {
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <button
+          type="button"
+          aria-expanded={menuOpen}
+          onClick={() => setOpenOn(menuOpen ? null : pathname)}
+          className="lg:hidden ml-auto rounded-full border border-line px-4 py-1.5 text-sm font-bold"
+        >
+          {menuOpen ? "Close" : "Menu"}
+        </button>
+        <div className="hidden lg:flex ml-auto items-center gap-2">
           <Link
             href={ADMIN_LINK.href}
-            className={`px-4 py-2 rounded-full text-sm font-bold transition-colors ${
+            className={`px-2.5 min-[1120px]:px-4 py-2 rounded-full text-sm font-bold transition-colors ${
               isActive(pathname, ADMIN_LINK.href)
                 ? "bg-ink text-bg"
                 : "text-ink-muted hover:bg-surface-2 hover:text-ink"
@@ -96,12 +109,30 @@ export default function NavBar() {
           <button
             type="button"
             onClick={signOut}
-            className="px-4 py-2 rounded-full text-sm font-bold text-ink-muted hover:bg-surface-2 hover:text-ink transition-colors"
+            className="px-2.5 min-[1120px]:px-4 py-2 rounded-full text-sm font-bold text-ink-muted hover:bg-surface-2 hover:text-ink transition-colors"
           >
             Sign out
           </button>
         </div>
       </div>
+      {menuOpen && (
+        <nav className="lg:hidden border-t border-line px-5 py-3 grid grid-cols-2 gap-x-4 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+          {[...LINKS, ...GROUPS.flatMap((group) => group.links), ADMIN_LINK].map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpenOn(null)}
+              aria-current={isActive(pathname, link.href) ? "page" : undefined}
+              className={`py-2.5 text-base font-bold ${isActive(pathname, link.href) ? "text-coral-ink" : "text-ink"}`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <button type="button" onClick={signOut} className="py-2.5 text-left text-base font-bold text-ink-muted">
+            Sign out
+          </button>
+        </nav>
+      )}
     </header>
   );
 }
