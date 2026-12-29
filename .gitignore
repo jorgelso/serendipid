@@ -42,6 +42,7 @@ backend/serendipid.db
 backend/serendipid.db-shm
 backend/serendipid.db-wal
 backend/serendipid.db.bak-*
+backend/*.bak
 backend/backups/
 
 # ── Media (downloaded videos/audio/images, not for version control) ──────────
