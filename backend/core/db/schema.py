@@ -561,6 +561,183 @@ class SchemaMixin:
         """)
         self._conn.commit()
 
+        # The Creativity section (core/creative/). A post is in it when
+        # creative_posts.in_scope = 1; NULL means the text was not enough to
+        # decide and its frames have to be looked at. decided_by is 'text',
+        # 'frames', 'import' or 'owner', and 'owner' is never overwritten.
+        # creative_references holds what the owner marked as "I want to do
+        # something like this"; no code ever adds to it by itself.
+        # A record and its statements are the same content twice: the record
+        # is what the page shows, the statements are what search reads.
+        # creative_jobs holds only unfinished work; reserved_usd is the most
+        # a request in flight can cost, so the monthly limit holds.
+        # creative_rounds is every request for project ideas with its answer;
+        # an idea the owner keeps is copied into creative_projects.
+        # creative_finds remembers everything "Found for you" ever showed;
+        # creative_claims is what the owner said about their own taste.
+        # creative_research is web research on a post or a project;
+        # creative_sources keeps the text of the pages an answer quotes, so
+        # that every quotation can be checked again.
+        self._conn.executescript("""
+            CREATE TABLE IF NOT EXISTS creative_posts (
+                shortcode   TEXT PRIMARY KEY,
+                in_scope    INTEGER,
+                decided_by  TEXT NOT NULL,
+                reason      TEXT,
+                model       TEXT,
+                created_at  TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creative_measures (
+                shortcode          TEXT PRIMARY KEY,
+                extractor_version  INTEGER NOT NULL,
+                measured           TEXT NOT NULL,   -- JSON
+                created_at         TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creative_records (
+                shortcode          TEXT PRIMARY KEY,
+                role               TEXT NOT NULL,
+                disciplines        TEXT NOT NULL,   -- JSON list
+                one_line           TEXT NOT NULL,
+                record             TEXT NOT NULL,   -- JSON
+                model              TEXT NOT NULL,
+                prompt_version     INTEGER NOT NULL,
+                extractor_version  INTEGER,
+                usd                REAL,
+                created_at         TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creative_statements (
+                id         INTEGER PRIMARY KEY AUTOINCREMENT,
+                shortcode  TEXT NOT NULL,
+                kind       TEXT NOT NULL,   -- one_line | claim | technique | step | need | item | offer
+                text       TEXT NOT NULL,
+                basis      TEXT,
+                place      TEXT,            -- JSON: t, slide, quote, measure
+                embedding  BLOB
+            );
+            CREATE INDEX IF NOT EXISTS idx_creative_statements_shortcode ON creative_statements (shortcode);
+            CREATE VIRTUAL TABLE IF NOT EXISTS creative_statements_fts USING fts5(
+                text, content='creative_statements', content_rowid='id',
+                tokenize='porter unicode61 remove_diacritics 2'
+            );
+            CREATE TRIGGER IF NOT EXISTS creative_statements_added AFTER INSERT ON creative_statements BEGIN
+                INSERT INTO creative_statements_fts (rowid, text) VALUES (new.id, new.text);
+            END;
+            CREATE TRIGGER IF NOT EXISTS creative_statements_removed AFTER DELETE ON creative_statements BEGIN
+                INSERT INTO creative_statements_fts (creative_statements_fts, rowid, text)
+                VALUES ('delete', old.id, old.text);
+            END;
+            CREATE TABLE IF NOT EXISTS creative_feedback (
+                shortcode   TEXT NOT NULL,
+                kind        TEXT NOT NULL,
+                text        TEXT NOT NULL,   -- the statement the owner marked as wrong
+                created_at  TEXT NOT NULL,
+                PRIMARY KEY (shortcode, kind, text)
+            );
+            CREATE TABLE IF NOT EXISTS creative_references (
+                shortcode   TEXT PRIMARY KEY,
+                created_at  TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creative_jobs (
+                shortcode     TEXT PRIMARY KEY,
+                state         TEXT NOT NULL,   -- waiting | sending | sent | failed
+                tries         INTEGER NOT NULL DEFAULT 0,
+                batch_id      TEXT,
+                reserved_usd  REAL NOT NULL DEFAULT 0,
+                error         TEXT,
+                sending_at    TEXT,
+                created_at    TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creative_spend (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at  TEXT NOT NULL,
+                what        TEXT NOT NULL,   -- look | sort | frames | index | ideas | research
+                shortcode   TEXT,
+                model       TEXT NOT NULL,
+                batch_id    TEXT,
+                usage       TEXT,            -- JSON, as the API returned it
+                usd         REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_creative_spend_created_at ON creative_spend (created_at);
+            CREATE TABLE IF NOT EXISTS creative_rounds (
+                id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                state           TEXT NOT NULL,   -- working | done | failed
+                request         TEXT NOT NULL,   -- JSON: posts, brief, limit, change
+                ideas           TEXT,            -- JSON list
+                error           TEXT,
+                model           TEXT NOT NULL,
+                prompt_version  INTEGER NOT NULL,
+                reserved_usd    REAL NOT NULL DEFAULT 0,
+                created_at      TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creative_projects (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                title       TEXT NOT NULL,
+                status      TEXT NOT NULL,   -- idea | doing | done | dropped
+                source      TEXT NOT NULL,   -- app | manual (made by hand before the app could)
+                idea        TEXT NOT NULL,   -- JSON
+                notes       TEXT NOT NULL DEFAULT '',
+                board_id    TEXT,
+                round_id    INTEGER,
+                position    INTEGER,         -- which idea of the round, from 0
+                created_at  TEXT NOT NULL,
+                updated_at  TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creative_research (
+                id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                shortcode       TEXT,            -- a post, or
+                project_id      INTEGER,         -- a project
+                question        TEXT NOT NULL,   -- '' = how to get the look of the post
+                state           TEXT NOT NULL,   -- working | unchecked | done | failed
+                source          TEXT NOT NULL,   -- app | manual (made by hand, outside the app)
+                answer          TEXT,            -- JSON
+                error           TEXT,
+                model           TEXT NOT NULL,
+                prompt_version  INTEGER,
+                usd             REAL NOT NULL DEFAULT 0,
+                reserved_usd    REAL NOT NULL DEFAULT 0,
+                created_at      TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creative_sources (
+                research_id  INTEGER NOT NULL,
+                url          TEXT NOT NULL,
+                title        TEXT NOT NULL,
+                text         TEXT NOT NULL,
+                PRIMARY KEY (research_id, url)
+            );
+            CREATE TABLE IF NOT EXISTS creative_finds (
+                id           INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind         TEXT NOT NULL,   -- see core/creative/found.py
+                key          TEXT NOT NULL,   -- the same find never comes twice
+                technique    TEXT,
+                posts        TEXT NOT NULL,   -- JSON list
+                facts        TEXT NOT NULL,   -- JSON: numbers and names for the sentence on the page
+                answer       TEXT,            -- kept | dismissed
+                created_at   TEXT NOT NULL,
+                UNIQUE (kind, key)
+            );
+            CREATE TABLE IF NOT EXISTS creative_claims (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                text        TEXT,            -- in words, or
+                name        TEXT UNIQUE,     -- what was counted, as "kind:name"
+                source      TEXT NOT NULL,   -- app | owner | manual (from what the owner wrote outside the app)
+                answer      TEXT,            -- yes | no
+                posts       TEXT NOT NULL,   -- JSON list
+                created_at  TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creative_techniques (
+                name       TEXT PRIMARY KEY,   -- the shared names of core/creative/techniques.json
+                what       TEXT NOT NULL,
+                embedding  BLOB NOT NULL
+            );
+        """)
+        # Which shared name a technique statement has: NULL not decided, '' none fits.
+        for column in ("technique TEXT", "teaches INTEGER", "technique_by TEXT"):  # by: reader | app
+            try:
+                self._conn.execute(f"ALTER TABLE creative_statements ADD COLUMN {column}")
+            except sqlite3.OperationalError:
+                pass  # already there
+        self._conn.commit()
+
         # Collections table
         self._conn.executescript("""
             CREATE TABLE IF NOT EXISTS collections (

@@ -29,6 +29,7 @@ from core.db.collections import CollectionsMixin
 from core.db.chat import ChatMixin
 from core.db.study_guides import StudyGuidesMixin
 from core.db.shelves import ShelvesMixin
+from core.db.creative import CreativeMixin
 
 
 class Database(
@@ -42,6 +43,7 @@ class Database(
     ChatMixin,
     StudyGuidesMixin,
     ShelvesMixin,
+    CreativeMixin,
 ):
     """SQLite database manager with caching functionality"""
 
