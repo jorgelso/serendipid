@@ -17,9 +17,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.database import get_db
 from core.eloquence import build_eloquence_prompt, parse_eloquence
 from core.model_router import get_router
+from core.router.registry import ELOQUENCE_MODEL
 
 SHORTCODES = ["DTVOiUeCgEv", "DVRBkdQiptX", "DR2MBXOCpfN"]
-MODEL_ID = "gpt-4.1"
+MODEL_ID = ELOQUENCE_MODEL
 
 
 def main() -> None:

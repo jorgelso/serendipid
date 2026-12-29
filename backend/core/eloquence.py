@@ -164,12 +164,13 @@ def build_eloquence_prompt(transcript: str) -> str:
 
 def build_eloquence_batch_request(shortcode: str, transcript: str) -> dict:
     """One /v1/chat/completions batch request line for scripts/score_eloquence.py
-    --batch (core/eloquence_batch_processor.py), pinned to "gpt-4.1" to match
-    score_and_stamp_eloquence()'s immediate-call model exactly."""
+    --batch (core/eloquence_batch_processor.py), pinned to ELOQUENCE_MODEL to
+    match score_and_stamp_eloquence()'s immediate-call model exactly."""
     from core.model_router import get_router
+    from core.router.registry import ELOQUENCE_MODEL
 
     return get_router().build_batch_chat_request(
-        shortcode, build_eloquence_prompt(transcript), model_id="gpt-4.1"
+        shortcode, build_eloquence_prompt(transcript), model_id=ELOQUENCE_MODEL
     )
 
 
@@ -207,9 +208,10 @@ def score_and_stamp_eloquence(db, shortcode: str, transcript: str):
     score_eloquence.py) decide which posts are worth the LLM call.
     """
     from core.model_router import get_router
+    from core.router.registry import ELOQUENCE_MODEL
 
     prompt = build_eloquence_prompt(transcript)
-    response = get_router()._openai_text("gpt-4.1", prompt)
+    response = get_router()._openai_text(ELOQUENCE_MODEL, prompt)
     is_eloquent, is_tutorial, rationale = parse_eloquence(response) if response else (None, None, "")
     if is_eloquent is None:
         return None

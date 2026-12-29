@@ -58,6 +58,11 @@ OPENAI_TEXT_MODEL = os.getenv("OPENAI_TEXT_MODEL", "gpt-4.1")
 # here, not via an env var, if this ever needs to move off GPT-5.6 Luna.
 IMPORTANCE_MODEL = "gpt-5.6-luna"
 
+# Pinned model for eloquence judging (core/eloquence.py), for the same
+# reason: verdicts are only comparable when one model made them. Replaced
+# gpt-4.1 in December 2026 after a comparison on posts with a human verdict.
+ELOQUENCE_MODEL = "gpt-5.6-luna"
+
 # The Anthropic (Claude) model used for the router's "anthropic" provider
 # slot — text, vision, and chat all resolve to this one value, same
 # single-knob shape as OPENAI_TEXT_MODEL above. Sits right behind OpenAI in
