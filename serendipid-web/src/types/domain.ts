@@ -107,10 +107,424 @@ export interface Post {
 
 export type RatingTier = "liked" | "loved" | null;
 
-// Post shape safe to send to the browser. Identical to Post now that /export
+// Post shape safe to send to the browser. Post itself is safe now that /export
 // is fetched without embeddings; kept as its own name so client-facing code
 // keeps saying which shape it means.
-export type ClientPost = Post;
+export type ClientPost = Post & {
+  // What a card recommends ("Movie", "Book"), set only on /creativity.
+  shelf_label?: string;
+};
+
+// GET /creative/shelves: the posts shown on /creativity's Style and
+// Recommendations tabs (backend/core/creative/shelves.py).
+export type Shelf = "style" | "recommendation";
+export type RecommendationKind = "movie" | "show" | "anime" | "other";
+// The tabs of the page; see tabFor() in src/lib/shelves.ts.
+export type RecommendationTab = RecommendationKind | "video" | "substack" | "book";
+
+export interface ShelfEntry {
+  shortcode: string;
+  shelf: Shelf;
+  // Recommendations only.
+  kind: RecommendationKind | null;
+  // What an "other" recommendation is: "book", "game", "music", ...
+  medium: string | null;
+}
+
+export interface ShelvesResponse {
+  success: boolean;
+  shelves: ShelfEntry[];
+  // Posts the backend has not sorted yet.
+  unsorted: number;
+  sorting: boolean;
+  // Why the last sort failed, null if it didn't.
+  error: string | null;
+}
+
+// The Library of the Creativity section (backend/core/creative/look.py makes
+// the records, backend/routes/creative.py serves them).
+export type CreativeRole = "work" | "process" | "tutorial" | "tool_or_resource" | "theory" | "other";
+export type CreativeJobState = "waiting" | "sending" | "sent" | "failed";
+// How the model knows a statement. "inferred" is its own reading, "known" is
+// general knowledge that the post itself does not show.
+export type CreativeBasis = "seen" | "read" | "said" | "measured" | "inferred" | "known";
+export type CreativeStatementKind =
+  | "one_line"
+  | "claim"
+  | "mood"
+  | "style"
+  | "theme"
+  | "technique"
+  | "step"
+  | "need"
+  | "item"
+  | "offer";
+export type CreativeLookKind = "moods" | "styles" | "themes";
+
+export interface CreativePlace {
+  // Seconds into the video.
+  t?: number[];
+  // Slide numbers, from 1.
+  slide?: number[];
+  quote?: string;
+  // Which measurement, e.g. "shots.median_s".
+  measure?: string;
+}
+
+interface CreativeEvidence {
+  basis: CreativeBasis;
+  where: CreativePlace;
+}
+
+export interface CreativeRecord {
+  role: CreativeRole;
+  one_line: string;
+  disciplines: string[];
+  claims: (CreativeEvidence & { aspect: string; claim: string })[];
+  // Missing in records made before the analysis asked for it.
+  look_and_feel?: Record<CreativeLookKind, (CreativeEvidence & { name: string; shown_by: string })[]>;
+  techniques: (CreativeEvidence & { name: string; evidence: string })[];
+  how_to_make: {
+    steps: (CreativeEvidence & { step: string })[];
+    needs: (CreativeEvidence & { item: string })[];
+    unknown: string[];
+  };
+  items: (CreativeEvidence & { name: string; what: string })[];
+  offers: (CreativeEvidence & { slot: string; gives: string; plain_default: string })[];
+  not_assessable: string[];
+}
+
+interface CreativeLook {
+  palette: { hex: string; share: number }[];
+  lightness_mean: number;
+  saturation_mean: number;
+  near_monochrome: boolean;
+}
+
+export interface CreativeMeasurements {
+  kind: "video" | "images";
+  // Videos.
+  duration_s?: number;
+  shots?: { count: number; median_s: number; shortest_s: number; longest_s: number };
+  camera?: { seconds_by_label: Record<string, number>; shots_measured: number; shots_weak: number };
+  look?: CreativeLook;
+  // Pictures.
+  count?: number;
+  look_all?: CreativeLook;
+}
+
+export interface CreativeLibraryEntry {
+  shortcode: string;
+  // Null, and no disciplines, until the post was analysed.
+  role: CreativeRole | null;
+  disciplines: string[];
+  // Names only, without those marked as wrong.
+  looks: Record<CreativeLookKind, string[]>;
+  // Shared names, see CreativeTechniqueGroup. Missing when the backend is older than this app.
+  techniques?: string[];
+  // Marked by the owner, never by code.
+  reference: boolean;
+  one_line: string | null;
+  job: CreativeJobState | null;
+  error: string | null;
+}
+
+export interface CreativeStatus {
+  total: number;
+  analysed: number;
+  waiting: number;
+  sent: number;
+  failed: number;
+  working: boolean;
+  // Why the analysis stopped early: "limit" or a message.
+  problem: string | null;
+  // Posts nobody decided about yet.
+  undecided: number;
+  sorting: boolean;
+  sort_error: string | null;
+  // Whether there is an analysis made by hand to show.
+  manual: boolean;
+  spent_usd: number;
+  reserved_usd: number;
+  limit_usd: number;
+  // What analysing one post costs on average.
+  look_usd: number;
+}
+
+export interface CreativeMatch {
+  kind: CreativeStatementKind;
+  text: string;
+  basis: CreativeBasis | null;
+  place: CreativePlace;
+}
+
+export interface CreativePost {
+  shortcode: string;
+  // Null when nobody decided yet whether the post belongs to the section.
+  in_scope: boolean | null;
+  reference: boolean;
+  job: CreativeJobState | null;
+  error: string | null;
+  record: CreativeRecord | null;
+  measured: CreativeMeasurements | null;
+  model: string | null;
+  created_at: string | null;
+  // Statements the owner marked as wrong.
+  wrong: { kind: CreativeStatementKind; text: string }[];
+  // Technique statements ("name: evidence") that have a shared name: how many posts
+  // share it, this one included, and up to three other posts that teach it.
+  // Missing when the backend is older than this app.
+  techniques?: { text: string; name: string; posts: number; teachers: string[] }[];
+}
+
+// The same technique under one name across the Library.
+export interface CreativeTechniqueGroup {
+  group: string;
+  techniques: { name: string; what: string; posts: number; taught: number }[];
+}
+
+// An idea of the analysis made by hand. A line comes from a post, or is "NEW" or "KNOWN".
+export interface ManualIdea {
+  id: string;
+  title: string;
+  start: string;
+  idea: string;
+  lines: { slot: string; text: string; from: string }[];
+  limit: string;
+  first_hour: string;
+  needs: string;
+  method: string;
+  // The owner's order among the ideas for the same post, 1 is best.
+  rank: number | null;
+  would_start: boolean | null;
+}
+
+export interface ManualPair {
+  start: string;
+  other: string;
+  kind: "idea_partner" | "tutorial_for";
+  need: string;
+  effect: string | null;
+  judged: string | null;
+}
+
+export interface ManualGroup {
+  id: string;
+  title: string;
+  verdict: string;
+  project: string | null;
+  why: string;
+  made_by: string;
+  posts: { shortcode: string; slot: string; gives: string }[];
+}
+
+interface ManualLinks {
+  ideas: ManualIdea[];
+  pairs: ManualPair[];
+  groups: ManualGroup[];
+}
+
+export interface ManualOverview extends ManualLinks {
+  posts: { shortcode: string; role: CreativeRole; one_line: string; disciplines: string[]; researched: boolean }[];
+  // Statements checked against the frames, per verdict.
+  checks: Partial<Record<"correct" | "partly" | "wrong" | "cannot_tell", number>>;
+}
+
+export interface ManualResearch {
+  short_answer: string;
+  maker_says: { what: string; quote: string }[];
+  material: { what: string; how_many: string; kind_and_style: string }[];
+  steps: {
+    do: string;
+    settings: string | null;
+    status: "confirmed_by_maker" | "documented_method" | "proposed_reproduction";
+    sources: (number | string)[];
+  }[];
+  small_version: string;
+  full_version: string;
+  not_settled: string[];
+  sources: { id: number | string; url: string; title: string; publisher: string | null }[];
+}
+
+export interface ManualPost extends ManualLinks {
+  shortcode: string;
+  record: CreativeRecord;
+  research: ManualResearch | null;
+  // What the owner wrote about the post.
+  note: string | null;
+}
+
+// A project idea. A line comes from a post, or is "NEW", "KNOWN" or, when the
+// post was hidden since, "HIDDEN".
+export interface CreativeIdea {
+  title: string;
+  idea: string;
+  lines: { slot: string; text: string; source: string }[];
+  limit: string;
+  first_hour: string;
+  needs: string;
+  // Missing in ideas made by hand.
+  steps?: string[];
+  other_way?: string;
+  risk?: string;
+  help?: { post: string; teaches: string }[];
+  left_out?: { post: string; why: string }[];
+  // Posts the app brought in itself.
+  added?: string[];
+}
+
+export interface CreativeWish {
+  posts: { shortcode: string; want: string }[];
+  brief: string;
+  limit: string;
+}
+
+export interface CreativeRound {
+  id: number;
+  state: "working" | "done" | "failed";
+  // `change` when one idea of another round was rewritten.
+  request: CreativeWish & { change?: { round: number; text: string; title: string } };
+  ideas: (CreativeIdea & { project_id: number | null })[];
+  error: string | null;
+  model: string;
+  created_at: string;
+}
+
+export interface CreativeRounds {
+  rounds: CreativeRound[];
+  // What the owner told the app about themselves.
+  about: string;
+  // What one round costs on average.
+  ideas_usd: number;
+  // Of the rounds from one post: how many there were, in how many the owner kept the idea that
+  // adds a post of the app's choice, and whether that idea is still written. Missing when the backend is older.
+  mixed?: { rounds: number; kept: number; on: boolean };
+}
+
+// "maker" and "documented" have a source that a second model checked; "proposed" is a suggestion.
+export type CreativeResearchStatus = "maker" | "documented" | "proposed";
+
+interface CreativeSource {
+  // Empty without a source; "POST" for the post's own caption or transcript.
+  url: string;
+  quote: string;
+}
+
+// What was found out on the web about how a post was made, or for a project (backend/core/creative/research.py).
+export interface CreativeResearchAnswer {
+  short_answer: string;
+  looked_for_maker: string;
+  maker_says: (CreativeSource & { what: string })[];
+  steps: (CreativeSource & { do: string; settings: string; gives: string; tip: string; status: CreativeResearchStatus })[];
+  needs: { what: string; how_many: string; kind: string; basis: "counted" | "estimate" }[];
+  other_ways: (CreativeSource & { way: string; when_better: string; price: "free" | "paid" | "unknown" })[];
+  small_version: string;
+  hard_parts: string[];
+  not_settled: string[];
+  sources: { url: string; title: string }[];
+}
+
+export interface CreativeResearch {
+  id: number;
+  question: string;
+  // "unchecked": paid for and saved, but the second check did not finish.
+  state: "working" | "unchecked" | "done" | "failed";
+  // "manual": researched outside the app.
+  source: "app" | "manual";
+  // Only when done.
+  answer: CreativeResearchAnswer | null;
+  error: string | null;
+  model: string;
+  usd: number;
+  created_at: string;
+}
+
+export interface CreativeResearchList {
+  research: CreativeResearch[];
+  // What one more costs, and whether that was measured or is an estimate.
+  usd: number;
+  usd_measured: boolean;
+}
+
+// "Found for you" (backend/core/creative/found.py). `facts` depends on the kind.
+export interface CreativeFind {
+  id: number;
+  kind: "teaches" | "across" | "forgotten" | "rising";
+  technique: string | null;
+  posts: string[];
+  facts: {
+    works?: number;
+    crafts?: string[];
+    // Whether the post it goes with is one the owner likes, or only saved lately.
+    liked?: boolean;
+    // When the forgotten post was saved and what it shares with the other.
+    saved?: string;
+    shared?: string[];
+    // Posts that use a technique among those saved lately, and before that.
+    lately?: number;
+    of?: number;
+    before?: number;
+    of_before?: number;
+  };
+  answer: "kept" | "dismissed" | null;
+  created_at: string;
+}
+
+export interface CreativeFinds {
+  week: CreativeFind[];
+  // Kept in earlier weeks.
+  kept: CreativeFind[];
+  since: string | null;
+}
+
+// One thing the owner seems to like (backend/core/creative/taste.py).
+export interface CreativeClaim {
+  // Null while it is only counted: answering it saves it.
+  id: number | null;
+  text: string | null;
+  // What was counted, as "kind:name".
+  name: string | null;
+  // "manual": from what the owner wrote outside the app.
+  source: "app" | "owner" | "manual";
+  answer: "yes" | "no" | null;
+  posts: string[];
+  against: string[];
+  // Of counted claims: liked posts, posts of the Library that have it, posts of the Library.
+  liked?: number;
+  library?: number;
+  of?: number;
+}
+
+export interface CreativeTaste {
+  claims: CreativeClaim[];
+  use_boards: boolean;
+  // Posts the owner clearly likes, and how many are needed before anything is counted.
+  liked: number;
+  needed: number;
+}
+
+export type CreativeProjectStatus = "idea" | "doing" | "done" | "dropped";
+
+export interface CreativeProject {
+  id: number;
+  title: string;
+  status: CreativeProjectStatus;
+  // "manual": from the trial made by hand, before the app wrote ideas.
+  source: "app" | "manual";
+  idea: CreativeIdea;
+  notes: string;
+  board_id: string | null;
+  round_id: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreativeSpend {
+  spend: { month: string; what: "look" | "sort" | "frames" | "index" | "ideas" | "research" | "lost"; model: string; calls: number; usd: number }[];
+  spent_usd: number;
+  reserved_usd: number;
+  limit_usd: number;
+}
 
 export interface Collection {
   id: string;

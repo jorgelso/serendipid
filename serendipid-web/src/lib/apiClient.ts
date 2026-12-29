@@ -12,6 +12,22 @@ import type {
   ChatMessageExchange,
   ChatThread,
   ChatThreadDetail,
+  CreativeFinds,
+  CreativeLibraryEntry,
+  CreativeMatch,
+  CreativePost,
+  CreativeProject,
+  CreativeResearchList,
+  CreativeRound,
+  CreativeRounds,
+  CreativeSpend,
+  CreativeStatementKind,
+  CreativeStatus,
+  CreativeTaste,
+  CreativeTechniqueGroup,
+  CreativeWish,
+  ManualOverview,
+  ManualPost,
   EmbeddingIndex,
   FollowerComparison,
   FollowerRelationship,
@@ -34,6 +50,7 @@ import type {
   RatingTier,
   SearchHistoryEntry,
   SearchSemanticResponse,
+  ShelvesResponse,
   StudyGuideCollectionResponse,
   StudyGuideCollectionsResponse,
   StudyGuideReelHistoryEntry,
@@ -1057,4 +1074,212 @@ export async function fetchFollowerRelationship(
   if (followingId) params.following_id = followingId;
   const res = await request<{ data: FollowerRelationship }>("/followers/relationship", { params });
   return res.data;
+}
+
+const CREATIVE_STATUS_MESSAGES = {
+  404: "The backend that is running does not have this part of the Creativity section yet. Restart the backend to load it.",
+};
+
+// The posts on /creativity's Style and Recommendations tabs.
+export async function fetchShelves(): Promise<ShelvesResponse> {
+  return request<ShelvesResponse>("/creative/shelves", { statusMessages: CREATIVE_STATUS_MESSAGES });
+}
+
+// Sorts the not-yet-sorted posts in the background; poll fetchShelves().
+export async function startShelfSort(): Promise<{ success: boolean; started: boolean }> {
+  return request<{ success: boolean; started: boolean }>("/creative/shelves/sort", {
+    method: "POST",
+    statusMessages: CREATIVE_STATUS_MESSAGES,
+  });
+}
+
+// Every post of the /creativity Library, analysed or not, and its progress.
+export async function fetchCreativeLibrary(): Promise<{ posts: CreativeLibraryEntry[]; status: CreativeStatus }> {
+  return request("/creative/library", { statusMessages: CREATIVE_STATUS_MESSAGES });
+}
+
+export async function fetchCreativeStatus(): Promise<CreativeStatus> {
+  const res = await request<{ status: CreativeStatus }>("/creative/status", { statusMessages: CREATIVE_STATUS_MESSAGES });
+  return res.status;
+}
+
+// Queues posts for analysis, which costs money. An empty list only continues
+// a queue that stopped. `again` replaces records that exist already.
+export async function startCreativeAnalysis(shortcodes: string[], again = false): Promise<{ queued: number }> {
+  return request("/creative/analyse", {
+    method: "POST",
+    body: { shortcodes, again },
+    statusMessages: CREATIVE_STATUS_MESSAGES,
+  });
+}
+
+export async function cancelCreativeAnalysis(): Promise<{ cancelled: number }> {
+  return request("/creative/analyse", { method: "DELETE", statusMessages: CREATIVE_STATUS_MESSAGES });
+}
+
+export async function searchCreative(q: string): Promise<{ shortcode: string; matches: CreativeMatch[] }[]> {
+  const res = await request<{ results: { shortcode: string; matches: CreativeMatch[] }[] }>("/creative/search", {
+    params: { q },
+    statusMessages: CREATIVE_STATUS_MESSAGES,
+  });
+  return res.results;
+}
+
+/** The shared technique names in use, by group, most used first. */
+export async function fetchCreativeTechniques(): Promise<CreativeTechniqueGroup[]> {
+  const res = await request<{ groups: CreativeTechniqueGroup[] }>("/creative/techniques", { statusMessages: CREATIVE_STATUS_MESSAGES });
+  return res.groups;
+}
+
+export async function fetchCreativePost(shortcode: string): Promise<CreativePost> {
+  const res = await request<{ post: CreativePost }>(`/creative/posts/${encodeURIComponent(shortcode)}`, {
+    statusMessages: CREATIVE_STATUS_MESSAGES,
+  });
+  return res.post;
+}
+
+export async function setCreativeScope(shortcode: string, inScope: boolean): Promise<void> {
+  await request(`/creative/posts/${encodeURIComponent(shortcode)}/scope`, {
+    method: "POST",
+    body: { in_scope: inScope },
+  });
+}
+
+export async function setCreativeReference(shortcode: string, reference: boolean): Promise<void> {
+  await request(`/creative/posts/${encodeURIComponent(shortcode)}/reference`, {
+    method: "POST",
+    body: { reference },
+    statusMessages: CREATIVE_STATUS_MESSAGES,
+  });
+}
+
+export async function setCreativeWrong(
+  shortcode: string,
+  kind: CreativeStatementKind,
+  text: string,
+  wrong: boolean
+): Promise<void> {
+  await request(`/creative/posts/${encodeURIComponent(shortcode)}/wrong`, { method: "POST", body: { kind, text, wrong } });
+}
+
+export async function fetchCreativeRounds(): Promise<CreativeRounds> {
+  return request("/creative/ideas", { statusMessages: CREATIVE_STATUS_MESSAGES });
+}
+
+export async function fetchCreativeRound(id: number): Promise<CreativeRound> {
+  const res = await request<{ round: CreativeRound }>(`/creative/ideas/${id}`);
+  return res.round;
+}
+
+// Writes ideas in the background, which costs money; poll fetchCreativeRound().
+export async function startCreativeRound(
+  wish: CreativeWish | { change: { round: number; idea: number; text: string } }
+): Promise<{ id: number }> {
+  return request("/creative/ideas", { method: "POST", body: { ...wish }, statusMessages: CREATIVE_STATUS_MESSAGES });
+}
+
+export async function setCreativeAbout(text: string): Promise<void> {
+  await request("/creative/about", { method: "POST", body: { text } });
+}
+
+export async function fetchCreativeProjects(): Promise<CreativeProject[]> {
+  const res = await request<{ projects: CreativeProject[] }>("/creative/projects", { statusMessages: CREATIVE_STATUS_MESSAGES });
+  return res.projects;
+}
+
+export async function fetchCreativeProject(id: number): Promise<CreativeProject> {
+  const res = await request<{ project: CreativeProject }>(`/creative/projects/${id}`);
+  return res.project;
+}
+
+export async function saveCreativeProject(round: number, idea: number): Promise<{ id: number }> {
+  return request("/creative/projects", { method: "POST", body: { round, idea } });
+}
+
+export async function updateCreativeProject(
+  id: number,
+  changes: Partial<Pick<CreativeProject, "title" | "status" | "notes" | "board_id">>
+): Promise<void> {
+  await request(`/creative/projects/${id}`, { method: "PATCH", body: { ...changes } });
+}
+
+export async function deleteCreativeProject(id: number): Promise<void> {
+  await request(`/creative/projects/${id}`, { method: "DELETE" });
+}
+
+// A post or a project.
+export type ResearchTarget = { shortcode: string } | { project_id: number };
+
+// What was found out on the web, or null when the backend cannot do that yet.
+export async function fetchCreativeResearch(target: ResearchTarget): Promise<CreativeResearchList | null> {
+  try {
+    return await request<CreativeResearchList>("/creative/research", { params: { ...target } });
+  } catch (err) {
+    if (err instanceof SerendipidApiError && err.status === 404) return null;
+    throw err;
+  }
+}
+
+// Searches the web in the background, which costs money; poll fetchCreativeResearch().
+export async function startCreativeResearch(target: ResearchTarget, question: string): Promise<{ id: number }> {
+  return request("/creative/research", { method: "POST", body: { ...target, question } });
+}
+
+export async function checkCreativeResearch(id: number): Promise<void> {
+  await request(`/creative/research/${id}/check`, { method: "POST" });
+}
+
+export async function deleteCreativeResearch(id: number): Promise<void> {
+  await request(`/creative/research/${id}`, { method: "DELETE" });
+}
+
+// Makes this week's finds when the last ones are a week old.
+export async function fetchCreativeFinds(): Promise<CreativeFinds> {
+  return request("/creative/found", { statusMessages: CREATIVE_STATUS_MESSAGES });
+}
+
+export async function answerCreativeFind(id: number, answer: "kept" | "dismissed" | null): Promise<void> {
+  await request(`/creative/found/${id}`, { method: "POST", body: { answer } });
+}
+
+export async function fetchCreativeTaste(): Promise<CreativeTaste> {
+  return request("/creative/taste", { statusMessages: CREATIVE_STATUS_MESSAGES });
+}
+
+// A claim in the owner's own words, or the answer to one the app counted.
+export async function addCreativeClaim(claim: { text: string } | { name: string; answer: "yes" | "no" }): Promise<void> {
+  await request("/creative/taste", { method: "POST", body: { ...claim } });
+}
+
+export async function updateCreativeClaim(id: number, changes: { text?: string; answer?: "yes" | "no" | null }): Promise<void> {
+  await request(`/creative/taste/${id}`, { method: "PATCH", body: { ...changes } });
+}
+
+export async function deleteCreativeClaim(id: number): Promise<void> {
+  await request(`/creative/taste/${id}`, { method: "DELETE" });
+}
+
+export async function setCreativeUseBoards(use: boolean): Promise<void> {
+  await request("/creative/boards", { method: "POST", body: { use } });
+}
+
+// The analysis made by hand, or null when the backend has none.
+export async function fetchManualOverview(): Promise<ManualOverview | null> {
+  const res = await request<{ manual: ManualOverview | null }>("/creative/manual", { statusMessages: CREATIVE_STATUS_MESSAGES });
+  return res.manual;
+}
+
+export async function fetchManualPost(shortcode: string): Promise<ManualPost> {
+  const res = await request<{ post: ManualPost }>(`/creative/manual/${encodeURIComponent(shortcode)}`, {
+    statusMessages: CREATIVE_STATUS_MESSAGES,
+  });
+  return res.post;
+}
+
+export async function fetchCreativeSpend(): Promise<CreativeSpend> {
+  return request("/creative/spend", { statusMessages: CREATIVE_STATUS_MESSAGES });
+}
+
+export async function setCreativeLimit(usd: number): Promise<void> {
+  await request("/creative/limit", { method: "POST", body: { usd } });
 }
