@@ -37,6 +37,7 @@ npm run lint
 | `/space` | Every post plotted in 3D by meaning, colored by theme |
 | `/insights` | Themes, categories and other statistics |
 | `/topics` | Recurring topics across your posts |
+| `/creativity` | Creative posts: what makes each one work and how to get its look, with evidence. Also project ideas, web research, weekly finds, recurring looks, Style, Recommendations and costs |
 | `/boards` | Your own collections of posts, with optional sub-collections |
 | `/study-guides` | Generated study guides, rendered as PDF |
 | `/eloquent` | Posts judged well spoken, with a review queue |
