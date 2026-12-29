@@ -5,6 +5,7 @@ import { toDisplayPost } from "@/lib/posts";
 import { findRelatedPosts } from "@/lib/clustering";
 import type { ClientPost } from "@/types/domain";
 import PostDetail from "@/components/PostDetail";
+import CreativityPanel from "@/components/CreativityPanel";
 import PostCard from "@/components/PostCard";
 import MasonryGrid from "@/components/MasonryGrid";
 
@@ -58,6 +59,7 @@ export default async function PostPage(props: PageProps<"/post/[shortcode]">) {
       {data && (
         <>
           <PostDetail initialPost={data.post} showFullDetails />
+          <CreativityPanel shortcode={data.post.shortcode} />
 
           {data.related.length > 0 && (
             <section className="mt-10">
