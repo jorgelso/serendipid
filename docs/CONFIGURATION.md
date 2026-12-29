@@ -108,7 +108,7 @@ The **access token** lives in `backend/token.txt` (or the path in `SERENDIPID_TO
 | `SERENDIPID_CONFIG` | `backend/config/user_config.json` | Your config file |
 | `ALLOWED_ORIGINS` | any origin, no credentials | Comma-separated browser origins allowed by CORS |
 | `ANALYSIS_MODE` | `immediate` | `batch` sends OpenAI calls through the Batch API: about half the cost, results within 24 hours |
-| `OPENAI_TEXT_MODEL` | `gpt-4.1` | OpenAI model used by the router |
+| `OPENAI_TEXT_MODEL` | `gpt-6.2-sol` | OpenAI model used by the router |
 | `ANTHROPIC_TEXT_MODEL` | `claude-sonnet-5-5` | Anthropic model used by the router |
 | `SERENDIPID_PREFERRED_PROVIDER` | none | Rank one provider first: `openai`, `anthropic`, `groq`, `gemini`, `openrouter` or `ollama` (same as `start.py --prefer`) |
 | `SERENDIPID_SHOW_SENSITIVE` | `0` | `1` serves posts from sensitive folders (same as `start.py --show-sensitive`) |

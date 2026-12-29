@@ -34,7 +34,7 @@ class OpenAIBatchMixin:
         }
 
     def build_batch_vision_request(self, custom_id: str, prompt: str, images_b64: List[str],
-                                    model_id: str = "gpt-4.1") -> Dict:
+                                    model_id: str = OPENAI_TEXT_MODEL) -> Dict:
         """One /v1/chat/completions batch request line for a vision call,
         body mirrors _openai_vision() (multimodal content: images + text)."""
         content: List[Dict] = []
@@ -51,8 +51,7 @@ class OpenAIBatchMixin:
             "body": {
                 "model": model_id,
                 "messages": [{"role": "user", "content": content}],
-                "max_tokens": 4000,
-                "temperature": 0.7,
+                **self._openai_chat_params(model_id),
             },
         }
 

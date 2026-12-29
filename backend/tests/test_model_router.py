@@ -90,3 +90,23 @@ def test_study_guide_call_raises_on_an_empty_answer(router_module, monkeypatch):
     monkeypatch.setattr(router, "_openai_text", lambda *args, **kwargs: "")
     with pytest.raises(RuntimeError):
         router.generate_openai_only_text("prompt", "some-model")
+
+
+def test_openai_requests_fit_current_models():
+    """Newer OpenAI models reject max_tokens and temperature, in batch requests too."""
+    from core.model_router import get_router
+    from core.router.registry import ELOQUENCE_MODEL, OPENAI_TEXT_MODEL
+    from core.eloquence import build_eloquence_batch_request
+
+    router = get_router()
+    bodies = [
+        router.build_batch_chat_request("a", "hi")["body"],
+        router.build_batch_vision_request("b", "hi", ["aGk="])["body"],
+        build_eloquence_batch_request("c", "hi")["body"],
+    ]
+    assert [b["model"] for b in bodies] == [OPENAI_TEXT_MODEL, OPENAI_TEXT_MODEL, ELOQUENCE_MODEL]
+    for body in bodies:
+        assert "max_tokens" not in body and "temperature" not in body
+        assert body["max_completion_tokens"] > 0
+    for retired in ("gpt-4.1", "gpt-4o"):
+        assert not any(b["model"].startswith(retired) for b in bodies)

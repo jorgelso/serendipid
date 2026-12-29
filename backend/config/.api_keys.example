@@ -10,7 +10,7 @@
 #   Anthropic   → https://console.anthropic.com/settings/keys (paid)
 #
 # You don't need all of these — the router falls back automatically.
-# If OPENAI_API_KEY is set, OpenAI (OPENAI_TEXT_MODEL, default gpt-4.1) is
+# If OPENAI_API_KEY is set, OpenAI (OPENAI_TEXT_MODEL, default gpt-6.2-sol) is
 # tried first. Study guides, importance scoring, embeddings (semantic search,
 # chat retrieval), eloquence scoring and ANALYSIS_MODE=batch require it.
 # If ANTHROPIC_API_KEY is set, Claude (ANTHROPIC_TEXT_MODEL, default

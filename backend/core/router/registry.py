@@ -42,13 +42,15 @@ RANKING_WEIGHTS = {
 # The OpenAI model used for the router's primary "openai" provider slot —
 # text, vision, chat, and batch-mode summary requests all resolve to this
 # one value, so switching models is a single config change rather than
-# several. GPT-4.1 and GPT-5.6 Luna are both known-good here (both support
-# vision, both handled correctly by _openai_chat_params() below); other
-# OpenAI chat models should work too as long as they accept the same
-# request shape. Override with OPENAI_TEXT_MODEL=gpt-5.6-luna (or similar)
-# to switch. NOTE: importance scoring does NOT use this — see
-# IMPORTANCE_MODEL below.
-OPENAI_TEXT_MODEL = os.getenv("OPENAI_TEXT_MODEL", "gpt-4.1")
+# several. Any OpenAI chat model with vision that accepts the request shape
+# built by _openai_chat_params() works. GPT-4.1, the previous default, is
+# shut down by OpenAI on 2027-01-14. GPT-6.2 Sol replaced it because it
+# assigns categories about as well; the cheaper Luna and Terra models
+# dropped "art, design & photography" from many creative posts.
+# Override with OPENAI_TEXT_MODEL=<model id> to switch. NOTE: importance
+# and eloquence scoring do NOT use this — see IMPORTANCE_MODEL and
+# ELOQUENCE_MODEL below.
+OPENAI_TEXT_MODEL = os.getenv("OPENAI_TEXT_MODEL", "gpt-6.2-sol")
 
 # Pinned model for importance scoring specifically — independent of
 # OPENAI_TEXT_MODEL, same reasoning as core/study_guide.py's

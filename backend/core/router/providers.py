@@ -129,7 +129,7 @@ class ProvidersMixin:
     def _openai_chat_params(model_id: str, max_tokens: int = 4000) -> Dict:
         """
         Build the token-limit/temperature portion of an OpenAI chat-completions
-        request body, accounting for the GPT-5.x family's stricter API surface:
+        request body, accounting for the stricter API surface of GPT-5 and later:
         those models reject the legacy 'max_tokens' param (need
         'max_completion_tokens' instead) and reject any non-default
         'temperature' value. GPT-4.1 and earlier accept 'max_completion_tokens'
@@ -137,7 +137,7 @@ class ProvidersMixin:
         pre-GPT-5 models.
         """
         params: Dict[str, Any] = {"max_completion_tokens": max_tokens}
-        if not model_id.startswith("gpt-5"):
+        if model_id.startswith(("gpt-3", "gpt-4")):
             params["temperature"] = 0.7
         return params
 
