@@ -81,3 +81,6 @@ serendipid-web/.next/
 serendipid-web/.env*.local
 
 
+
+# A separate project kept in this folder, not part of Serendipid
+/SSC27APP/
