@@ -59,6 +59,22 @@ A few features currently call OpenAI directly with no fallback: study guides, im
 
 With `ANALYSIS_MODE=batch`, the OpenAI calls of the Instagram pipeline are sent through OpenAI's Batch API instead of synchronously, at roughly half the cost and with results within 24 hours. There is no polling: pending batches are checked when the backend starts and when you press "Check batches" in the web app.
 
+### Creativity Library
+
+Creative posts get a second, closer look, separate from the pipeline above (`backend/core/creative/`):
+
+1. **Sort**: a cheap text model decides whether a new post is something you could make, learn to make or use as a reference. Unclear posts, and posts in which hardly anyone speaks, are decided by their frames.
+2. **Measure**: code finds the cuts, colors, brightness and camera movement and draws contact sheets of the frames.
+3. **Look**: one pinned Claude model reads the sheets, caption and transcript and writes a record: what makes the post work, its mood, style and themes, how to get the look, techniques, and what another project could borrow. Every statement names its evidence (a time, a slide, a quotation, a measurement), and code drops the ones whose evidence does not hold up.
+
+Techniques get a shared name from a fixed list by comparing embeddings, so that posts which call the same thing differently meet. From these names and the moods, styles and themes, code counts what returns, links works to saved tutorials, and makes the finds and taste guesses of "Found for you", without another model call.
+
+**Ideas and projects.** You choose one post or up to eight, say what you want from each, or only what you want to make. One pinned Claude model reads the records of those posts and writes three project ideas. While writing it can search the Library for a post that fills a gap and for saved tutorials that teach a step. Every line names the post it comes from, and code drops an idea that names a post the model was not shown. An idea you keep becomes a project with a state, notes and a moodboard.
+
+**Research.** "Find out more", for a post or a project, searches the web through Anthropic's own search and fetch tools, so the backend never opens a page a model names. Code looks every quotation up in the page it came from, and a second model reads the pages again. What no page supports is shown as a suggestion.
+
+There is no fallback to another model or to text only: if the model is unavailable, the work waits or fails with a message. Analysis requests go out in batches at half price, and every request reserves the most it can cost first, so the monthly limit holds. How well each part works, what it costs and how to extend it: [CREATIVITY.md](CREATIVITY.md).
+
 ### Versions and rescans
 
 Every saved post is stamped with the pipeline version that produced it (`CURRENT_ANALYSIS_VERSION`). When the pipeline changes enough to matter, the version is bumped and older posts show up for review. The rescan pipeline (`scripts/rescan_post.py`, `core/rescan_*.py`) redoes only the steps that changed since a post was analyzed, reusing stored media and outputs.
@@ -84,6 +100,13 @@ Main tables:
 | `import_jobs` | Instagram export imports started from the web app |
 | `deleted_log` | Deleted posts, so clients can sync deletions and re-imports are refused |
 | `analysis_changelog` | What changed in each pipeline version |
+| `post_shelves` | Which posts are on the Creativity section's Style and Recommendations tabs |
+| `creative_posts`, `creative_measures`, `creative_records`, `creative_statements` | The Creativity Library: which posts are in it, what code measured, what the model found, and the same statements one by one for search |
+| `creative_references`, `creative_feedback`, `creative_jobs`, `creative_spend` | Posts you marked as references, statements you marked as wrong, unfinished analyses, and what each paid request cost |
+| `creative_rounds`, `creative_projects` | Requests for project ideas with their answers, and the ideas you kept |
+| `creative_techniques` | Embeddings of the shared technique names |
+| `creative_research`, `creative_sources` | Web research with its answers, and the pages kept until their sources were checked |
+| `creative_finds`, `creative_claims` | What "Found for you" showed and your answers, and what you said about your taste |
 
 Schema changes are additive and applied at startup (`ALTER TABLE ... ADD COLUMN` guarded by `try/except`); there is no migration framework.
 

@@ -11,6 +11,8 @@ First public release under the Serendipid name.
 - Configuration file for categories, languages, trusted authors and creators, excluded and sensitive Instagram folders, and the import priority folder, with export and import through the API (`/config`, `/config/export`, `/config/import`) and `scripts/config.py`.
 - Password login for the web app, with signed session cookies that expire after three weeks.
 - Media and thumbnails are served through the web app, so browsers never contact the backend.
+- Creativity section: a Library of the creative posts with a page for each (what makes it work, how to get the look, evidence for every statement), search over single moments, a Looks page with the styles, moods and themes that come back across the Library, a mark for the posts you saved as references, project ideas made from one post or several combined, projects with notes and a moodboard, a filter by technique with links to saved tutorials that teach it, web research with checked sources for a post or a project, a weekly "Found for you", a list of what you seem to like that you confirm or correct, a monthly spending limit and a cost log. See [CREATIVITY.md](CREATIVITY.md). Style tab, and a Recommendations tab with movies, shows, anime, videos, Substacks, books and the rest.
+- Phone layout for the navigation bar.
 
 ### Changed
 
@@ -20,6 +22,7 @@ First public release under the Serendipid name.
 - `/connect-info` only answers direct requests from the local network.
 - Docker: one port (5050), one worker, persistent volumes for the database, media and token, and every provider key passed through.
 - `deploy.sh` works with any checkout location and service name.
+- The Ideas page is called Topics and lives at `/topics`; Eloquent and Space moved into the Discover menu.
 - One-off data migrations moved to `backend/scripts/migrations/`.
 
 ### Removed
