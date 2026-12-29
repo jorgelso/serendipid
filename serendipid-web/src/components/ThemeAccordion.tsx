@@ -27,10 +27,10 @@ export default function ThemeAccordion({ theme }: { theme: Theme }) {
         ))}
         <div className="mt-2 flex items-center gap-3">
           <Link
-            href={`/ideas?themeId=${encodeURIComponent(theme.id)}`}
+            href={`/topics?themeId=${encodeURIComponent(theme.id)}`}
             className="text-xs text-ink-muted hover:text-coral-ink transition-colors"
           >
-            View recurring ideas in this theme →
+            View recurring topics in this theme →
           </Link>
           <GenerateStudyGuideButton shortcodes={shortcodes} groups={groups} sourceLabel={`Theme: "${theme.label}"`} />
         </div>

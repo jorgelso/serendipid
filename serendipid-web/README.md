@@ -36,7 +36,7 @@ npm run lint
 | `/chat` | Ask questions answered from your library |
 | `/space` | Every post plotted in 3D by meaning, colored by theme |
 | `/insights` | Themes, categories and other statistics |
-| `/ideas` | Recurring topics across your posts |
+| `/topics` | Recurring topics across your posts |
 | `/boards` | Your own collections of posts, with optional sub-collections |
 | `/study-guides` | Generated study guides, rendered as PDF |
 | `/eloquent` | Posts judged well spoken, with a review queue |

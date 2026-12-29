@@ -19,7 +19,7 @@ async function loadIdeas(themeId?: string): Promise<IdeasData> {
   return { ideas, themeLabel };
 }
 
-export default async function IdeasPage(props: PageProps<"/ideas">) {
+export default async function TopicsPage(props: PageProps<"/topics">) {
   const searchParams = await props.searchParams;
   const themeId = typeof searchParams.themeId === "string" ? searchParams.themeId : undefined;
 
@@ -29,13 +29,13 @@ export default async function IdeasPage(props: PageProps<"/ideas">) {
   try {
     data = await loadIdeas(themeId);
   } catch (err) {
-    errorMessage = err instanceof SerendipidApiError ? err.message : "Something went wrong loading ideas.";
+    errorMessage = err instanceof SerendipidApiError ? err.message : "Something went wrong loading topics.";
   }
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-8">
       <div className="mb-6">
-        <h1 className="font-display font-semibold text-3xl">Ideas</h1>
+        <h1 className="font-display font-semibold text-3xl">Topics</h1>
         <p className="mt-1 text-ink-muted text-sm">
           {themeId
             ? `Recurring tags within "${data?.themeLabel ?? "this theme"}", ranked by how many saved posts repeat them.`
@@ -47,7 +47,7 @@ export default async function IdeasPage(props: PageProps<"/ideas">) {
         </p>
         {themeId && (
           <Link
-            href="/ideas"
+            href="/topics"
             className="mt-2 inline-block text-xs text-ink-muted hover:text-coral-ink transition-colors"
           >
             ← View across whole library
@@ -63,7 +63,7 @@ export default async function IdeasPage(props: PageProps<"/ideas">) {
 
       {data && data.ideas.length === 0 && (
         <p className="text-sm text-ink-muted py-10 text-center">
-          No recurring ideas found yet — an idea needs at least two posts sharing a tag to show up here.
+          No recurring topics found yet — a topic needs at least two posts sharing a tag to show up here.
         </p>
       )}
 

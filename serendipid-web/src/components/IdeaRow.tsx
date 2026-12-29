@@ -2,7 +2,7 @@ import type { Idea } from "@/types/domain";
 import LazyPostList from "./LazyPostList";
 import GenerateStudyGuideButton from "./GenerateStudyGuideButton";
 
-// One recurring-tag row on /ideas: expand (LazyPostList, same lazy-load
+// One recurring-tag row on /topics: expand (LazyPostList, same lazy-load
 // pattern ThemeAccordion uses) to see the source posts, or generate a study
 // guide from just this idea's sources directly — no multi-select needed
 // here since the shortcode set is already exactly this idea's sources.

@@ -26,7 +26,7 @@ const GROUPS = [
     label: "Analyze",
     links: [
       { href: "/insights", label: "Insights" },
-      { href: "/ideas", label: "Ideas" },
+      { href: "/topics", label: "Topics" },
       { href: "/versions", label: "Versions" },
     ],
   },
