@@ -62,6 +62,9 @@ def _name_post(db, post: dict, key: str) -> int:
     """Ask for the names of one post's notes and save them; '' when none fits. Returns how many got one."""
     if app_config.creative_monthly_limit_usd() <= db.creative_spent_usd() + db.creative_reserved_usd():
         return 0
+    # It may have been hidden while it waited for its turn.
+    if not db.get_look_input(post["shortcode"]):
+        return 0
     notes = dict(enumerate(post["notes"], 1))
     request = {"type": post["role"], "in_one_line": post["one_line"], "steps": post["steps"],
                "notes": {n: text for n, (_, text) in notes.items()}}

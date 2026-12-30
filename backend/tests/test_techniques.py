@@ -100,6 +100,18 @@ def test_what_fails_is_named_later(db, named, monkeypatch):
     monkeypatch.undo()
 
 
+def test_a_post_that_is_hidden_or_not_in_the_library_is_never_sent(db, named, monkeypatch):
+    for sc in ("HIDDEN", "OUT", "LATE"):
+        post(db, sc, ("Backlight", vector()))
+    db._conn.execute("UPDATE analyses SET is_hidden = 1 WHERE shortcode = 'HIDDEN'")
+    db._conn.execute("UPDATE creative_posts SET in_scope = 0 WHERE shortcode = 'OUT'")
+    assert [p["shortcode"] for p in db.get_unnamed_techniques()] == ["LATE"]
+    waiting = db.get_unnamed_techniques()
+    db._conn.execute("UPDATE analyses SET is_hidden = 1 WHERE shortcode = 'LATE'")
+    monkeypatch.setattr(db, "get_unnamed_techniques", lambda: waiting)
+    assert techniques.name_new(db) == 0 and named.asked == []
+
+
 def test_without_a_key_nothing_is_named(db, monkeypatch):
     monkeypatch.setattr(ModelRouter, "_key", lambda self, name: None)
     post(db, "A", ("Backlight", vector(backlight=1)))

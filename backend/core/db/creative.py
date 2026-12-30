@@ -309,12 +309,13 @@ class CreativeMixin:
         return {name: (len(found), len(taught.get(name, ()))) for name, found in posts.items()}
 
     def get_unnamed_techniques(self) -> list:
-        """[{shortcode, role, one_line, steps, notes: [(statement id, text)]}] of posts with technique statements nobody named yet."""
+        """[{shortcode, role, one_line, steps, notes: [(statement id, text)]}] of posts that may be sent out and have technique statements nobody named yet."""
         posts = {}
         for r in self._conn.execute(
                 "SELECT s.id, s.text, s.shortcode, r.role, r.one_line FROM creative_statements s "
                 "JOIN creative_records r ON r.shortcode = s.shortcode "
-                "WHERE s.kind = 'technique' AND s.technique IS NULL ORDER BY s.id"):
+                "JOIN creative_posts c ON c.shortcode = s.shortcode JOIN analyses a ON a.shortcode = s.shortcode "
+                f"WHERE s.kind = 'technique' AND s.technique IS NULL AND {_in_library_sql()} ORDER BY s.id"):
             posts.setdefault(r["shortcode"], {"shortcode": r["shortcode"], "role": r["role"], "one_line": r["one_line"],
                                               "steps": [], "notes": []})["notes"].append((r["id"], r["text"]))
         for post in posts.values():
