@@ -1,9 +1,81 @@
 import FeedbackChoice from "@/components/personal/FeedbackChoice";
 import { Empty, LoadError } from "@/components/personal/Notices";
 import PersonalDoc, { LabelKey, postsNamedIn } from "@/components/personal/PersonalDoc";
+import ShopLinks from "@/components/personal/ShopLinks";
 import TextFeedback from "@/components/personal/TextFeedback";
 import { fetchPersonalDocument, fetchStylePieces } from "@/lib/personal";
+import { isWebAddress } from "@/lib/personalLabels";
 import { loadPostNames } from "@/lib/postNames";
+import type { BuyingPiece, PieceProduct } from "@/types/personal";
+
+function Product({ pieceId, product }: { pieceId: string; product: PieceProduct }) {
+  return (
+    <li className="w-40 shrink-0 sm:w-44">
+      <a href={product.url} target="_blank" rel="noopener noreferrer" className="group block">
+        {product.image ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={`/api/personal/piece-images/${encodeURIComponent(pieceId)}/${encodeURIComponent(product.image)}`}
+            alt={product.title ?? "Product picture"}
+            loading="lazy"
+            className="h-48 w-full rounded-xl bg-white object-contain ring-1 ring-line transition-opacity group-hover:opacity-90"
+          />
+        ) : (
+          <span className="flex h-48 w-full items-center justify-center rounded-xl bg-surface-2 px-3 text-center text-xs font-bold text-ink-muted ring-1 ring-line">
+            No picture kept. Open the page to see it.
+          </span>
+        )}
+        <span className="mt-1.5 block text-xs font-bold text-ink-muted">{product.store ?? product.site}</span>
+        <span className="block text-sm leading-snug group-hover:underline">{product.title ?? product.site}</span>
+      </a>
+      <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm">
+        {product.price && <span className="font-bold">{product.price}</span>}
+        {product.second_hand && <span className="rounded-full bg-lavender-soft px-1.5 py-0.5 text-[11px] font-bold text-lavender-ink">Second hand</span>}
+        {!product.opened && <span className="rounded-full bg-surface-2 px-1.5 py-0.5 text-[11px] font-bold text-ink-muted">Page not opened</span>}
+      </p>
+      {product.note && <p className="mt-1 text-xs leading-snug text-ink-muted">{product.note}</p>}
+    </li>
+  );
+}
+
+function Piece({ piece, found }: { piece: BuyingPiece; found: string | null }) {
+  const products = (piece.products ?? []).filter((product) => isWebAddress(product.url));
+  const links = piece.links ?? [];
+  return (
+    <li id={`piece-${piece.id}`} className="scroll-mt-24 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-bold">
+          <span className="mr-2 text-ink-muted">{piece.n}</span>
+          {piece.title}
+        </h3>
+        <FeedbackChoice
+          section="style"
+          kind="piece"
+          target={piece.id}
+          initial={found}
+          options={[
+            { value: "found", label: "Have it" },
+            { value: "skip", label: "Not for me" },
+          ]}
+        />
+      </div>
+      {piece.what && <p className="mt-1 max-w-prose text-sm text-ink-muted">{piece.what}</p>}
+      {products.length > 0 && (
+        <ul className="mt-3 flex gap-3 overflow-x-auto pb-2">
+          {products.map((product) => (
+            <Product key={product.url} pieceId={piece.id} product={product} />
+          ))}
+        </ul>
+      )}
+      {links.length > 0 && (
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+          <span className="font-bold">{products.length > 0 ? "More like it:" : "Search for it:"}</span>
+          <ShopLinks links={links} />
+        </p>
+      )}
+    </li>
+  );
+}
 
 export default async function WardrobePlanPage() {
   let plan, list;
@@ -14,30 +86,21 @@ export default async function WardrobePlanPage() {
   }
   if (!plan) return <Empty>No wardrobe plan has been written yet.</Empty>;
   const names = await loadPostNames(postsNamedIn(plan.body), new Map());
+  const withProducts = list.pieces.some((piece) => (piece.products ?? []).length > 0);
   return (
     <>
       {list.pieces.length > 0 && (
-        <section className="mb-8 max-w-[46rem] rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5">
+        <section className="mb-8 rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5">
           <h2 className="font-display text-lg font-semibold">The buying list</h2>
-          <p className="mt-1 text-sm text-ink-muted">In the order the plan gives, one at a time. What to look for in each is in section 3 below.</p>
-          <ol className="mt-3 divide-y divide-line">
+          <p className="mt-1 max-w-prose text-sm text-ink-muted">
+            In the order the plan gives, one at a time.{" "}
+            {withProducts
+              ? "Each product was found by a research session on the day the plan was written: prices and stock change, so the shop's page has the last word. A product marked \u201cPage not opened\u201d was seen in a search result only."
+              : "What to look for in each is in the plan below."}
+          </p>
+          <ol className="mt-2 divide-y divide-line">
             {list.pieces.map((piece) => (
-              <li key={piece.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                <span className="text-sm">
-                  <span className="mr-2 font-bold text-ink-muted">{piece.n}</span>
-                  {piece.title}
-                </span>
-                <FeedbackChoice
-                  section="style"
-                  kind="piece"
-                  target={piece.id}
-                  initial={list.found[piece.id]?.value ?? null}
-                  options={[
-                    { value: "found", label: "Have it" },
-                    { value: "skip", label: "Not for me" },
-                  ]}
-                />
-              </li>
+              <Piece key={piece.id} piece={piece} found={list.found[piece.id]?.value ?? null} />
             ))}
           </ol>
         </section>

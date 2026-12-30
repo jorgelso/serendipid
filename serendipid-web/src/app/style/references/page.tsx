@@ -6,9 +6,14 @@ import { RELEVANCE_LABELS, one, withParams, type Params } from "@/lib/personalLa
 import type { StyleReference } from "@/types/personal";
 
 const PAGE = 24;
+// "Not me" is about taste: the look is a reference, and not one to follow.
+// "Not a reference" is about the post: it is not about clothes, so it leaves
+// the list and nothing is learned from it.
+const REMOVED = "not_reference";
 const MARKS = [
   { value: "love", label: "More like this" },
   { value: "not_me", label: "Not me" },
+  { value: REMOVED, label: "Not a reference" },
 ];
 const CHIP = "rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-bold text-ink-muted";
 
@@ -40,7 +45,11 @@ export default async function StyleReferencesPage({ searchParams }: { searchPara
   }
   const query = current.q.trim().toLowerCase();
   const markOf = (reference: StyleReference) => data.marks[reference.shortcode]?.value ?? "";
+  const kept = data.references.filter((reference) => markOf(reference) !== REMOVED);
+  const removed = data.references.length - kept.length;
   const shown = data.references.filter((reference) => {
+    // Removed posts are only listed on request, so that one can be put back.
+    if ((markOf(reference) === REMOVED) !== (current.mark === REMOVED)) return false;
     if (query && !words(reference).includes(query)) return false;
     if (current.kind && reference.relevance !== current.kind) return false;
     if (current.wearer && !reference.looks.some((look) => look.wearer === current.wearer)) return false;
@@ -52,14 +61,19 @@ export default async function StyleReferencesPage({ searchParams }: { searchPara
   const order = Object.keys(RELEVANCE_LABELS);
   shown.sort((a, b) => order.indexOf(a.relevance) - order.indexOf(b.relevance));
   const limit = Math.max(PAGE, Number.parseInt(current.n, 10) || PAGE);
-  const kinds = [{ value: "", label: "All" }, ...order.filter((kind) => data.references.some((r) => r.relevance === kind)).map((value) => ({ value, label: RELEVANCE_LABELS[value] }))];
-  const marked = Object.values(data.marks).length;
+  const kinds = [{ value: "", label: "All" }, ...order.filter((kind) => kept.some((r) => r.relevance === kind)).map((value) => ({ value, label: RELEVANCE_LABELS[value] }))];
+  const marked = kept.filter((reference) => markOf(reference)).length;
 
   return (
     <>
       <p className="mb-4 max-w-prose text-sm text-ink-muted">
-        {data.references.length} saved posts were read for their clothes, frame by frame. Mark the ones that are you and the ones that are not
+        {kept.length} saved posts are kept as clothing references, read frame by frame. Mark the ones that are you and the ones that are not
         {marked > 0 ? ` (${marked} marked so far)` : ""}: it settles questions like warm or black faster than any questionnaire.
+      </p>
+      <p className="mb-4 max-w-prose text-sm text-ink-muted">
+        &ldquo;Not me&rdquo; says you do not like the look. &ldquo;Not a reference&rdquo; says the post is not about clothes at all: it leaves this list, no
+        outfit is made from it, and nothing about your taste is read into it.
+        {removed > 0 ? ` ${removed} ${removed === 1 ? "post has" : "posts have"} been removed; they are under "Removed" below, where one can be put back.` : ""}
       </p>
       <div className="space-y-2">
         <Pills options={kinds} current={current.kind} href={(kind) => withParams("/style/references", current, { kind, n: "" })} />
@@ -78,6 +92,7 @@ export default async function StyleReferencesPage({ searchParams }: { searchPara
             { value: "none", label: "Not marked yet" },
             { value: "love", label: "More like this" },
             { value: "not_me", label: "Not me" },
+            ...(removed > 0 ? [{ value: REMOVED, label: `Removed (${removed})` }] : []),
           ]}
           current={current.mark}
           href={(mark) => withParams("/style/references", current, { mark, n: "" })}

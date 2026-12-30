@@ -96,3 +96,14 @@ export const RELEVANCE_LABELS: Record<string, string> = {
   aesthetic_mood: "Mood",
   incidental: "Clothes in passing",
 };
+
+/** True for an http or https address. Links written by the research folder are only shown when they are one. */
+export function isWebAddress(url: unknown): url is string {
+  if (typeof url !== "string") return false;
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+}

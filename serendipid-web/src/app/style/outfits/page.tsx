@@ -5,8 +5,9 @@ import OutfitFigure from "@/components/personal/OutfitFigure";
 import OutfitPhotos from "@/components/personal/OutfitPhotos";
 import OutfitsFor from "@/components/personal/OutfitsFor";
 import OutfitView from "@/components/personal/OutfitView";
+import ShopLinks from "@/components/personal/ShopLinks";
 import { fetchStyleOutfits } from "@/lib/personal";
-import { one, withParams, type Params } from "@/lib/personalLabels";
+import { isWebAddress, one, withParams, type Params } from "@/lib/personalLabels";
 import type { Outfit, OutfitView as View } from "@/types/personal";
 
 const MARKS = [
@@ -22,6 +23,7 @@ function OutfitCard({ outfit, mark, view }: { outfit: Outfit; mark: string | nul
   const core = (slot: string) => ["outer", "mid", "top", "bottom", "shoes"].includes(slot);
   const offList = outfit.audience === "men" && outfit.pieces.some((piece) => !piece.plan && !piece.owned && core(piece.slot));
   const photos = view === "photos" ? (outfit.photos ?? []) : [];
+  const toBuy = outfit.pieces.filter((piece) => !piece.owned && (piece.buy ?? []).some((link) => isWebAddress(link.url)));
   return (
     <li className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className={`grid grid-cols-1 ${photos.length > 0 ? "sm:grid-cols-[15rem_1fr]" : "sm:grid-cols-[12.5rem_1fr]"}`}>
@@ -62,7 +64,7 @@ function OutfitCard({ outfit, mark, view }: { outfit: Outfit; mark: string | nul
                   {piece.material ? <span className="text-ink-muted">, {piece.material}</span> : null}
                   {piece.fit ? <span className="text-ink-muted"> ({piece.fit})</span> : null}
                   {piece.plan ? (
-                    <Link href="/style/plan" className="ml-1.5 whitespace-nowrap rounded-full bg-teal-soft px-1.5 py-0.5 text-[11px] font-bold text-teal-ink">
+                    <Link href={piece.garment ? `/style/plan#piece-${piece.garment}` : "/style/plan"} className="ml-1.5 whitespace-nowrap rounded-full bg-teal-soft px-1.5 py-0.5 text-[11px] font-bold text-teal-ink">
                       Buying list no. {piece.plan}
                     </Link>
                   ) : piece.owned ? (
@@ -85,6 +87,26 @@ function OutfitCard({ outfit, mark, view }: { outfit: Outfit; mark: string | nul
           <span className="font-bold">How to wear it: </span>
           {outfit.wear}
         </p>
+        {toBuy.length > 0 && (
+          /* Open from the start on an outfit the owner said they would wear. */
+          <details open={mark === "wear"}>
+            <summary className="cursor-pointer font-bold text-ink-muted">Where to buy the pieces</summary>
+            <ul className="mt-2 space-y-2">
+              {toBuy.map((piece, index) => (
+                <li key={index} className="text-sm leading-snug">
+                  <span className="mr-2">{capital([piece.colour, piece.item].filter(Boolean).join(" "))}</span>
+                  {piece.garment && (
+                    <Link href={`/style/plan#piece-${piece.garment}`} className="mr-1.5 whitespace-nowrap rounded-full bg-teal-soft px-2 py-0.5 text-[11px] font-bold text-teal-ink">
+                      Pictures and prices
+                    </Link>
+                  )}
+                  <ShopLinks links={piece.buy} />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-ink-muted">Each name opens that shop&rsquo;s own search for the piece, so it shows what the shop has today.</p>
+          </details>
+        )}
         {outfit.after_piece > 0 && (
           <p className="text-xs text-ink-muted">
             You can make it once you have piece {outfit.after_piece} of the buying list{offList ? ", plus what is marked as not on the list yet" : ""}.

@@ -215,6 +215,10 @@ export interface OutfitPiece {
   plan: number | null;
   /** True for something the owner already has. */
   owned?: boolean;
+  /** Id of that piece on the buying list, when it is one. */
+  garment?: string | null;
+  /** Shops' own searches for this piece, written by the research folder. */
+  buy?: ShopLink[];
   shape: string | null;
   length: string | null;
   width: string | null;
@@ -303,7 +307,38 @@ export interface FeedbackBody {
   note?: string;
 }
 
+/** A shop's own search for a garment: the address is opened by the reader, never by the app. */
+export interface ShopLink {
+  store: string;
+  url: string;
+}
+
+/** One real product a research session found for a piece of the buying list. */
+export interface PieceProduct {
+  store: string | null;
+  title: string | null;
+  url: string;
+  price: string | null;
+  /** File name of a picture kept in the research folder, when there is one. */
+  image: string | null;
+  second_hand: boolean;
+  /** False when the product was only seen in a search result and its page could not be opened. */
+  opened: boolean;
+  note: string | null;
+  site: string;
+}
+
+export interface BuyingPiece {
+  id: string;
+  n: number;
+  title: string;
+  /** What to look for. Missing from an older backend, like the two lists below. */
+  what?: string | null;
+  products?: PieceProduct[];
+  links?: ShopLink[];
+}
+
 export interface StylePieces {
-  pieces: { id: string; n: number; title: string }[];
+  pieces: BuyingPiece[];
   found: Record<string, Current>;
 }

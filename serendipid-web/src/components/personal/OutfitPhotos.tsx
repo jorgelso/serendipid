@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Audience, OutfitPhoto } from "@/types/personal";
 
 const WORN_BY: Record<Audience, string> = { men: "a woman", women: "a man" };
-const CHIP = "mr-1.5 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[11px] font-bold";
+const CHIP = "mb-1 block w-fit max-w-full rounded-lg px-1.5 py-0.5 text-[11px] font-bold";
 
 /** The real pictures of one outfit, one at a time: photos found on the web and
  * frames of the owner's saved posts, each one judged by a research session to
