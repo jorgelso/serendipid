@@ -30,11 +30,12 @@ The web app calls the backend only from server-side code. It keeps the token in 
 
 ## Backend
 
-`backend/` is a Python FastAPI application (`api.py`) with a SQLite database (`core/database.py`, plain `sqlite3`, WAL mode).
+`backend/` is a Python FastAPI application (`api.py` assembles it; the route handlers are in `routes/`, one module per group) with a SQLite database (`core/database.py` and `core/db/`, plain `sqlite3`, WAL mode).
 
 ### Analysis pipeline
 
-- **Instagram posts** are analyzed by `main.py`, which `api.py` runs as a **separate subprocess** for every post. A crash or hang in one analysis cannot take the API down. The pipeline downloads the post, then runs:
+- Every analysis runs in `main.py`, which the API server starts as a **separate subprocess** for each URL. A crash or hang in one analysis cannot take the API down.
+- **Instagram posts**: the pipeline downloads the post, then runs:
   - visual analysis of sampled frames (`analyzers/visual_analyze.py`)
   - audio transcription (`analyzers/audio_transcribe.py`: Groq Whisper, falling back to local Whisper)
   - music identification (`analyzers/music_identifier.py`, Shazam)
@@ -44,14 +45,14 @@ The web app calls the backend only from server-side code. It keeps the token in 
   - an embedding for semantic search
 
   Downloaded media is moved to `media/<shortcode>/` and kept, so posts can be re-analyzed later without downloading again.
-- **YouTube videos** run in-process through Gemini's native video understanding (`analyzers/youtube_analyzer.py`).
-- **Web pages** run in-process: the text is extracted (trafilatura, newspaper4k) and summarized (`analyzers/webpage_analyzer.py`).
+- **YouTube videos** go through Gemini's native video understanding (`analyzers/youtube_analyzer.py`).
+- **Web pages**: the text is extracted (trafilatura, newspaper4k) and summarized (`analyzers/webpage_analyzer.py`).
 
-Only one Instagram analysis runs at a time. Extra requests wait in a persistent queue (`processing_queue`). Posts Instagram refuses to serve are retried automatically after a delay, and can be uploaded by hand from the web app's Admin page.
+Only one analysis runs at a time. Extra requests wait in a persistent queue (`processing_queue`). Posts Instagram refuses to serve are retried automatically after a delay, and can be uploaded by hand from the web app's Admin page.
 
 ### Model router
 
-`core/model_router.py` holds an ordered list of models per task (text, vision, chat) across providers. Each call tries the best-ranked available model and falls through on errors or rate limits; failing models are cooled down, and ranking adapts to measured latency. State is kept in `config/model_rankings.json`. New AI-backed features should go through the router rather than calling a provider directly.
+`core/model_router.py` (with its parts in `core/router/`) holds an ordered list of models per task (text, vision, chat) across providers. Each call tries the best-ranked available model and falls through on errors or rate limits; failing models are cooled down, and ranking adapts to measured latency. State is kept in `config/model_rankings.json`. New AI-backed features should go through the router rather than calling a provider directly.
 
 A few features currently call OpenAI directly with no fallback: study guides, importance scoring, embeddings, eloquence scoring and the batch mode described below.
 

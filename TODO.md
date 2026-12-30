@@ -36,8 +36,6 @@ The iOS app has not kept up with the backend.
 ## Backend
 
 - [ ] Include boards in `GET /export`, `POST /import` and `POST /reset/database`.
-- [ ] Remove `core/category_manager.py`, which still targets the old MongoDB storage and no longer works.
-- [ ] `config_settings.py` is not used by `api.py` or the model router; either wire it in or remove it.
 - [ ] Make the server port (`API_SELF_PORT`, 5050) configurable.
 - [ ] Rate-limit failed access-token attempts.
 - [ ] Turn the manual scripts in `backend/tests/` and `backend/test_backend.py` into a real pytest suite and add `pytest` to a dev requirements file.

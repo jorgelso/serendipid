@@ -24,7 +24,7 @@ Only `backend/` and `serendipid-web/` have their own `CLAUDE.md`; the other pack
 
 Every client (web app, iOS app, browser extension) is a thin consumer of one FastAPI backend — they never talk to each other or share code, and all cross-package coordination happens through the backend's REST API and its SQLite database. Auth across all of them is a single shared secret: the backend generates an access token (`backend/token.txt`) on first run, and every client sends it as the `X-API-Key` header.
 
-Within the backend itself, the one architectural detail worth knowing before touching anything: `api.py` (the FastAPI app) does not call the analysis pipeline in-process for Instagram posts — it spawns `main.py` as a subprocess per request so a crash or hang in one analysis can't take down the API server. YouTube and webpage analysis, by contrast, run in-process. See `backend/CLAUDE.md` for the full breakdown (routes, DB schema/migration pattern, the multi-provider AI Model Router with automatic fallback and latency-based ranking).
+Within the backend itself, the one architectural detail worth knowing before touching anything: the API server (`api.py` assembles the app, `routes/` holds the handlers, `api_common.py` the shared state) does not call the analysis pipeline in-process — it spawns `main.py` as a subprocess per request so a crash or hang in one analysis can't take down the API server. That covers Instagram posts, YouTube videos and web pages alike. See `backend/CLAUDE.md` for the full breakdown (routes, DB schema/migration pattern, the multi-provider AI Model Router with automatic fallback and latency-based ranking).
 
 `serendipid-web/src/types/domain.ts` and the iOS app's `SerendipidCore/Sources/SerendipidCore/Models/` each independently mirror the backend's response shapes (`/export`, `/search/semantic`, the `analyses` table) — there's no shared types package, so a backend schema change means updating both clients' type files by hand.
 
@@ -89,3 +89,11 @@ After every context compaction or session restart:
 Never treat a compacted conversation summary as a substitute for the master specification.
 
 Do not silently omit requirements because they were absent from a compaction summary.
+
+## Life and Style initiatives
+
+Two research initiatives separate from Creative Intelligence. Their workspace is `personal-intelligence/` (local only, excluded from git). When a task concerns the Life or Style sections, or that folder, read `personal-intelligence/state/HANDOFF.md` first and follow it; after a compaction or restart, reread `personal-intelligence/state/MASTER_SPEC.md` in full. Sessions working on other things can ignore this section.
+
+## Web redesign initiative
+
+A visual redesign of the web front-end only (`serendipid-web/`); the backend, the iOS app and the browser extension are out of scope. When a task concerns it, read the "Visual redesign initiative" section of `serendipid-web/CLAUDE.md` and then `serendipid-web/docs/redesign/MASTER_SPEC.md` in full; reread the spec after a compaction or restart. Sessions working on other things can ignore this section.
