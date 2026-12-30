@@ -40,7 +40,7 @@ export default function ProjectEditor({ project, hasBoard }: { project: Creative
     <div className="text-sm">
       <div role="group" aria-label="State of the project" className="flex flex-wrap gap-2">
         {(Object.keys(PROJECT_STATUS_LABELS) as CreativeProjectStatus[]).map((status) => (
-          <button
+          <button data-ui="button" data-variant="secondary"
             key={status}
             type="button"
             aria-pressed={project.status === status}
@@ -56,13 +56,13 @@ export default function ProjectEditor({ project, hasBoard }: { project: Creative
       </div>
 
       <form onSubmit={save} className="mt-5">
-        <label className="font-bold">
+        <label data-ui="label" className="font-bold">
           Title
-          <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} className={`${FIELD} mt-1.5 text-base font-normal`} />
+          <input data-ui="field" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} className={`${FIELD} mt-1.5 text-base font-normal`} />
         </label>
-        <label className="mt-4 block font-bold">
+        <label data-ui="label" className="mt-4 block font-bold">
           Notes
-          <textarea
+          <textarea data-ui="field"
             rows={10}
             maxLength={50000}
             value={notes}
@@ -71,7 +71,7 @@ export default function ProjectEditor({ project, hasBoard }: { project: Creative
             className={`${FIELD} mt-1.5 text-base font-normal leading-relaxed sm:text-sm`}
           />
         </label>
-        <button
+        <button data-ui="button" data-variant="primary"
           type="submit"
           disabled={busy || !changed}
           className="mt-1.5 cursor-pointer rounded-full bg-ink px-4 py-1.5 font-bold text-bg disabled:cursor-default disabled:opacity-40"
@@ -82,19 +82,19 @@ export default function ProjectEditor({ project, hasBoard }: { project: Creative
 
       <div className="mt-8 flex flex-wrap gap-2 border-t border-line pt-4">
         {hasBoard ? (
-          <Link href={`/boards/${project.board_id}`} className={BUTTON}>
+          <Link data-ui="button" data-variant="secondary" href={`/boards/${project.board_id}`} className={BUTTON}>
             Open the moodboard
           </Link>
         ) : (
-          <button type="button" className={BUTTON} disabled={busy} onClick={makeBoard} title="A board with the posts this idea came from">
+          <button data-ui="button" data-variant="secondary" type="button" className={BUTTON} disabled={busy} onClick={makeBoard} title="A board with the posts this idea came from">
             Make a moodboard
           </button>
         )}
-        <button type="button" className={`${BUTTON} text-danger`} disabled={busy} onClick={() => setDeleting(true)}>
+        <button data-ui="button" data-variant="danger" type="button" className={`${BUTTON} text-danger`} disabled={busy} onClick={() => setDeleting(true)}>
           Delete
         </button>
       </div>
-      {error && <p className="mt-2 text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-danger">{error}</p>}
       {deleting && (
         <ConfirmDialog
           title="Delete this project?"

@@ -188,9 +188,9 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
   return (
     <div className="space-y-8">
       {/* Upload */}
-      <section className="rounded-2xl border border-line bg-surface p-5">
-        <h2 className="mb-3 text-sm font-bold text-ink-muted">Upload an export</h2>
-        <label className="block cursor-pointer rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-muted hover:border-coral hover:text-coral-ink transition-colors">
+      <section data-ui="panel" className="rounded-2xl border border-line bg-surface p-5">
+        <h2 data-ui="heading" className="mb-3 text-sm font-bold text-ink-muted">Upload an export</h2>
+        <label data-ui="dropzone" className="block cursor-pointer rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-muted hover:border-coral hover:text-coral-ink transition-colors">
           <input
             ref={fileInputRef}
             type="file"
@@ -205,16 +205,16 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
         </label>
         {files.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm text-ink">
+            <label data-ui="label" className="flex items-center gap-2 text-sm text-ink">
               Downloaded on
-              <input
+              <input data-ui="field"
                 type="date"
                 value={takenAt}
                 onChange={(e) => setTakenAt(e.target.value)}
                 className={selectClass}
               />
             </label>
-            <button
+            <button data-ui="button" data-variant="primary"
               type="button"
               onClick={handleUpload}
               disabled={uploading}
@@ -225,7 +225,7 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
           </div>
         )}
         {uploadMessage && (
-          <p
+          <p data-ui="notice" data-tone={uploadMessage.ok ? "ok" : "danger"}
             className={`mt-3 rounded-xl border px-3 py-2 text-xs ${
               uploadMessage.ok
                 ? "border-mint/40 bg-mint-soft text-mint-ink"
@@ -242,12 +242,12 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
       </section>
 
       {/* Old vs new */}
-      <section className="rounded-2xl border border-line bg-surface p-5">
+      <section data-ui="panel" className="rounded-2xl border border-line bg-surface p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-bold text-ink-muted">Compare two exports</h2>
-          <div className="flex rounded-full border border-line p-0.5 text-sm">
+          <h2 data-ui="heading" className="text-sm font-bold text-ink-muted">Compare two exports</h2>
+          <div data-ui="filters" className="flex rounded-full border border-line p-0.5 text-sm">
             {(["followers", "following"] as const).map((k) => (
-              <button
+              <button data-ui="filter" data-active={kind === k ? "true" : undefined}
                 key={k}
                 type="button"
                 onClick={() => switchKind(k)}
@@ -262,7 +262,7 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
         </div>
 
         {ofKind.length < 2 ? (
-          <p className="text-sm text-ink-muted">
+          <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted">
             {ofKind.length === 0
               ? `No ${kind} snapshots yet.`
               : `Only one ${kind} snapshot so far. Upload a newer export to compare.`}
@@ -270,9 +270,9 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-3 text-sm text-ink">
-              <label className="flex items-center gap-2">
+              <label data-ui="label" className="flex items-center gap-2">
                 Older
-                <select
+                <select data-ui="field"
                   className={selectClass}
                   value={pair.oldId}
                   onChange={(e) => setPair((p) => ({ ...p, oldId: Number(e.target.value) }))}
@@ -284,10 +284,10 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
                   ))}
                 </select>
               </label>
-              <span className="text-ink-muted">→</span>
-              <label className="flex items-center gap-2">
+              <span className="text-ink-muted"><span data-ui="glyph" data-glyph="arrow" aria-hidden="true">→</span></span>
+              <label data-ui="label" className="flex items-center gap-2">
                 Newer
-                <select
+                <select data-ui="field"
                   className={selectClass}
                   value={pair.newId}
                   onChange={(e) => setPair((p) => ({ ...p, newId: Number(e.target.value) }))}
@@ -302,9 +302,9 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
             </div>
 
             {pair.oldId === pair.newId ? (
-              <p className="mt-4 text-sm text-ink-muted">Pick two different snapshots.</p>
+              <p data-ui="notice" data-tone="info" className="mt-4 text-sm text-ink-muted">Pick two different snapshots.</p>
             ) : !comparisonData ? (
-              <p className="mt-4 text-sm text-ink-muted">Comparing…</p>
+              <p data-ui="notice" data-tone="info" className="mt-4 text-sm text-ink-muted">Comparing…</p>
             ) : comparisonData.error ? (
               <ErrorNote text={comparisonData.error} />
             ) : (
@@ -315,14 +315,14 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
       </section>
 
       {/* Followers vs following */}
-      <section className="rounded-2xl border border-line bg-surface p-5">
-        <h2 className="mb-4 text-sm font-bold text-ink-muted">Followers vs following</h2>
+      <section data-ui="panel" className="rounded-2xl border border-line bg-surface p-5">
+        <h2 data-ui="heading" className="mb-4 text-sm font-bold text-ink-muted">Followers vs following</h2>
         {!followerSnaps.length || !followingSnaps.length ? (
-          <p className="text-sm text-ink-muted">Needs at least one followers and one following snapshot.</p>
+          <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted">Needs at least one followers and one following snapshot.</p>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-3 text-sm text-ink">
-              <select
+              <select data-ui="field"
                 className={selectClass}
                 value={cross.followersId}
                 onChange={(e) => setCross((c) => ({ ...c, followersId: Number(e.target.value) }))}
@@ -334,7 +334,7 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
                 ))}
               </select>
               <span className="text-ink-muted">vs</span>
-              <select
+              <select data-ui="field"
                 className={selectClass}
                 value={cross.followingId}
                 onChange={(e) => setCross((c) => ({ ...c, followingId: Number(e.target.value) }))}
@@ -347,13 +347,13 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
               </select>
             </div>
             {!relationshipData ? (
-              <p className="mt-4 text-sm text-ink-muted">Comparing…</p>
+              <p data-ui="notice" data-tone="info" className="mt-4 text-sm text-ink-muted">Comparing…</p>
             ) : relationshipData.error ? (
               <ErrorNote text={relationshipData.error} />
             ) : (
               relationshipData.data && (
                 <>
-                  <p className="mt-4 text-sm text-ink-muted">
+                  <p data-ui="stat" className="mt-4 text-sm text-ink-muted">
                     {relationshipData.data.mutual_count.toLocaleString()} mutual.
                   </p>
                   <div className="mt-3 grid gap-4 md:grid-cols-2">
@@ -372,7 +372,7 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
                   </div>
                   {relationshipData.data.famous_not_following_back.length > 0 && (
                     <details className="mt-4">
-                      <summary className="cursor-pointer text-sm text-ink-muted hover:text-coral-ink">
+                      <summary data-ui="heading" className="cursor-pointer text-sm text-ink-muted hover:text-coral-ink">
                         Famous accounts that don&apos;t follow back (
                         {relationshipData.data.famous_not_following_back.length}), not counted above
                       </summary>
@@ -394,16 +394,16 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
       </section>
 
       {/* Snapshots */}
-      <section>
-        <h2 className="mb-3 text-sm font-bold text-ink-muted">Saved snapshots</h2>
+      <section data-ui="section">
+        <h2 data-ui="heading" className="mb-3 text-sm font-bold text-ink-muted">Saved snapshots</h2>
         {snapshots.length === 0 ? (
-          <p className="text-sm text-ink-muted">Nothing uploaded yet.</p>
+          <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted">Nothing uploaded yet.</p>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-            <table className="w-full text-sm">
+            <table data-ui="table" className="w-full text-sm">
               <tbody>
                 {snapshots.map((s) => (
-                  <tr key={s.id} className="border-b border-line last:border-0">
+                  <tr data-ui="row" key={s.id} className="border-b border-line last:border-0">
                     <td className="px-4 py-2 text-ink">{formatDay(s.taken_at)}</td>
                     <td className="px-4 py-2 capitalize text-ink">{s.kind}</td>
                     <td className="px-4 py-2 text-right text-ink-muted">{s.count.toLocaleString()}</td>
@@ -411,7 +411,7 @@ export default function FollowersTool({ initialSnapshots }: { initialSnapshots: 
                       {s.source_files.join(", ")}
                     </td>
                     <td className="px-4 py-2 text-right">
-                      <button
+                      <button data-ui="button" data-variant="danger"
                         type="button"
                         onClick={() => handleDelete(s.id)}
                         onBlur={() => setConfirmDelete((c) => (c === s.id ? null : c))}
@@ -437,7 +437,7 @@ function ComparisonResult({ result }: { result: FollowerComparison }) {
   const isFollowers = result.kind === "followers";
   return (
     <>
-      <p className="mt-4 text-sm text-ink-muted">
+      <p data-ui="notice" data-tone="info" className="mt-4 text-sm text-ink-muted">
         {result.unchanged_count.toLocaleString()} unchanged between {formatDay(result.old.taken_at)} and{" "}
         {formatDay(result.new.taken_at)}.
         {isFollowers && " Someone who renamed their account shows up as both lost and new."}
@@ -484,13 +484,13 @@ function PersonList({
   const toneClass = tone === "coral" ? "bg-coral-soft text-coral-ink" : "bg-teal-soft text-teal-ink";
 
   return (
-    <div className="rounded-xl border border-line">
+    <div data-ui="panel" className="rounded-xl border border-line">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
-        <h3 className="text-sm font-bold text-ink">
-          {title} <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${toneClass}`}>{entries.length}</span>
+        <h3 data-ui="heading" className="text-sm font-bold text-ink">
+          {title} <span data-ui="chip" data-kind="count" className={`ml-1 rounded-full px-2 py-0.5 text-xs ${toneClass}`}>{entries.length}</span>
         </h3>
         {entries.length > 12 && (
-          <input
+          <input data-ui="field"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -500,8 +500,8 @@ function PersonList({
         )}
       </div>
       {showYouFollow && youFollowCount > 0 && (
-        <label className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-xs text-ink-muted">
-          <input
+        <label data-ui="label" className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-xs text-ink-muted">
+          <input data-ui="check"
             type="checkbox"
             checked={onlyYouFollow}
             onChange={(e) => setOnlyYouFollow(e.target.checked)}
@@ -511,13 +511,13 @@ function PersonList({
         </label>
       )}
       {visible.length === 0 ? (
-        <p className="px-3 py-4 text-sm text-ink-muted">{entries.length ? "No matches." : "Nobody."}</p>
+        <p data-ui="notice" data-tone="empty" className="px-3 py-4 text-sm text-ink-muted">{entries.length ? "No matches." : "Nobody."}</p>
       ) : (
         <ul className="max-h-96 overflow-y-auto">
           {visible.map((e) => {
             const date = formatUnix(e.followed_at);
             return (
-              <li key={e.username} className="flex items-center justify-between gap-2 border-b border-line px-3 py-1.5 last:border-0">
+              <li data-ui="row" key={e.username} className="flex items-center justify-between gap-2 border-b border-line px-3 py-1.5 last:border-0">
                 <a
                   href={e.href}
                   target="_blank"
@@ -528,7 +528,7 @@ function PersonList({
                 </a>
                 <span className="flex shrink-0 items-center gap-2 text-xs text-ink-muted">
                   {showYouFollow && e.you_follow && (
-                    <span className="rounded-full bg-yellow-soft px-2 py-0.5 font-bold text-yellow-ink">you follow</span>
+                    <span data-ui="chip" data-kind="status" className="rounded-full bg-yellow-soft px-2 py-0.5 font-bold text-yellow-ink">you follow</span>
                   )}
                   {date && <span title={dateLabel}>{date}</span>}
                 </span>
@@ -543,6 +543,6 @@ function PersonList({
 
 function ErrorNote({ text }: { text: string }) {
   return (
-    <p className="mt-4 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">{text}</p>
+    <p data-ui="notice" data-tone="danger" className="mt-4 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">{text}</p>
   );
 }

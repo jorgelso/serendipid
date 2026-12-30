@@ -34,11 +34,11 @@ export default function CreativeStatusBar({ status, pending }: { status: Creativ
   }
 
   return (
-    <div className="mb-6 space-y-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
+    <div data-ui="panel" className="mb-6 space-y-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
       {(status.undecided > 0 || status.sorting || status.sort_error) && (
         <div className="flex flex-wrap items-center gap-3">
           {status.undecided > 0 && <span>{posts(status.undecided)} not sorted yet</span>}
-          <button
+          <button data-ui="button" data-variant="secondary"
             type="button"
             className={BUTTON}
             disabled={busy || status.sorting}
@@ -46,40 +46,40 @@ export default function CreativeStatusBar({ status, pending }: { status: Creativ
           >
             {status.sorting ? "Sorting…" : "Sort now"}
           </button>
-          {status.sort_error && <span className="text-danger">Sorting stopped: {status.sort_error}</span>}
+          {status.sort_error && <span data-ui="notice" data-tone="danger" className="text-danger">Sorting stopped: {status.sort_error}</span>}
         </div>
       )}
 
       {(waiting > 0 || sent > 0 || problem) && (
         <div className="flex flex-wrap items-center gap-3">
-          <span>
+          <span data-ui="notice" data-tone="info">
             {problem === "limit"
               ? `The monthly limit of ${usd(status.limit_usd)} is reached. ${posts(waiting)} waiting.`
               : `Analysing ${posts(waiting + sent)}. This takes a few minutes; you can leave the page.`}
           </span>
           {problem === "limit" && (
-            <Link href="/creativity/costs" className="font-bold text-coral-ink">
+            <Link data-ui="button" data-variant="quiet" href="/creativity/costs" className="font-bold text-coral-ink">
               Change the limit
             </Link>
           )}
           {problem && !status.working && (
-            <button type="button" className={BUTTON} disabled={busy} onClick={() => run("/api/creative/analyse", { shortcodes: [] })}>
+            <button data-ui="button" data-variant="secondary" type="button" className={BUTTON} disabled={busy} onClick={() => run("/api/creative/analyse", { shortcodes: [] })}>
               Continue
             </button>
           )}
           {waiting > 0 && (
-            <button type="button" className={BUTTON} disabled={busy} onClick={() => run("/api/creative/analyse", undefined, "DELETE")}>
+            <button data-ui="button" data-variant="danger" type="button" className={BUTTON} disabled={busy} onClick={() => run("/api/creative/analyse", undefined, "DELETE")}>
               Cancel the {waiting} not sent yet
             </button>
           )}
-          {problem && problem !== "limit" && <span className="text-danger">{problem}</span>}
+          {problem && problem !== "limit" && <span data-ui="notice" data-tone="danger" className="text-danger">{problem}</span>}
         </div>
       )}
 
       {pending.length > 0 && !choosing && (
         <div className="flex flex-wrap items-center gap-3">
           <span>{posts(pending.length)} not analysed yet</span>
-          <button type="button" className={BUTTON} onClick={() => setChoosing(true)}>
+          <button data-ui="button" data-variant="secondary" type="button" className={BUTTON} onClick={() => setChoosing(true)}>
             Analyse…
           </button>
         </div>
@@ -87,10 +87,10 @@ export default function CreativeStatusBar({ status, pending }: { status: Creativ
 
       {pending.length > 0 && choosing && (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="How many posts to analyse">
+          <div data-ui="filters" className="flex flex-wrap items-center gap-2" role="group" aria-label="How many posts to analyse">
             <span className="mr-1">Newest saved first:</span>
             {amounts.map((n) => (
-              <button
+              <button data-ui="filter"
                 key={n}
                 type="button"
                 aria-pressed={chosen === n}
@@ -109,7 +109,7 @@ export default function CreativeStatusBar({ status, pending }: { status: Creativ
             {cost > left && " What does not fit waits until next month, or until you raise the limit."}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button
+            <button data-ui="button" data-variant="primary"
               type="button"
               disabled={busy}
               onClick={analyse}
@@ -117,14 +117,14 @@ export default function CreativeStatusBar({ status, pending }: { status: Creativ
             >
               Analyse {posts(chosen)} for about {usd(cost)}
             </button>
-            <button type="button" className={BUTTON} onClick={() => setChoosing(false)}>
+            <button data-ui="button" data-variant="secondary" type="button" className={BUTTON} onClick={() => setChoosing(false)}>
               Cancel
             </button>
           </div>
         </div>
       )}
 
-      {error && <p className="text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="text-danger">{error}</p>}
     </div>
   );
 }

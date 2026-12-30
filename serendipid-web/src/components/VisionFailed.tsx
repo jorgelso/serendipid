@@ -105,10 +105,10 @@ export default function VisionFailed() {
   }
 
   return (
-    <div className="mb-8 rounded-2xl border border-line bg-surface p-5">
+    <div data-ui="panel" className="mb-8 rounded-2xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-ink-muted">
+          <h2 data-ui="heading" className="text-sm font-bold text-ink-muted">
             Vision failed{posts.length > 0 ? ` (${posts.length})` : ""}
           </h2>
           <p className="mt-1 max-w-xl text-xs text-ink-muted">
@@ -119,6 +119,7 @@ export default function VisionFailed() {
         <div className="flex flex-wrap items-center gap-2">
           {posts.length > 1 && (
             <button
+              data-ui="button" data-variant="secondary"
               onClick={() => rescan(posts.map((p) => p.shortcode), "all")}
               disabled={busy !== null}
               className={buttonClass}
@@ -126,26 +127,26 @@ export default function VisionFailed() {
               {busy === "all" ? "Starting…" : `Re-run all ${posts.length}`}
             </button>
           )}
-          <button onClick={load} disabled={loading || busy !== null} className={buttonClass}>
-            {loading ? "Loading…" : "↻ Refresh"}
+          <button data-ui="button" data-variant="secondary" onClick={load} disabled={loading || busy !== null} className={buttonClass}>
+            {loading ? "Loading…" : <><span data-ui="glyph" data-glyph="refresh" aria-hidden="true">↻</span> Refresh</>}
           </button>
         </div>
       </div>
 
       {error && (
-        <p className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
+        <p data-ui="notice" data-tone="danger" className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
           {error}
         </p>
       )}
-      {notice && <p className="mt-3 text-xs font-bold text-teal-ink">{notice}</p>}
+      {notice && <p data-ui="notice" data-tone="info" className="mt-3 text-xs font-bold text-teal-ink">{notice}</p>}
 
       {!loading && !error && posts.length === 0 && (
-        <p className="mt-4 text-sm text-ink-muted">No post is missing its visual analysis.</p>
+        <p data-ui="notice" data-tone="empty" className="mt-4 text-sm text-ink-muted">No post is missing its visual analysis.</p>
       )}
 
       {posts.length > 0 && (
-        <div className="mt-4 overflow-x-auto rounded-xl border border-line">
-          <table className="w-full min-w-[640px] border-collapse text-sm">
+        <div data-ui="table-frame" className="mt-4 overflow-x-auto rounded-xl border border-line">
+          <table data-ui="table" className="w-full min-w-[640px] border-collapse text-sm">
             <thead className="bg-surface-2">
               <tr className="border-b border-line">
                 <th className={headCell}>Post</th>
@@ -157,7 +158,7 @@ export default function VisionFailed() {
             </thead>
             <tbody>
               {posts.map((post) => (
-                <tr key={post.shortcode} className="border-b border-line last:border-0">
+                <tr data-ui="row" key={post.shortcode} className="border-b border-line last:border-0">
                   <td className="px-3 py-2.5">
                     <Link href={`/post/${post.shortcode}`} className="font-bold text-ink hover:text-coral-ink">
                       {post.title || post.shortcode}
@@ -177,6 +178,7 @@ export default function VisionFailed() {
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     <button
+                      data-ui="button" data-variant="secondary"
                       onClick={() => rescan([post.shortcode], post.shortcode)}
                       disabled={busy !== null}
                       className={buttonClass}

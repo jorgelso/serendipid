@@ -26,7 +26,7 @@ export default function ChatSourceCards({
 
   if (!expanded) {
     return (
-      <button
+      <button data-ui="button" data-variant="quiet"
         type="button"
         onClick={() => setExpanded(true)}
         className="mt-2 text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
@@ -39,7 +39,7 @@ export default function ChatSourceCards({
   return (
     <div className="mt-2">
       {mode === "on-demand" && (
-        <button
+        <button data-ui="button" data-variant="quiet"
           type="button"
           onClick={() => setExpanded(false)}
           className="mb-2 text-xs font-bold text-ink-muted hover:text-ink transition-colors"
@@ -47,9 +47,9 @@ export default function ChatSourceCards({
           Hide sources
         </button>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div data-ui="grid" className="flex flex-wrap gap-2">
         {sources.map((source) => (
-          <a
+          <a data-ui="tile"
             key={source.shortcode}
             href={source.url}
             target="_blank"
@@ -57,7 +57,7 @@ export default function ChatSourceCards({
             className="flex items-center gap-2 rounded-2xl border border-line bg-surface pr-3 hover:-translate-y-0.5 transition-transform"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <img data-ui="thumb"
               src={`/api/thumbnail/${source.shortcode}`}
               alt=""
               className="h-10 w-10 rounded-l-2xl object-cover shrink-0 bg-surface-2"

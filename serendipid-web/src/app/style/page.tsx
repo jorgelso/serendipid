@@ -16,7 +16,7 @@ export default async function StyleProfilePage() {
   const unread = uploads.filter((upload) => !upload.analysed_at).length;
   return (
     <>
-      <div className="mb-6 max-w-[46rem] rounded-2xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed">
+      <div data-ui="notice" data-tone="info" className="mb-6 max-w-[46rem] rounded-2xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed">
         This profile was read out of the clothes in your saved posts.{" "}
         {uploads.length === 0
           ? "It gets better with pictures you choose yourself: "
@@ -30,7 +30,7 @@ export default async function StyleProfilePage() {
         </Link>
         .
       </div>
-      <p className="mb-2 text-sm text-ink-muted">
+      <p data-ui="page-intro" className="mb-2 text-sm text-ink-muted">
         Version {profile.version}, written {profile.updated}.
       </p>
       <LabelKey />

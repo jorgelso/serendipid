@@ -1,8 +1,8 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { seededRotation, seededTapeColor, type TapeColor } from "@/lib/collage";
 
 interface CutoutChipProps {
-  children: string;
+  children: ReactNode;
   seed: number;
   rotationRange?: number;
   size?: "sm" | "md" | "lg";
@@ -28,7 +28,7 @@ const SIZE_CLASS: Record<NonNullable<CutoutChipProps["size"]>, string> = {
 export default function CutoutChip({ children, seed, rotationRange = 5, size = "md", className = "", style, color: colorOverride }: CutoutChipProps) {
   const color: TapeColor = colorOverride ?? seededTapeColor(seed);
   return (
-    <span
+    <span data-ui="cutout"
       style={{
         transform: `rotate(${seededRotation(seed, rotationRange)}deg)`,
         backgroundColor: `var(--color-${color}-soft)`,

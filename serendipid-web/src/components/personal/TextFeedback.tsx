@@ -49,7 +49,7 @@ export default function TextFeedback({
       {choices.length > 0 && (
         <div className="mb-1.5 flex flex-wrap gap-1.5">
           {choices.map((choice) => (
-            <button
+            <button data-ui="button" data-variant="secondary"
               key={choice}
               type="button"
               aria-pressed={text.trim() === choice}
@@ -66,7 +66,7 @@ export default function TextFeedback({
           ))}
         </div>
       )}
-      <textarea
+      <textarea data-ui="field"
         value={text}
         rows={rows}
         maxLength={6000}
@@ -78,7 +78,7 @@ export default function TextFeedback({
         className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm leading-relaxed focus:border-ink focus:outline-none"
       />
       <div className="mt-1.5 flex items-center gap-3">
-        <button
+        <button data-ui="button" data-variant="primary"
           type="button"
           disabled={!changed || state === "busy"}
           onClick={save}
@@ -86,8 +86,8 @@ export default function TextFeedback({
         >
           {state === "busy" ? "Saving" : button}
         </button>
-        {state === "done" && <span className="text-xs text-teal-ink">Saved. The next session will read it.</span>}
-        {state === "failed" && <span className="text-xs text-coral-ink">Not saved. Try again.</span>}
+        {state === "done" && <span data-ui="notice" data-tone="ok" className="text-xs text-teal-ink">Saved. The next session will read it.</span>}
+        {state === "failed" && <span data-ui="notice" data-tone="danger" className="text-xs text-coral-ink">Not saved. Try again.</span>}
       </div>
     </div>
   );

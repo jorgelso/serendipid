@@ -99,13 +99,14 @@ function LegendRow({
     : { backgroundColor: colorForSlot(palette, entry.colorSlot) };
   return (
     <button
+      data-ui="filter" data-active={isActive ? "true" : undefined}
       type="button"
       onClick={onClick}
       className={`flex items-center gap-2 rounded-xl px-2 py-1.5 text-left text-xs font-semibold transition-colors ${
         isActive ? "bg-surface-2" : "hover:bg-surface-2"
       } ${isDimmed ? "opacity-40" : ""}`}
     >
-      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={swatchStyle} />
+      <span data-ui="swatch" className="h-2.5 w-2.5 shrink-0 rounded-full" style={swatchStyle} />
       <span className="flex-1 truncate">{entry.label}</span>
       <span className="text-ink-muted">{entry.count}</span>
     </button>
@@ -131,13 +132,14 @@ export default function VectorSpaceLegend({
   const activeEntry = activeSelection !== null ? entries.find((e) => e.key === activeSelection) : undefined;
 
   return (
-    <div className="pointer-events-auto flex max-h-[70vh] w-56 flex-col gap-1 overflow-y-auto rounded-2xl border border-line bg-surface/90 p-3 shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md">
+    <div data-ui="panel" className="pointer-events-auto flex max-h-[70vh] w-56 flex-col gap-1 overflow-y-auto rounded-2xl border border-line bg-surface/90 p-3 shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md">
       <div className="flex items-center justify-between px-1 pb-1">
-        <span className="font-display text-xs font-bold text-ink-muted uppercase tracking-wide">
+        <span data-ui="heading" className="font-display text-xs font-bold text-ink-muted uppercase tracking-wide">
           Clusters
         </span>
         {activeSelection !== null && (
           <button
+            data-ui="button" data-variant="quiet"
             type="button"
             onClick={() => onSelect(null)}
             className="text-[11px] font-bold text-coral-ink hover:underline"
@@ -168,11 +170,12 @@ export default function VectorSpaceLegend({
       {rest.length > 0 && (
         <>
           <button
+            data-ui="button" data-variant="quiet"
             type="button"
             onClick={() => onExpandedChange(!expanded)}
             className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-left text-xs font-semibold text-ink-muted hover:bg-surface-2"
           >
-            <span className="w-2.5 shrink-0 text-center">{expanded ? "−" : "+"}</span>
+            <span className="w-2.5 shrink-0 text-center"><span data-ui="glyph" data-glyph="caret" aria-hidden="true">{expanded ? "−" : "+"}</span></span>
             <span className="flex-1 truncate">
               {expanded ? "Hide" : "Show"} {rest.length} more theme{rest.length === 1 ? "" : "s"}
             </span>

@@ -17,13 +17,13 @@ export default async function BoardsPage() {
 
   return (
     <ScrapbookPage>
-      <div className="mx-auto max-w-6xl px-5 py-8 sm:px-10">
+      <div data-ui="page" className="mx-auto max-w-6xl px-5 py-8 sm:px-10">
         <ScrapbookMasthead
           words={["Boards"]}
           subtitle="Your own curated groupings of posts, separate from Instagram's saved collections. Each board can hold sub-collections for a second level of organization."
         />
 
-        <div
+        <div data-ui="panel"
           style={{ backgroundColor: "var(--paper-bg)" }}
           className="border-line relative z-10 mt-6 mb-8 max-w-md rounded-sm border p-4 shadow-[0_8px_16px_-8px_rgba(0,0,0,0.35)]"
         >
@@ -33,19 +33,19 @@ export default async function BoardsPage() {
         </div>
 
         {errorMessage && (
-          <div className="border-danger/30 bg-danger-soft text-coral-ink relative z-10 rounded-2xl border px-4 py-3 text-sm">
+          <div data-ui="notice" data-tone="danger" className="border-danger/30 bg-danger-soft text-coral-ink relative z-10 rounded-2xl border px-4 py-3 text-sm">
             {errorMessage}
           </div>
         )}
 
         {!errorMessage && boards.length === 0 && (
-          <p className="font-hand text-ink-muted py-16 text-center text-lg">
+          <p data-ui="notice" data-tone="empty" className="font-hand text-ink-muted py-16 text-center text-lg">
             Nothing pinned up yet — create your first board above.
           </p>
         )}
 
         {!errorMessage && boards.length > 0 && (
-          <div className="relative z-10 columns-1 gap-x-2 sm:columns-2 lg:columns-3 xl:columns-4">
+          <div data-ui="grid" className="relative z-10 columns-1 gap-x-2 sm:columns-2 lg:columns-3 xl:columns-4">
             {boards.map((board, i) => (
               <BoardCard key={board.id} board={board} index={i} />
             ))}

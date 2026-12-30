@@ -35,10 +35,10 @@ export default function OutfitsFor({ initial }: { initial: Choice }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm font-bold">Outfits</span>
-      <div role="radiogroup" aria-label="Outfits for" className="inline-flex rounded-full bg-surface-2 p-1">
+      <span data-ui="label" className="text-sm font-bold">Outfits</span>
+      <div data-ui="filters" role="radiogroup" aria-label="Outfits for" className="inline-flex rounded-full bg-surface-2 p-1">
         {OPTIONS.map((option) => (
-          <button
+          <button data-ui="filter" data-active={current === option.value ? "true" : undefined}
             key={option.value}
             type="button"
             role="radio"
@@ -51,7 +51,7 @@ export default function OutfitsFor({ initial }: { initial: Choice }) {
           </button>
         ))}
       </div>
-      {state === "failed" && <span className="text-xs text-coral-ink">Not saved. Try again.</span>}
+      {state === "failed" && <span data-ui="notice" data-tone="danger" className="text-xs text-coral-ink">Not saved. Try again.</span>}
     </div>
   );
 }

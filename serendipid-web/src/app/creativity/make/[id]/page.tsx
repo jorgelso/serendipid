@@ -21,7 +21,7 @@ export default async function RoundPage(props: PageProps<"/creativity/make/[id]"
   } catch (err) {
     if (err instanceof SerendipidApiError && err.status === 404) notFound();
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+      <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
         {err instanceof SerendipidApiError ? err.message : "Something went wrong loading these ideas."}
       </div>
     );
@@ -65,7 +65,7 @@ export default async function RoundPage(props: PageProps<"/creativity/make/[id]"
       </div>
       <RoundControls round={round} />
       {round.ideas.length > 0 && (
-        <div className={`mt-6 grid gap-5 ${round.ideas.length > 1 ? "lg:grid-cols-3" : "max-w-2xl"}`}>
+        <div data-ui="grid" className={`mt-6 grid gap-5 ${round.ideas.length > 1 ? "lg:grid-cols-3" : "max-w-2xl"}`}>
           {round.ideas.map((idea, i) => (
             <CreativeIdeaCard key={idea.title} idea={idea} names={names}>
               <IdeaActions round={round.id} idea={i} projectId={idea.project_id} />

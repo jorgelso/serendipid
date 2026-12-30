@@ -36,19 +36,19 @@ export default function ConfirmDialog({
       labelledBy={titleId}
       panelClassName="w-full max-w-sm rounded-3xl bg-surface p-5"
     >
-      <h2 id={titleId} className="font-display font-semibold text-lg">{title}</h2>
+      <h2 data-ui="heading" id={titleId} className="font-display font-semibold text-lg">{title}</h2>
       {/* pre-line: callers append an error after "\n\n". */}
       <p className="mt-2 text-sm leading-relaxed text-ink-muted whitespace-pre-line">{message}</p>
 
       <div className="mt-5 flex justify-end gap-2">
-        <button
+        <button data-ui="button" data-variant="secondary"
           onClick={onCancel}
           disabled={busy}
           className="rounded-full border border-line text-ink text-sm font-bold px-4 py-2 disabled:opacity-50"
         >
           {cancelLabel}
         </button>
-        <button
+        <button data-ui="button" data-variant={danger ? "danger" : "primary"}
           onClick={onConfirm}
           disabled={busy}
           className={`rounded-full text-sm font-bold px-4 py-2 text-bg disabled:opacity-50 ${

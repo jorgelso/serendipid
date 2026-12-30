@@ -18,7 +18,7 @@ export default function ChooseButton({ shortcode, compact = false }: { shortcode
   const blocked = full && !chosen;
   const title = blocked ? `${MAX_CHOSEN} posts at most` : chosen ? "Chosen for an idea. Take it out" : "Use it for an idea";
   return (
-    <button
+    <button data-ui="button" data-variant={compact ? "icon" : "secondary"}
       type="button"
       onClick={() => toggle(shortcode)}
       disabled={blocked}

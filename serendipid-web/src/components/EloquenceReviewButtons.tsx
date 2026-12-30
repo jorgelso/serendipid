@@ -83,45 +83,45 @@ export default function EloquenceReviewButtons({
   const busy = pending === "approving" || pending === "rejecting" || pending === "ignoring";
 
   return (
-    <div className="mt-4 border-t border-line pt-3">
+    <div data-ui="post-actions" className="mt-4 border-t border-line pt-3">
       <div className="flex items-center gap-2">
-        <button
+        <button data-ui="button" data-variant="secondary"
           type="button"
           onClick={approve}
           disabled={busy}
           className="flex-1 rounded-full bg-teal/15 px-3 py-1.5 text-xs font-bold text-teal-ink hover:bg-teal/25 transition-colors disabled:opacity-50 cursor-pointer"
         >
-          {pending === "approving" ? "Approving…" : "✓ Approve"}
+          {pending === "approving" ? "Approving…" : <><span data-ui="glyph" data-glyph="check" aria-hidden="true">✓</span> Approve</>}
         </button>
         {pending === "confirm-reject" ? (
           <>
-            <button
+            <button data-ui="button" data-variant="danger"
               type="button"
               onClick={reject}
               className="flex-1 rounded-full bg-danger px-3 py-1.5 text-xs font-bold text-bg hover:opacity-85 transition-opacity cursor-pointer"
             >
               Confirm reject
             </button>
-            <button
+            <button data-ui="button" data-variant="icon"
               type="button"
               onClick={() => setPending("idle")}
               aria-label="Cancel reject"
               className="rounded-full border border-line px-2.5 py-1.5 text-xs font-bold text-ink-muted hover:text-ink transition-colors cursor-pointer"
             >
-              ✕
+              <span data-ui="glyph" data-glyph="close" aria-hidden="true">✕</span>
             </button>
           </>
         ) : (
           <>
-            <button
+            <button data-ui="button" data-variant="danger"
               type="button"
               onClick={() => setPending("confirm-reject")}
               disabled={busy}
               className="flex-1 rounded-full bg-danger-soft px-3 py-1.5 text-xs font-bold text-coral-ink hover:bg-danger/20 transition-colors disabled:opacity-50 cursor-pointer"
             >
-              {pending === "rejecting" ? "Rejecting…" : "✕ Reject"}
+              {pending === "rejecting" ? "Rejecting…" : <><span data-ui="glyph" data-glyph="close" aria-hidden="true">✕</span> Reject</>}
             </button>
-            <button
+            <button data-ui="button" data-variant="secondary"
               type="button"
               onClick={ignore}
               disabled={busy}
@@ -133,7 +133,7 @@ export default function EloquenceReviewButtons({
           </>
         )}
       </div>
-      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-xs text-danger">{error}</p>}
     </div>
   );
 }

@@ -6,7 +6,7 @@ export default function AddToLibraryButton({ shortcode }: { shortcode: string })
   const { run, busy, error } = useCreativeAction();
   return (
     <div className="text-sm">
-      <button
+      <button data-ui="button" data-variant="secondary"
         type="button"
         disabled={busy}
         onClick={() => run(`/api/creative/posts/${encodeURIComponent(shortcode)}/scope`, { inScope: true })}
@@ -14,7 +14,7 @@ export default function AddToLibraryButton({ shortcode }: { shortcode: string })
       >
         Add to the Creativity Library
       </button>
-      {error && <span className="ml-3 text-danger">{error}</span>}
+      {error && <span data-ui="notice" data-tone="danger" className="ml-3 text-danger">{error}</span>}
     </div>
   );
 }

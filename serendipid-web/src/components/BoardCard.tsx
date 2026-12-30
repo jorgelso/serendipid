@@ -69,7 +69,7 @@ export default function BoardCard({ board, index }: { board: Board; index: numbe
   const stagger = ["4px", "58px", "26px", "42px"][index % 4];
 
   return (
-    <div
+    <div data-ui="tile"
       style={{ marginTop: stagger, marginLeft: index % 2 === 0 ? "0px" : "14px", zIndex: seededZIndex(seed, 1, 5) }}
       className="group relative mb-[-8px] w-fit break-inside-avoid pt-9 pr-7 pb-11 pl-2"
     >
@@ -93,7 +93,7 @@ export default function BoardCard({ board, index }: { board: Board; index: numbe
         {mainShortcode ? (
           <PolaroidThumb src={`/api/thumbnail/${mainShortcode}`} alt={board.name} seed={seed} size="lg" />
         ) : (
-          <div
+          <div data-ui="thumb"
             style={{ transform: `rotate(${seededRotation(seed, 5)}deg)` }}
             className="border-line bg-surface-2 font-hand text-ink-muted flex h-48 w-36 items-center justify-center rounded-sm border border-dashed text-center text-xs"
           >
@@ -110,7 +110,9 @@ export default function BoardCard({ board, index }: { board: Board; index: numbe
         style={{ top: `${-10 - seededOffset(seed + 5, 6)}px`, left: `${-6 + seededOffset(seed + 6, 10)}px`, zIndex: 20 }}
       >
         <CutoutChip seed={seed + 7} size="md" rotationRange={6} className="line-clamp-2">
-          {`${board.icon ?? "🗂️"} ${board.name}`}
+          <span>
+            <span data-ui="glyph" data-glyph="custom" aria-hidden="true">{board.icon ?? "🗂️"}</span> {board.name}
+          </span>
         </CutoutChip>
       </div>
 
@@ -147,17 +149,17 @@ export default function BoardCard({ board, index }: { board: Board; index: numbe
       )}
 
       <div className="absolute opacity-0 transition-opacity group-hover:opacity-100" style={{ top: "0px", right: "-2px", zIndex: 30 }}>
-        <button
+        <button data-ui="button" data-variant="danger"
           type="button"
           onClick={() => setConfirming(true)}
           className="text-coral-ink text-xs font-bold hover:opacity-70 transition-opacity"
         >
-          🗑
+          <span data-ui="glyph" data-glyph="trash">🗑</span>
         </button>
       </div>
 
       {error && (
-        <p className="text-danger font-hand absolute text-xs" style={{ top: "270px", left: "6px", zIndex: 20 }}>
+        <p data-ui="notice" data-tone="danger" className="text-danger font-hand absolute text-xs" style={{ top: "270px", left: "6px", zIndex: 20 }}>
           {error}
         </p>
       )}

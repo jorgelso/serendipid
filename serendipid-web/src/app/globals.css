@@ -233,11 +233,12 @@
   --color-danger: var(--color-danger);
   --color-danger-soft: var(--color-danger-soft);
 
-  --font-display: var(--font-fredoka), system-ui, sans-serif;
-  --font-body: var(--font-nunito), system-ui, sans-serif;
+  /* A web style (src/skins) names its own faces through --skin-*. */
+  --font-display: var(--skin-display, var(--font-fredoka)), system-ui, sans-serif;
+  --font-body: var(--skin-body, var(--font-nunito)), system-ui, sans-serif;
   /* Handwritten/marker voice for the study guides "corkboard" collage
      (src/app/study-guides) only — see layout.tsx's kalam font. */
-  --font-hand: var(--font-kalam), cursive;
+  --font-hand: var(--skin-hand, var(--font-kalam)), cursive;
 }
 
 body {

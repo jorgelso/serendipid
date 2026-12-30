@@ -46,9 +46,9 @@ export default async function BoardDetailPage(props: PageProps<"/boards/[boardId
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8">
+    <div data-ui="page" className="mx-auto max-w-5xl px-5 py-8">
       {errorMessage && (
-        <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+        <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
           {errorMessage}
         </div>
       )}

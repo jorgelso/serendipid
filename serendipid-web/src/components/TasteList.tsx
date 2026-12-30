@@ -28,12 +28,12 @@ function Pictures({ label, shortcodes, names }: { label: string; shortcodes: str
   const known = shortcodes.filter((shortcode) => names.has(shortcode)).slice(0, MOST_PICTURES);
   if (!known.length) return null;
   return (
-    <div className="mt-2 flex items-center gap-1.5">
+    <div data-ui="pictures" className="mt-2 flex items-center gap-1.5">
       <span className="mr-1 text-xs text-ink-muted">{label}</span>
       {known.map((shortcode) => {
         const { text, thumbnail } = names.get(shortcode)!;
         return (
-          <Link key={shortcode} href={creativeHref(shortcode)} title={text} aria-label={text} className="block h-12 w-10 overflow-hidden rounded-md bg-surface-2">
+          <Link data-ui="thumb" key={shortcode} href={creativeHref(shortcode)} title={text} aria-label={text} className="block h-12 w-10 overflow-hidden rounded-md bg-surface-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {thumbnail && <img src={thumbnail} alt="" loading="lazy" className="h-full w-full object-cover" />}
           </Link>
@@ -59,12 +59,13 @@ function Claim({ claim, names }: { claim: CreativeClaim; names: PostNames }) {
   }
 
   return (
-    <li className="py-3.5">
+    <li data-ui="row" className="py-3.5">
       {draft === null ? (
         <p className="text-[15px] font-bold leading-snug">{claim.text ?? inWords(claim.name!)}</p>
       ) : (
         <form onSubmit={save} className="flex flex-wrap gap-2">
           <input
+            data-ui="field"
             aria-label="What you like"
             autoFocus
             maxLength={300}
@@ -72,10 +73,10 @@ function Claim({ claim, names }: { claim: CreativeClaim; names: PostNames }) {
             onChange={(e) => setDraft(e.target.value)}
             className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-base sm:text-sm"
           />
-          <button type="submit" disabled={busy || !draft.trim()} className={`${CHIP} border-ink bg-ink text-bg`}>
+          <button data-ui="button" data-variant="primary" type="submit" disabled={busy || !draft.trim()} className={`${CHIP} border-ink bg-ink text-bg`}>
             Save
           </button>
-          <button type="button" onClick={() => setDraft(null)} className={`${CHIP} border-line`}>
+          <button data-ui="button" data-variant="secondary" type="button" onClick={() => setDraft(null)} className={`${CHIP} border-line`}>
             Cancel
           </button>
         </form>
@@ -86,6 +87,7 @@ function Claim({ claim, names }: { claim: CreativeClaim; names: PostNames }) {
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         {(["yes", "no"] as const).map((value) => (
           <button
+            data-ui="button" data-variant="secondary"
             key={value}
             type="button"
             disabled={busy}
@@ -97,17 +99,17 @@ function Claim({ claim, names }: { claim: CreativeClaim; names: PostNames }) {
           </button>
         ))}
         {claim.text !== null && draft === null && (
-          <button type="button" onClick={() => setDraft(claim.text)} className="cursor-pointer px-1 text-sm font-bold text-coral-ink">
+          <button data-ui="button" data-variant="quiet" type="button" onClick={() => setDraft(claim.text)} className="cursor-pointer px-1 text-sm font-bold text-coral-ink">
             Edit
           </button>
         )}
         {claim.text !== null && (
-          <button type="button" disabled={busy} onClick={() => run(path, undefined, "DELETE")} className="cursor-pointer px-1 text-sm font-bold text-ink-muted hover:text-danger">
+          <button data-ui="button" data-variant="danger" type="button" disabled={busy} onClick={() => run(path, undefined, "DELETE")} className="cursor-pointer px-1 text-sm font-bold text-ink-muted hover:text-danger">
             Remove
           </button>
         )}
       </div>
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-sm text-danger">{error}</p>}
     </li>
   );
 }
@@ -124,8 +126,8 @@ export default function TasteList({ taste, names }: { taste: CreativeTaste; name
   }
 
   return (
-    <section aria-labelledby="taste" className="mt-14 max-w-2xl border-t border-line pt-6">
-      <h2 id="taste" className="font-display text-xl font-semibold">
+    <section data-ui="section" aria-labelledby="taste" className="mt-14 max-w-2xl border-t border-line pt-6">
+      <h2 data-ui="heading" id="taste" className="font-display text-xl font-semibold">
         What you like
       </h2>
       <p className="mt-1 max-w-prose text-sm text-ink-muted">
@@ -141,6 +143,7 @@ export default function TasteList({ taste, names }: { taste: CreativeTaste; name
       )}
       <form onSubmit={add} className="mt-4 flex flex-wrap gap-2">
         <input
+          data-ui="field"
           aria-label="Something you like"
           maxLength={300}
           value={text}
@@ -148,12 +151,13 @@ export default function TasteList({ taste, names }: { taste: CreativeTaste; name
           placeholder="Write something you like"
           className="min-w-0 flex-1 basis-60 rounded-xl border border-line bg-surface px-3 py-2 text-base sm:text-sm"
         />
-        <button type="submit" disabled={busy || !text.trim()} className={`${CHIP} border-ink bg-ink text-bg`}>
+        <button data-ui="button" data-variant="primary" type="submit" disabled={busy || !text.trim()} className={`${CHIP} border-ink bg-ink text-bg`}>
           Add
         </button>
       </form>
-      <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-sm">
+      <label data-ui="label" className="mt-5 flex cursor-pointer items-start gap-2.5 text-sm">
         <input
+          data-ui="check"
           type="checkbox"
           checked={taste.use_boards}
           disabled={busy}
@@ -165,7 +169,7 @@ export default function TasteList({ taste, names }: { taste: CreativeTaste; name
           <span className="block text-ink-muted">Boards say nothing about what you like here, only which finds go first.</span>
         </span>
       </label>
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-sm text-danger">{error}</p>}
     </section>
   );
 }

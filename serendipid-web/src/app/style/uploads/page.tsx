@@ -30,7 +30,7 @@ export default async function StyleUploadsPage({ searchParams }: { searchParams:
           href={(value) => withParams("/style/uploads", {}, { kind: value === "reference" ? "" : value })}
         />
       </div>
-      <p className="mb-4 max-w-prose text-sm text-ink-muted">
+      <p data-ui="page-intro" className="mb-4 max-w-prose text-sm text-ink-muted">
         {kind === "reference"
           ? "Add pictures of clothes and looks you like, from anywhere: screenshots, photos, a film still. It does not matter who wears them: a look worn by someone whose clothes you would not wear is still read for its colours and where they sit, its cloth, its shoes and its shape. They are kept with your saved posts' findings, and the next research session uses both to understand your taste and to make more outfits."
           : "Add photos of what you already own: hanging clothes, folded clothes, shoes. The next research session will use them to see what the buying list can skip and which outfits you can already make."}
@@ -40,11 +40,11 @@ export default async function StyleUploadsPage({ searchParams }: { searchParams:
       </div>
       {shown.length > 0 && (
         <>
-          <h2 className="mt-10 mb-1 font-display text-lg font-semibold">
+          <h2 data-ui="heading" className="mt-10 mb-1 font-display text-lg font-semibold">
             {shown.length} {shown.length === 1 ? "picture" : "pictures"}
           </h2>
           <p className="mb-4 text-sm text-ink-muted">{unread > 0 ? `${unread} not read by a research session yet.` : "All read."}</p>
-          <ul className="columns-2 gap-4 space-y-4 md:columns-3 lg:columns-4">
+          <ul data-ui="grid" className="columns-2 gap-4 space-y-4 md:columns-3 lg:columns-4">
             {shown.map((upload) => (
               <UploadCard key={upload.id} upload={upload} />
             ))}

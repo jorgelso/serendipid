@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 function ProjectCard({ project, names }: { project: CreativeProject; names: PostNames }) {
   return (
-    <Link
+    <Link data-ui="tile"
       href={`/creativity/projects/${project.id}`}
       className="group flex flex-col rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-ink"
     >
@@ -17,7 +17,7 @@ function ProjectCard({ project, names }: { project: CreativeProject; names: Post
         {sourcesOfIdea(project.idea, names)
           .slice(0, 5)
           .map((shortcode) => (
-            <span key={shortcode} className="block h-14 w-11 overflow-hidden rounded-lg bg-surface-2">
+            <span data-ui="thumb" key={shortcode} className="block h-14 w-11 overflow-hidden rounded-lg bg-surface-2">
               {names.get(shortcode)?.thumbnail && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={names.get(shortcode)!.thumbnail!} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -40,7 +40,7 @@ export default async function ProjectsPage() {
     names = await loadLibraryNames(projects.flatMap((project) => project.idea.lines.map((line) => line.source)));
   } catch (err) {
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+      <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
         {err instanceof SerendipidApiError ? err.message : "Something went wrong loading your projects."}
       </div>
     );
@@ -48,7 +48,7 @@ export default async function ProjectsPage() {
 
   if (!projects.length) {
     return (
-      <p className="py-10 text-center text-sm text-ink-muted">
+      <p data-ui="notice" data-tone="empty" className="py-10 text-center text-sm text-ink-muted">
         No projects yet. Save an idea you want to start on the{" "}
         <Link href="/creativity/make" className="font-bold text-coral-ink">
           Make
@@ -61,11 +61,11 @@ export default async function ProjectsPage() {
     const group = projects.filter((project) => project.status === status);
     if (!group.length) return null;
     return (
-      <section key={status} className="mb-10">
-        <h2 className="mb-3 font-display text-xl font-semibold">
-          {PROJECT_STATUS_LABELS[status]} <span className="text-ink-muted">{group.length}</span>
+      <section data-ui="section" key={status} className="mb-10">
+        <h2 data-ui="heading" className="mb-3 font-display text-xl font-semibold">
+          {PROJECT_STATUS_LABELS[status]} <span data-ui="chip" data-kind="count" className="text-ink-muted">{group.length}</span>
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-ui="grid" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {group.map((project) => (
             <ProjectCard key={project.id} project={project} names={names} />
           ))}

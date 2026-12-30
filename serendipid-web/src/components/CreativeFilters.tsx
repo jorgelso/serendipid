@@ -16,9 +16,9 @@ function href(query: LibraryQuery): string {
 
 function FilterRow({ label, options }: { label: string; options: { label: string; count?: number; href: string; active: boolean }[] }) {
   return (
-    <nav aria-label={label} className="-mx-5 flex gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
+    <nav data-ui="filters" aria-label={label} className="-mx-5 flex gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
       {options.map((option) => (
-        <Link
+        <Link data-ui="filter"
           key={option.label}
           href={option.href}
           scroll={false}
@@ -28,7 +28,7 @@ function FilterRow({ label, options }: { label: string; options: { label: string
           }`}
         >
           {option.label}
-          {option.count !== undefined && <span className="ml-1.5 font-normal">{option.count}</span>}
+          {option.count !== undefined && <span data-ui="chip" data-kind="count" className="ml-1.5 font-normal">{option.count}</span>}
         </Link>
       ))}
     </nav>
@@ -41,7 +41,7 @@ export default function CreativeFilters({ query, data }: { query: LibraryQuery; 
   return (
     <div className="mb-6 space-y-3">
       <Form action="/creativity" className="flex gap-2">
-        <input
+        <input data-ui="field"
           // Remounts when the search changes, so the box follows the back button.
           key={q ?? ""}
           type="search"
@@ -58,7 +58,7 @@ export default function CreativeFilters({ query, data }: { query: LibraryQuery; 
           <input key={look} type="hidden" name="look" value={look} />
         ))}
         {reference && <input type="hidden" name="reference" value="1" />}
-        <button type="submit" className="cursor-pointer rounded-full bg-ink px-5 py-2 text-sm font-bold text-bg">
+        <button data-ui="button" data-variant="primary" type="submit" className="cursor-pointer rounded-full bg-ink px-5 py-2 text-sm font-bold text-bg">
           Search
         </button>
       </Form>
@@ -94,24 +94,24 @@ export default function CreativeFilters({ query, data }: { query: LibraryQuery; 
         ]}
       />
       {looks.length > 0 && (
-        <p className="flex flex-wrap items-center gap-2 text-sm">
+        <p data-ui="filters" className="flex flex-wrap items-center gap-2 text-sm">
           {looks.map((look) => (
-            <Link
+            <Link data-ui="filter" data-active="true"
               key={look}
               href={href({ ...query, looks: looks.filter((other) => other !== look) })}
               aria-label={`Remove ${lookName(look)}`}
               className="rounded-full bg-ink px-3.5 py-1.5 font-bold text-bg"
             >
-              {capitalized(lookName(look))} <span aria-hidden>×</span>
+              {capitalized(lookName(look))} <span aria-hidden><span data-ui="glyph" data-glyph="close" aria-hidden="true">×</span></span>
             </Link>
           ))}
-          <Link href="/creativity/looks" className="font-bold text-coral-ink">
+          <Link data-ui="button" data-variant="quiet" href="/creativity/looks" className="font-bold text-coral-ink">
             All looks and techniques
           </Link>
         </p>
       )}
       {q && (
-        <p className="text-sm text-ink-muted">
+        <p data-ui="notice" data-tone="info" className="text-sm text-ink-muted">
           {data.cards.length} post{data.cards.length === 1 ? "" : "s"} for “{q}”.{" "}
           <Link href={href({ ...query, q: undefined })} className="font-bold text-coral-ink">
             Clear search

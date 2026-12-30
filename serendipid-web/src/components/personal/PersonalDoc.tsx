@@ -44,19 +44,19 @@ function slug(text: string): string {
 const CHIP = "mx-0.5 inline-block whitespace-nowrap rounded-full px-1.5 py-px align-middle text-[11px] font-bold";
 
 function Label({ kind, detail, names }: { kind: string; detail: string; names?: PostNames }) {
-  if (kind === "synthesis") return <span className={`${CHIP} bg-surface-2 text-ink-muted`} title="Our own reasoning from the two">reasoning</span>;
-  if (kind === "assumption") return <span className={`${CHIP} bg-yellow-soft text-yellow-ink`} title="A guess about you. Correct it under Questions.">assumption</span>;
+  if (kind === "synthesis") return <span data-ui="chip" data-kind="status" className={`${CHIP} bg-surface-2 text-ink-muted`} title="Our own reasoning from the two">reasoning</span>;
+  if (kind === "assumption") return <span data-ui="chip" data-kind="status" className={`${CHIP} bg-yellow-soft text-yellow-ink`} title="A guess about you. Correct it under Questions.">assumption</span>;
   const parts = detail.split(/[,;]/).map((part) => part.trim()).filter(Boolean);
   if (kind === "research") {
     return (
       <>
         {parts.map((part) =>
           CLAIM.test(part) ? (
-            <Link key={part} href={`/life/claims?q=${part}`} className={`${CHIP} bg-teal-soft text-teal-ink hover:underline`} title="A checked claim. Open it.">
+            <Link data-ui="chip" data-kind="status" key={part} href={`/life/claims?q=${part}`} className={`${CHIP} bg-teal-soft text-teal-ink hover:underline`} title="A checked claim. Open it.">
               checked
             </Link>
           ) : (
-            <span key={part} className={`${CHIP} bg-teal-soft text-teal-ink`} title={`Research report: ${part}`}>
+            <span data-ui="chip" data-kind="status" key={part} className={`${CHIP} bg-teal-soft text-teal-ink`} title={`Research report: ${part}`}>
               research
             </span>
           )
@@ -70,7 +70,7 @@ function Label({ kind, detail, names }: { kind: string; detail: string; names?: 
         const post = names?.get(part);
         if (!post) {
           return (
-            <span key={part} className={`${CHIP} bg-surface-2 text-ink-muted`} title={part}>
+            <span data-ui="chip" data-kind="tag" key={part} className={`${CHIP} bg-surface-2 text-ink-muted`} title={part}>
               saved
             </span>
           );
@@ -79,9 +79,9 @@ function Label({ kind, detail, names }: { kind: string; detail: string; names?: 
           <Link key={part} href={`/post/${part}`} title={post.text} className="mx-0.5 inline-block align-middle">
             {post.thumbnail ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={post.thumbnail} alt={post.text} loading="lazy" className="h-9 w-7 rounded-md object-cover ring-1 ring-line hover:ring-coral" />
+              <img data-ui="thumb" src={post.thumbnail} alt={post.text} loading="lazy" className="h-9 w-7 rounded-md object-cover ring-1 ring-line hover:ring-coral" />
             ) : (
-              <span className={`${CHIP} bg-coral-soft text-coral-ink`}>post</span>
+              <span data-ui="chip" data-kind="tag" className={`${CHIP} bg-coral-soft text-coral-ink`}>post</span>
             )}
           </Link>
         );
@@ -94,12 +94,12 @@ function components(names?: PostNames): Components {
   return {
     h1: () => null,
     h2: ({ children }) => (
-      <h2 id={slug(plain(children))} className="mt-10 mb-3 scroll-mt-24 font-display text-xl font-semibold first:mt-0">
+      <h2 data-ui="heading" id={slug(plain(children))} className="mt-10 mb-3 scroll-mt-24 font-display text-xl font-semibold first:mt-0">
         {children}
       </h2>
     ),
-    h3: ({ children }) => <h3 className="mt-6 mb-2 font-display text-lg font-semibold">{children}</h3>,
-    h4: ({ children }) => <h4 className="mt-4 mb-1 font-bold">{children}</h4>,
+    h3: ({ children }) => <h3 data-ui="heading" className="mt-6 mb-2 font-display text-lg font-semibold">{children}</h3>,
+    h4: ({ children }) => <h4 data-ui="heading" className="mt-4 mb-1 font-bold">{children}</h4>,
     p: ({ children }) => <p className="mb-3 leading-relaxed">{children}</p>,
     strong: ({ children }) => <strong className="font-bold text-ink">{children}</strong>,
     ul: ({ children }) => <ul className="mb-3 list-disc space-y-1.5 pl-5">{children}</ul>,
@@ -114,7 +114,7 @@ function components(names?: PostNames): Components {
     ),
     table: ({ children }) => (
       <div className="mb-4 overflow-x-auto">
-        <table className="w-full border-collapse text-sm">{children}</table>
+        <table data-ui="table" className="w-full border-collapse text-sm">{children}</table>
       </div>
     ),
     th: ({ children }) => <th className="border-b-2 border-line px-2 py-1.5 text-left align-bottom font-bold">{children}</th>,
@@ -131,9 +131,9 @@ function components(names?: PostNames): Components {
 export default function PersonalDoc({ text, names, contents = false }: { text: string; names?: PostNames; contents?: boolean }) {
   const headings = contents ? [...text.matchAll(/^## (.+)$/gm)].map((match) => match[1].trim()) : [];
   return (
-    <div className="max-w-[46rem]">
+    <div data-ui="prose" className="max-w-[46rem]">
       {headings.length > 3 && (
-        <details className="mb-6 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
+        <details data-ui="panel" className="mb-6 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
           <summary className="cursor-pointer font-bold">On this page</summary>
           <ol className="mt-2 space-y-1">
             {headings.map((heading) => (
@@ -157,10 +157,10 @@ export default function PersonalDoc({ text, names, contents = false }: { text: s
 export function LabelKey() {
   return (
     <p className="mb-6 max-w-[46rem] text-xs text-ink-muted">
-      A small picture is one of your saved posts. <span className={`${CHIP} bg-teal-soft text-teal-ink`}>checked</span> opens a claim that was checked
-      against sources, <span className={`${CHIP} bg-teal-soft text-teal-ink`}>research</span> is outside research,{" "}
-      <span className={`${CHIP} bg-surface-2 text-ink-muted`}>reasoning</span> is a conclusion drawn from both, and{" "}
-      <span className={`${CHIP} bg-yellow-soft text-yellow-ink`}>assumption</span> is a guess about you that you can correct under Questions.
+      A small picture is one of your saved posts. <span data-ui="chip" data-kind="status" className={`${CHIP} bg-teal-soft text-teal-ink`}>checked</span> opens a claim that was checked
+      against sources, <span data-ui="chip" data-kind="status" className={`${CHIP} bg-teal-soft text-teal-ink`}>research</span> is outside research,{" "}
+      <span data-ui="chip" data-kind="status" className={`${CHIP} bg-surface-2 text-ink-muted`}>reasoning</span> is a conclusion drawn from both, and{" "}
+      <span data-ui="chip" data-kind="status" className={`${CHIP} bg-yellow-soft text-yellow-ink`}>assumption</span> is a guess about you that you can correct under Questions.
     </p>
   );
 }

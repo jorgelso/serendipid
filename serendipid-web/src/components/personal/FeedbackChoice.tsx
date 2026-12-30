@@ -49,7 +49,7 @@ export default function FeedbackChoice({
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       {options.map((option) => (
-        <button
+        <button data-ui="button" data-variant="secondary"
           key={option.value}
           type="button"
           disabled={busy}
@@ -62,7 +62,7 @@ export default function FeedbackChoice({
           {option.label}
         </button>
       ))}
-      {failed && <span className="text-xs text-coral-ink">Not saved. Try again.</span>}
+      {failed && <span data-ui="notice" data-tone="danger" className="text-xs text-coral-ink">Not saved. Try again.</span>}
     </span>
   );
 }

@@ -43,9 +43,9 @@ export default function FindCard({ find, names }: { find: CreativeFind; names: P
   }
 
   return (
-    <article className={`rounded-2xl border border-line bg-surface p-4 ${find.answer === "dismissed" ? "opacity-60" : ""}`}>
+    <article data-ui="panel" className={`rounded-2xl border border-line bg-surface p-4 ${find.answer === "dismissed" ? "opacity-60" : ""}`}>
       {find.technique && (
-        <h3 className="font-display text-lg font-semibold leading-snug">
+        <h3 data-ui="heading" className="font-display text-lg font-semibold leading-snug">
           <Link href={looksHref(lookKey("techniques", find.technique))} className="hover:text-coral-ink">
             {capitalized(find.technique)}
           </Link>
@@ -60,7 +60,7 @@ export default function FindCard({ find, names }: { find: CreativeFind; names: P
         ))}
       </ul>
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
-        <button
+        <button data-ui="button" data-variant="secondary"
           type="button"
           aria-pressed={find.answer === "kept"}
           disabled={busy}
@@ -69,7 +69,7 @@ export default function FindCard({ find, names }: { find: CreativeFind; names: P
         >
           {find.answer === "kept" ? "Kept" : "Keep"}
         </button>
-        <button
+        <button data-ui="button" data-variant="danger"
           type="button"
           aria-pressed={find.answer === "dismissed"}
           disabled={busy}
@@ -78,11 +78,11 @@ export default function FindCard({ find, names }: { find: CreativeFind; names: P
         >
           Not for me
         </button>
-        <button type="button" onClick={make} className={`${BUTTON} border-line hover:bg-surface-2`}>
+        <button data-ui="button" data-variant="secondary" type="button" onClick={make} className={`${BUTTON} border-line hover:bg-surface-2`}>
           Make something from these
         </button>
       </div>
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-sm text-danger">{error}</p>}
     </article>
   );
 }

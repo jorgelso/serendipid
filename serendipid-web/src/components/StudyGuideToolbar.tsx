@@ -24,8 +24,9 @@ export default function StudyGuideToolbar({
   onGenerate,
 }: StudyGuideToolbarProps) {
   return (
-    <div className="mb-4 flex items-center gap-2 flex-wrap">
+    <div data-ui="actions" className="mb-4 flex items-center gap-2 flex-wrap">
       <button
+        data-ui="button" data-variant="secondary"
         type="button"
         onClick={onToggleSelecting}
         className="rounded-full border border-line text-ink text-sm font-bold px-4 py-1.5 hover:bg-surface-2 transition-colors cursor-pointer"
@@ -35,6 +36,7 @@ export default function StudyGuideToolbar({
 
       {selecting && (
         <button
+          data-ui="button" data-variant="primary"
           type="button"
           onClick={onGenerate}
           disabled={selectedCount === 0 || generateState === "generating"}
@@ -46,7 +48,7 @@ export default function StudyGuideToolbar({
         </button>
       )}
 
-      {generateState === "error" && message && <p className="text-sm text-danger">{message}</p>}
+      {generateState === "error" && message && <p data-ui="notice" data-tone="danger" className="text-sm text-danger">{message}</p>}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export default async function QuestionsView({ section }: { section: PersonalSect
   ].filter((group) => group.questions.length > 0);
   return (
     <div className="max-w-[46rem]">
-      <p className="mb-6 text-sm text-ink-muted">
+      <p data-ui="page-intro" className="mb-6 text-sm text-ink-muted">
         {open} of {questions.length} still open. Each answer turns a guess in the plan into a fact. Short answers are fine and anything can be skipped. Your
         answers are stored in your own research folder on this computer, where the next research session reads them and rewrites the plan.
       </p>
@@ -36,22 +36,22 @@ export default async function QuestionsView({ section }: { section: PersonalSect
         <div key={group.title}>
           {group.title && (
             <div className="mb-5 mt-10 border-t border-line pt-6">
-              <h2 className="font-display text-xl font-semibold">{group.title}</h2>
+              <h2 data-ui="heading" className="font-display text-xl font-semibold">{group.title}</h2>
               <p className="mt-1 text-sm text-ink-muted">{group.note}</p>
             </div>
           )}
           {[...new Set(group.questions.map((question) => question.heading))].map((heading) => (
-            <section key={heading} className="mb-8">
-              <h3 className="mb-3 font-display text-lg font-semibold">{heading}</h3>
+            <section data-ui="section" key={heading} className="mb-8">
+              <h3 data-ui="heading" className="mb-3 font-display text-lg font-semibold">{heading}</h3>
               <ul className="space-y-5">
                 {group.questions
                   .filter((question) => question.heading === heading)
                   .map((question) => (
-                    <li key={question.id}>
+                    <li data-ui="row" key={question.id}>
                       <p className="mb-1 text-sm font-bold leading-relaxed">{question.text}</p>
                       {question.why && <p className="mb-1.5 text-xs leading-relaxed text-ink-muted">{question.why}</p>}
                       {question.recorded && (
-                        <p className="mb-1.5 rounded-xl bg-teal-soft px-3 py-1.5 text-sm text-teal-ink">
+                        <p data-ui="notice" data-tone="ok" className="mb-1.5 rounded-xl bg-teal-soft px-3 py-1.5 text-sm text-teal-ink">
                           <span className="font-bold">{question.status === "answered" ? "You said" : "You said so far"}:</span> {question.recorded}
                         </p>
                       )}
@@ -70,8 +70,8 @@ export default async function QuestionsView({ section }: { section: PersonalSect
           ))}
         </div>
       ))}
-      <section className="mt-10 border-t border-line pt-6">
-        <h2 className="mb-1 font-display text-lg font-semibold">Anything else</h2>
+      <section data-ui="section" className="mt-10 border-t border-line pt-6">
+        <h2 data-ui="heading" className="mb-1 font-display text-lg font-semibold">Anything else</h2>
         <p className="mb-2 text-sm text-ink-muted">Something that changed, something the plan got wrong, something you want looked into.</p>
         <TextFeedback section={section} kind="note" placeholder="Write it as you would say it" button="Send" rows={3} />
       </section>

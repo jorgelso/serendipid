@@ -20,7 +20,7 @@ export function PhasePicker({ phases, current }: { phases: LifeNow["phases"]; cu
   return (
     <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
       {phases.map((phase, index) => (
-        <button
+        <button data-ui="button" data-variant="secondary"
           key={phase.id}
           type="button"
           disabled={busy !== null}
@@ -79,11 +79,11 @@ export function ReviewForm({ review }: { review: LifeNow["review"] }) {
       </p>
       <ol className="mt-3 space-y-2.5">
         {questions.map((question) => (
-          <li key={question.id} className="flex flex-wrap items-center justify-between gap-2">
+          <li data-ui="row" key={question.id} className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm">{question.text}</span>
             <span className="flex gap-1.5">
               {["yes", "no"].map((value) => (
-                <button
+                <button data-ui="button" data-variant="secondary"
                   key={value}
                   type="button"
                   aria-pressed={answers[question.id] === value}
@@ -101,13 +101,13 @@ export function ReviewForm({ review }: { review: LifeNow["review"] }) {
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-sm">The active thing:</span>
           {(review.decisions ?? []).map((value) => (
-            <button key={value} type="button" aria-pressed={decision === value} onClick={() => setDecision(decision === value ? "" : value)} className={pill(decision === value)}>
+            <button data-ui="button" data-variant="secondary" key={value} type="button" aria-pressed={decision === value} onClick={() => setDecision(decision === value ? "" : value)} className={pill(decision === value)}>
               {value}
             </button>
           ))}
         </div>
       )}
-      <textarea
+      <textarea data-ui="field"
         value={note}
         rows={2}
         maxLength={4000}
@@ -116,18 +116,18 @@ export function ReviewForm({ review }: { review: LifeNow["review"] }) {
         className="mt-4 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm leading-relaxed focus:border-ink focus:outline-none"
       />
       <div className="mt-1.5 flex items-center gap-3">
-        <button type="button" disabled={!complete || state === "busy"} onClick={save} className="rounded-full bg-ink px-4 py-1.5 text-sm font-bold text-bg disabled:opacity-30">
+        <button data-ui="button" data-variant="primary" type="button" disabled={!complete || state === "busy"} onClick={save} className="rounded-full bg-ink px-4 py-1.5 text-sm font-bold text-bg disabled:opacity-30">
           {state === "busy" ? "Saving" : "Save this check"}
         </button>
-        {state === "done" && <span className="text-xs text-teal-ink">Saved.</span>}
-        {state === "failed" && <span className="text-xs text-coral-ink">Not saved. Try again.</span>}
+        {state === "done" && <span data-ui="notice" data-tone="ok" className="text-xs text-teal-ink">Saved.</span>}
+        {state === "failed" && <span data-ui="notice" data-tone="danger" className="text-xs text-coral-ink">Not saved. Try again.</span>}
       </div>
       {review.past.length > 0 && (
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer text-ink-muted">Earlier checks</summary>
           <ul className="mt-2 space-y-2">
             {review.past.map((past) => (
-              <li key={past.at} className="rounded-xl bg-surface-2 px-3 py-2">
+              <li data-ui="row" key={past.at} className="rounded-xl bg-surface-2 px-3 py-2">
                 <span className="font-bold">{past.at.slice(0, 10)}</span>{" "}
                 <span className="text-ink-muted">
                   {questions.map((question) => `${question.id}: ${past.value[question.id] ?? "?"}`).join(", ")}

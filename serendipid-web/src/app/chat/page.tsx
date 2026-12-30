@@ -119,7 +119,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl flex flex-col md:flex-row md:h-[calc(100vh-72px)]">
+    <div data-ui="page" className="mx-auto max-w-6xl flex flex-col md:flex-row md:h-[calc(100vh-72px)]">
       <ChatThreadSidebar
         threads={threads}
         activeThreadId={activeThreadId}
@@ -129,7 +129,7 @@ export default function ChatPage() {
       />
       <div className="flex-1 flex flex-col min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
-          <h1 className="font-display font-semibold text-2xl">Chat</h1>
+          <h1 data-ui="page-title" className="font-display font-semibold text-2xl">Chat</h1>
           <ChatSourceModeToggle mode={sourceDisplayMode} onChange={setSourceDisplayMode} />
         </div>
 
@@ -138,14 +138,14 @@ export default function ChatPage() {
         </div>
 
         {error && (
-          <div className="mx-4 mt-3 rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+          <div data-ui="notice" data-tone="danger" className="mx-4 mt-3 rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
             {error}
           </div>
         )}
 
         {loadingThread ? (
           <div className="flex-1 flex items-center justify-center">
-            <p className="text-sm text-ink-muted">Loading…</p>
+            <p data-ui="notice" data-tone="info" className="text-sm text-ink-muted">Loading…</p>
           </div>
         ) : (
           <ChatMessageList

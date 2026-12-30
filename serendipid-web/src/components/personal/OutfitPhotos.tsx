@@ -17,8 +17,8 @@ export default function OutfitPhotos({ outfitId, title, audience, photos }: { ou
   const step = (by: number) => setIndex((index + by + photos.length) % photos.length);
 
   return (
-    <div className="flex flex-col bg-surface-2">
-      <a href={src} target="_blank" rel="noreferrer" className="block">
+    <div data-ui="media" className="flex flex-col bg-surface-2">
+      <a data-ui="thumb" href={src} target="_blank" rel="noreferrer" className="block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
@@ -29,25 +29,25 @@ export default function OutfitPhotos({ outfitId, title, audience, photos }: { ou
       </a>
       <div className="space-y-1.5 px-3 py-2.5 text-xs leading-snug">
         {photos.length > 1 && (
-          <div className="flex items-center justify-between">
-            <button type="button" onClick={() => step(-1)} className="rounded-full px-2 py-0.5 font-bold text-ink-muted hover:text-ink" aria-label="Previous picture">
+          <div data-ui="media-controls" className="flex items-center justify-between">
+            <button data-ui="button" data-variant="quiet" type="button" onClick={() => step(-1)} className="rounded-full px-2 py-0.5 font-bold text-ink-muted hover:text-ink" aria-label="Previous picture">
               Previous
             </button>
-            <span className="text-ink-muted">
+            <span data-ui="chip" data-kind="count" className="text-ink-muted">
               {Math.min(index, photos.length - 1) + 1} of {photos.length}
             </span>
-            <button type="button" onClick={() => step(1)} className="rounded-full px-2 py-0.5 font-bold text-ink-muted hover:text-ink" aria-label="Next picture">
+            <button data-ui="button" data-variant="quiet" type="button" onClick={() => step(1)} className="rounded-full px-2 py-0.5 font-bold text-ink-muted hover:text-ink" aria-label="Next picture">
               Next
             </button>
           </div>
         )}
         <p>
           {photo.kind === "web" ? (
-            <span className={`${CHIP} bg-teal-soft text-teal-ink`}>Found on the web</span>
+            <span data-ui="chip" data-kind="status" className={`${CHIP} bg-teal-soft text-teal-ink`}>Found on the web</span>
           ) : photo.translated ? (
-            <span className={`${CHIP} bg-coral-soft text-coral-ink`}>From your saved posts, worn by {WORN_BY[audience]}</span>
+            <span data-ui="chip" data-kind="status" className={`${CHIP} bg-coral-soft text-coral-ink`}>From your saved posts, worn by {WORN_BY[audience]}</span>
           ) : (
-            <span className={`${CHIP} bg-lavender-soft text-lavender-ink`}>From your saved posts</span>
+            <span data-ui="chip" data-kind="status" className={`${CHIP} bg-lavender-soft text-lavender-ink`}>From your saved posts</span>
           )}
           {photo.note}
         </p>

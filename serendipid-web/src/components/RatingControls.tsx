@@ -47,7 +47,7 @@ export default function RatingControls({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <div data-ui="rating" className="flex flex-wrap items-center gap-4">
       <RatingGroup
         label="Enjoyment"
         field="enjoyment_rating"
@@ -70,7 +70,7 @@ export default function RatingControls({
         busy={saving === "perceived_importance_rating"}
         onPick={(tier) => setRating("perceived_importance_rating", tier, perceivedImportanceRating)}
       />
-      {error && <span className="text-xs text-danger">{error}</span>}
+      {error && <span data-ui="notice" data-tone="danger" className="text-xs text-danger">{error}</span>}
     </div>
   );
 }
@@ -96,9 +96,9 @@ function RatingGroup({
   onPick: (tier: "liked" | "loved") => void;
 }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <span className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">{label}</span>
-      <button
+    <div data-ui="rating-group" data-kind={label} className="flex items-center gap-1.5">
+      <span data-ui="label" className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">{label}</span>
+      <button data-ui="button" data-variant="secondary"
         type="button"
         disabled={busy}
         onClick={() => onPick("liked")}
@@ -108,9 +108,9 @@ function RatingGroup({
           current === "liked" ? activeClass : idleClass
         }`}
       >
-        {likedEmoji} Liked
+        <span data-ui="glyph" data-glyph="liked" aria-hidden="true">{likedEmoji}</span> Liked
       </button>
-      <button
+      <button data-ui="button" data-variant="secondary"
         type="button"
         disabled={busy}
         onClick={() => onPick("loved")}
@@ -120,7 +120,7 @@ function RatingGroup({
           current === "loved" ? activeClass : idleClass
         }`}
       >
-        {lovedEmoji} Loved
+        <span data-ui="glyph" data-glyph="loved" aria-hidden="true">{lovedEmoji}</span> Loved
       </button>
     </div>
   );

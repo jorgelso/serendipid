@@ -22,6 +22,7 @@ interface WashiTapeProps {
 export default function WashiTape({ color = "yellow", rotation = -6, className = "" }: WashiTapeProps) {
   return (
     <span
+      data-ui="tape"
       aria-hidden
       style={{
         transform: `translateX(-50%) rotate(${rotation}deg)`,

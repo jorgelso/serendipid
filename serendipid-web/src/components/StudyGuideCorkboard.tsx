@@ -34,7 +34,7 @@ function StatusNote({ collection }: { collection: StudyGuideCollection }) {
     case "generating":
       return (
         <StickerLabel color="coral" rotation={-3}>
-          ✏️ still sketching…{" "}
+          <span data-ui="glyph" data-glyph="edit" aria-hidden="true">✏️</span> still sketching…{" "}
           {collection.expected_guide_count
             ? `(${collection.guides.length}/${collection.expected_guide_count})`
             : `(${collection.guides.length} so far)`}
@@ -43,13 +43,13 @@ function StatusNote({ collection }: { collection: StudyGuideCollection }) {
     case "interrupted":
       return (
         <StickerLabel color="yellow" rotation={-3}>
-          ⚠ interrupted — {collection.guides.length} kept
+          <span data-ui="glyph" data-glyph="warning" aria-hidden="true">⚠</span> interrupted — {collection.guides.length} kept
         </StickerLabel>
       );
     case "failed":
       return (
         <StickerLabel color="rose" rotation={-3}>
-          ✗ didn&rsquo;t finish
+          <span data-ui="glyph" data-glyph="close" aria-hidden="true">✗</span> didn&rsquo;t finish
         </StickerLabel>
       );
     default:
@@ -92,19 +92,19 @@ export default function StudyGuideCorkboard({ initialCollections }: { initialCol
 
   if (collections.length === 0) {
     return (
-      <p className="font-hand text-ink-muted py-16 text-center text-lg">
+      <p data-ui="notice" data-tone="empty" className="font-hand text-ink-muted py-16 text-center text-lg">
         Nothing pinned up yet — select posts, or generate one from a board, theme, idea, search, or 3D-space cluster.
       </p>
     );
   }
 
   return (
-    <div className="relative">
+    <div data-ui="corkboard" className="relative">
       <div className="mb-6 flex justify-end">
         <StudyGuideSourceLegend />
       </div>
 
-      <div className="relative columns-1 gap-x-2 sm:columns-2 lg:columns-3 xl:columns-4">
+      <div data-ui="grid" className="relative columns-1 gap-x-2 sm:columns-2 lg:columns-3 xl:columns-4">
         {collections.map((collection, i) => {
         const finalGuide = collection.guides.find((g) => g.role === "final");
         const others = collection.guides.filter((g) => g.id !== finalGuide?.id);
@@ -120,6 +120,7 @@ export default function StudyGuideCorkboard({ initialCollections }: { initialCol
 
         return (
           <div
+            data-ui="tile"
             key={collection.id}
             style={{ marginTop: stagger, marginLeft: i % 2 === 0 ? "0px" : "14px", zIndex: seededZIndex(collection.id, 1, 5) }}
             className="group relative mb-[-8px] break-inside-avoid pt-9 pr-7 pb-11 pl-2"
@@ -159,6 +160,7 @@ export default function StudyGuideCorkboard({ initialCollections }: { initialCol
                 </Link>
               ) : (
                 <div
+                  data-ui="thumb"
                   style={{ transform: `rotate(${seededRotation(collection.id, 5)}deg)` }}
                   className="border-line bg-surface-2 font-hand text-ink-muted flex h-48 w-36 items-center justify-center rounded-sm border border-dashed text-center text-xs"
                 >
@@ -214,6 +216,7 @@ export default function StudyGuideCorkboard({ initialCollections }: { initialCol
                   </StickerLabel>
                 </summary>
                 <div
+                  data-ui="menu"
                   style={{ backgroundColor: "var(--paper-bg)" }}
                   className="mt-2 flex max-w-[220px] flex-wrap justify-end gap-2 rounded-sm p-2 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.5)]"
                 >

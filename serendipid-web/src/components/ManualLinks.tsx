@@ -19,7 +19,7 @@ export function PostRef({
     <Link href={href} className="group inline-flex items-center gap-2 align-middle">
       {name?.thumbnail && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={name.thumbnail} alt="" loading="lazy" className="h-11 w-9 shrink-0 rounded-md object-cover" />
+        <img data-ui="thumb" src={name.thumbnail} alt="" loading="lazy" className="h-11 w-9 shrink-0 rounded-md object-cover" />
       )}
       <span className="line-clamp-2 text-sm leading-snug text-ink-muted group-hover:text-coral-ink">{name?.text ?? shortcode}</span>
     </Link>
@@ -32,13 +32,13 @@ export function IdeaCard({ idea, names }: { idea: ManualIdea; names: PostNames }
     idea.would_start && "you would start it",
   ].filter(Boolean);
   return (
-    <article className="rounded-2xl border border-line bg-surface p-4">
-      <h3 className="font-display text-lg font-semibold leading-snug">{idea.title}</h3>
-      <p className="mt-1 text-xs font-bold text-teal-ink">{verdict.length ? `${verdict.join(", and ")}.` : "Not ranked."}</p>
+    <article data-ui="panel" className="rounded-2xl border border-line bg-surface p-4">
+      <h3 data-ui="heading" className="font-display text-lg font-semibold leading-snug">{idea.title}</h3>
+      <p data-ui="chip" data-kind="status" className="mt-1 text-xs font-bold text-teal-ink">{verdict.length ? `${verdict.join(", and ")}.` : "Not ranked."}</p>
       <p className="mt-2 text-sm leading-relaxed">{idea.idea}</p>
-      <dl className="mt-3 divide-y divide-line border-y border-line text-sm">
+      <dl data-ui="table" className="mt-3 divide-y divide-line border-y border-line text-sm">
         {idea.lines.map((line) => (
-          <div key={line.slot} className="py-2.5">
+          <div data-ui="row" key={line.slot} className="py-2.5">
             <dt className="font-bold">{SLOT_LABELS[line.slot] ?? line.slot}</dt>
             <dd className="mt-0.5 leading-relaxed">
               {line.text}
@@ -66,7 +66,7 @@ export function IdeaCard({ idea, names }: { idea: ManualIdea; names: PostNames }
 
 export function PairRow({ pair, names }: { pair: ManualPair; names: PostNames }) {
   return (
-    <li className="py-4">
+    <li data-ui="row" className="py-4">
       <div className="grid items-center gap-2 sm:grid-cols-2 sm:gap-6">
         <PostRef shortcode={pair.start} names={names} />
         <PostRef shortcode={pair.other} names={names} />
@@ -74,22 +74,22 @@ export function PairRow({ pair, names }: { pair: ManualPair; names: PostNames })
       <p className="mt-2 max-w-prose text-sm leading-relaxed">
         {pair.need} {pair.effect}
       </p>
-      {pair.judged === "owner: not needed" && <p className="mt-1 text-xs font-bold text-yellow-ink">You found the second post unnecessary.</p>}
+      {pair.judged === "owner: not needed" && <p data-ui="notice" data-tone="info" className="mt-1 text-xs font-bold text-yellow-ink">You found the second post unnecessary.</p>}
     </li>
   );
 }
 
 export function GroupCard({ group, names }: { group: ManualGroup; names: PostNames }) {
   return (
-    <article className="rounded-2xl border border-line bg-surface p-4">
-      <h3 className="font-display text-lg font-semibold leading-snug">{group.title}</h3>
-      <p className={`mt-1 text-xs font-bold ${group.verdict === "accepted" ? "text-teal-ink" : "text-yellow-ink"}`}>
+    <article data-ui="panel" className="rounded-2xl border border-line bg-surface p-4">
+      <h3 data-ui="heading" className="font-display text-lg font-semibold leading-snug">{group.title}</h3>
+      <p data-ui="chip" data-kind="status" className={`mt-1 text-xs font-bold ${group.verdict === "accepted" ? "text-teal-ink" : "text-yellow-ink"}`}>
         {group.verdict[0].toUpperCase() + group.verdict.slice(1)} by {group.made_by}
       </p>
       {group.project && <p className="mt-2 text-sm leading-relaxed">{group.project}</p>}
-      <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
+      <ul data-ui="table" className="mt-3 divide-y divide-line border-y border-line text-sm">
         {group.posts.map((post) => (
-          <li key={post.shortcode} className="py-2.5">
+          <li data-ui="row" key={post.shortcode} className="py-2.5">
             <span className="font-bold">{SLOT_LABELS[post.slot] ?? post.slot}.</span> {post.gives}
             <span className="mt-1.5 block">
               <PostRef shortcode={post.shortcode} names={names} />

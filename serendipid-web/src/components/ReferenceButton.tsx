@@ -51,7 +51,7 @@ export default function ReferenceButton({
   const label = marked ? "Marked as a reference. Take the mark off" : "Mark as a reference";
   if (compact) {
     return (
-      <button
+      <button data-ui="button" data-variant="icon"
         type="button"
         onClick={toggle}
         disabled={busy}
@@ -68,7 +68,7 @@ export default function ReferenceButton({
   }
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
-      <button
+      <button data-ui="button" data-variant="secondary"
         type="button"
         onClick={toggle}
         disabled={busy}
@@ -81,7 +81,7 @@ export default function ReferenceButton({
         <Bookmark filled={marked} />
         {marked ? "My reference" : "Mark as a reference"}
       </button>
-      {failed && <span className="text-danger">That was not saved. Try again.</span>}
+      {failed && <span data-ui="notice" data-tone="danger" className="text-danger">That was not saved. Try again.</span>}
     </div>
   );
 }

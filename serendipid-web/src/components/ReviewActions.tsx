@@ -85,9 +85,9 @@ export default function ReviewActions({
 
   if (state === "done") {
     return (
-      <div className="mt-3 rounded-xl bg-yellow-soft px-3 py-2 text-xs font-bold text-yellow-ink flex items-center justify-between gap-2">
+      <div data-ui="notice" data-tone="ok" className="mt-3 rounded-xl bg-yellow-soft px-3 py-2 text-xs font-bold text-yellow-ink flex items-center justify-between gap-2">
         <span>{message}</span>
-        <button onClick={() => router.refresh()} className="underline shrink-0">
+        <button data-ui="button" data-variant="quiet" onClick={() => router.refresh()} className="underline shrink-0">
           Refresh
         </button>
       </div>
@@ -97,10 +97,10 @@ export default function ReviewActions({
   const busy = state === "reanalyzing" || state === "marking";
 
   return (
-    <div className="mt-3 rounded-xl bg-yellow-soft px-3 py-2.5">
+    <div data-ui="post-actions" className="mt-3 rounded-xl bg-yellow-soft px-3 py-2.5">
       <p className="text-xs font-bold text-yellow-ink mb-2">{bannerText}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <button
+        <button data-ui="button" data-variant="primary"
           onClick={handleReanalyze}
           disabled={busy}
           className="rounded-full bg-yellow-ink text-bg text-[11px] font-bold px-3 py-1.5 disabled:opacity-50"
@@ -113,7 +113,7 @@ export default function ReviewActions({
               ? "Fix importance score"
               : "Re-run analysis"}
         </button>
-        <button
+        <button data-ui="button" data-variant="secondary"
           onClick={handleMarkReviewed}
           disabled={busy}
           className="rounded-full border border-yellow-ink text-yellow-ink text-[11px] font-bold px-3 py-1.5 disabled:opacity-50"
@@ -121,7 +121,7 @@ export default function ReviewActions({
           {state === "marking" ? "Marking…" : "Keep as is"}
         </button>
       </div>
-      {state === "error" && <p className="mt-2 text-xs text-danger">{message}</p>}
+      {state === "error" && <p data-ui="notice" data-tone="danger" className="mt-2 text-xs text-danger">{message}</p>}
     </div>
   );
 }

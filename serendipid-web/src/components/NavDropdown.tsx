@@ -44,7 +44,7 @@ export default function NavDropdown({
         }`}
       >
         {label}
-        <span aria-hidden className={`text-[10px] transition-transform ${open ? "rotate-180" : ""}`}>
+        <span data-ui="glyph" data-glyph="caret" aria-hidden className={`text-[10px] transition-transform ${open ? "rotate-180" : ""}`}>
           &#9662;
         </span>
       </button>

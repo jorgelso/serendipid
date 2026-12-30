@@ -33,10 +33,10 @@ export default async function TopicsPage(props: PageProps<"/topics">) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
+    <div data-ui="page" className="mx-auto max-w-6xl px-5 py-8">
       <div className="mb-6">
-        <h1 className="font-display font-semibold text-3xl">Topics</h1>
-        <p className="mt-1 text-ink-muted text-sm">
+        <h1 data-ui="page-title" className="font-display font-semibold text-3xl">Topics</h1>
+        <p data-ui="page-intro" className="mt-1 text-ink-muted text-sm">
           {themeId
             ? `Recurring tags within "${data?.themeLabel ?? "this theme"}", ranked by how many saved posts repeat them.`
             : "Tags that recur across your whole library, ranked by how many saved posts repeat them."}
@@ -50,19 +50,19 @@ export default async function TopicsPage(props: PageProps<"/topics">) {
             href="/topics"
             className="mt-2 inline-block text-xs text-ink-muted hover:text-coral-ink transition-colors"
           >
-            ← View across whole library
+            <span data-ui="glyph" data-glyph="arrow" aria-hidden="true">←</span> View across whole library
           </Link>
         )}
       </div>
 
       {errorMessage && (
-        <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+        <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
           {errorMessage}
         </div>
       )}
 
       {data && data.ideas.length === 0 && (
-        <p className="text-sm text-ink-muted py-10 text-center">
+        <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted py-10 text-center">
           No recurring topics found yet — a topic needs at least two posts sharing a tag to show up here.
         </p>
       )}

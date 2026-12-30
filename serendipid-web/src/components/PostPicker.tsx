@@ -54,17 +54,17 @@ export default function PostPicker({ title, allPosts, excludeShortcodes, onAdd, 
       panelClassName="w-full max-w-lg max-h-[80vh] flex flex-col rounded-3xl bg-surface p-5"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 id={titleId} className="font-display font-semibold text-lg">{title}</h2>
-        <button
+        <h2 data-ui="heading" id={titleId} className="font-display font-semibold text-lg">{title}</h2>
+        <button data-ui="button" data-variant="icon"
           onClick={onClose}
           aria-label="Close"
           className="shrink-0 rounded-full w-8 h-8 flex items-center justify-center hover:bg-surface-2 text-lg"
         >
-          ×
+          <span data-ui="glyph" data-glyph="close" aria-hidden="true">×</span>
         </button>
       </div>
 
-      <input
+      <input data-ui="field"
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -74,9 +74,9 @@ export default function PostPicker({ title, allPosts, excludeShortcodes, onAdd, 
       />
 
       <div className="mt-3 flex-1 overflow-y-auto flex flex-col gap-1">
-        {results.length === 0 && <p className="text-sm text-ink-muted px-1">No matching posts.</p>}
+        {results.length === 0 && <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted px-1">No matching posts.</p>}
         {results.map((post) => (
-          <button
+          <button data-ui="row"
             key={post.shortcode}
             type="button"
             disabled={addingShortcode === post.shortcode}
@@ -88,7 +88,7 @@ export default function PostPicker({ title, allPosts, excludeShortcodes, onAdd, 
               <span className="text-ink-muted">@{post.username}</span>
             </span>
             <span className="shrink-0 text-xs font-bold text-coral-ink">
-              {addingShortcode === post.shortcode ? "Adding…" : "+ Add"}
+              {addingShortcode === post.shortcode ? "Adding…" : <><span data-ui="glyph" data-glyph="plus" aria-hidden="true">+</span> Add</>}
             </span>
           </button>
         ))}

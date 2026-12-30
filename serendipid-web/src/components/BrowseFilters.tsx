@@ -108,28 +108,28 @@ export default function BrowseFilters({
         : `${category.length} categories`;
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div data-ui="filters" className="flex flex-wrap items-center gap-3">
       <div className="relative" ref={categoryRef}>
-        <button
+        <button data-ui="button" data-variant="secondary"
           type="button"
           onClick={() => setCategoryOpen((v) => !v)}
           aria-expanded={categoryOpen}
           className={`${selectClass} flex items-center gap-1.5`}
         >
           <span className="max-w-40 truncate">{categoryLabel}</span>
-          <span className="text-xs text-ink-muted">▾</span>
+          <span className="text-xs text-ink-muted"><span data-ui="glyph" data-glyph="caret" aria-hidden="true">▾</span></span>
         </button>
         {categoryOpen && (
-          <div className="absolute z-10 mt-2 max-h-72 w-64 overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-lg">
+          <div data-ui="menu" className="absolute z-10 mt-2 max-h-72 w-64 overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-lg">
             <p className="px-2 pb-1 text-[11px] text-ink-muted">
               Check to include · none checked = all
             </p>
             {categories.map((c) => (
-              <label
+              <label data-ui="label"
                 key={c}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink hover:bg-line/40"
               >
-                <input
+                <input data-ui="check"
                   type="checkbox"
                   checked={category.includes(c)}
                   onChange={() => toggleCategory(c)}
@@ -142,7 +142,7 @@ export default function BrowseFilters({
         )}
       </div>
 
-      <select
+      <select data-ui="field"
         value={language}
         onChange={(e) => update({ language: e.target.value })}
         className={selectClass}
@@ -155,7 +155,7 @@ export default function BrowseFilters({
         ))}
       </select>
 
-      <select
+      <select data-ui="field"
         value={collection}
         onChange={(e) => update({ collection: e.target.value })}
         className={selectClass}
@@ -168,7 +168,7 @@ export default function BrowseFilters({
         ))}
       </select>
 
-      <select
+      <select data-ui="field"
         value={sort}
         onChange={(e) => update({ sort: e.target.value })}
         className={selectClass}
@@ -179,23 +179,23 @@ export default function BrowseFilters({
         <option value="post_date">Sort: Publish date</option>
       </select>
 
-      <button
+      <button data-ui="button" data-variant="secondary"
         type="button"
         onClick={() => update({ dir: dir === "asc" ? "desc" : "asc" })}
         aria-label={dir === "asc" ? "Sort ascending" : "Sort descending"}
         title={dir === "asc" ? "Ascending (oldest/lowest first)" : "Descending (newest/highest first)"}
         className={`${selectClass} flex items-center gap-1`}
       >
-        <span aria-hidden>{dir === "asc" ? "↑" : "↓"}</span>
+        <span aria-hidden><span data-ui="glyph" data-glyph="sort" aria-hidden="true">{dir === "asc" ? "↑" : "↓"}</span></span>
         {dir === "asc" ? "Ascending" : "Descending"}
       </button>
 
-      <div className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2 py-1.5">
-        <span className="pl-1.5 pr-0.5 text-xs font-bold text-ink-muted">Importance</span>
+      <div data-ui="filters" className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2 py-1.5">
+        <span data-ui="label" className="pl-1.5 pr-0.5 text-xs font-bold text-ink-muted">Importance</span>
         {IMPORTANCE_LEVELS.map((level) => {
           const active = importance.includes(level);
           return (
-            <button
+            <button data-ui="filter"
               key={level}
               type="button"
               onClick={() => toggleImportance(level)}
@@ -218,7 +218,7 @@ export default function BrowseFilters({
         (sort && sort !== "date_saved") ||
         dir !== "desc" ||
         importance.length > 0) && (
-        <button
+        <button data-ui="button" data-variant="quiet"
           onClick={() => router.push("/browse")}
           className="rounded-full px-4 py-2 text-sm font-bold text-ink-muted hover:text-coral-ink transition-colors"
         >

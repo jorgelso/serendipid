@@ -176,8 +176,8 @@ export default function EloquenceScoring() {
     job && job.total > 0 ? Math.min(100, Math.round((job.processed / job.total) * 100)) : 0;
 
   return (
-    <div className="mb-8 rounded-2xl border border-line bg-surface p-5">
-      <h2 className="mb-1 text-sm font-bold text-ink-muted">Eloquence scoring</h2>
+    <div data-ui="panel" className="mb-8 rounded-2xl border border-line bg-surface p-5">
+      <h2 data-ui="heading" className="mb-1 text-sm font-bold text-ink-muted">Eloquence scoring</h2>
       <p className="text-ink-muted text-sm">
         Judge transcripts for oratory eloquence so they show up on the Eloquent page. Same criteria as
         <code className="mx-1 rounded bg-line/40 px-1 py-0.5 text-xs">scripts/score_eloquence.py</code>:
@@ -185,17 +185,17 @@ export default function EloquenceScoring() {
         filler-word ratio.
       </p>
 
-      <div className="mt-4 rounded-xl border border-line px-4 py-3">
+      <div data-ui="panel" className="mt-4 rounded-xl border border-line px-4 py-3">
         {candidatesLoading && !candidates ? (
-          <p className="text-sm text-ink-muted">Counting candidates…</p>
+          <p data-ui="notice" data-tone="info" className="text-sm text-ink-muted">Counting candidates…</p>
         ) : candidatesError ? (
-          <p className="text-sm text-danger">{candidatesError}</p>
+          <p data-ui="notice" data-tone="danger" className="text-sm text-danger">{candidatesError}</p>
         ) : candidates ? (
           <>
-            <p className="text-sm text-ink">
+            <p data-ui="stat" className="text-sm text-ink">
               <span className="font-display text-2xl font-semibold">{candidates.shortcodes.length}</span>{" "}
               reel{candidates.shortcodes.length === 1 ? "" : "s"} to review
-              <button
+              <button data-ui="button" data-variant="quiet"
                 type="button"
                 onClick={() => loadCandidates(force)}
                 disabled={busy}
@@ -218,8 +218,8 @@ export default function EloquenceScoring() {
         ) : null}
       </div>
 
-      <label className="mt-4 flex items-start gap-2 text-sm text-ink">
-        <input
+      <label data-ui="label" className="mt-4 flex items-start gap-2 text-sm text-ink">
+        <input data-ui="check"
           type="checkbox"
           checked={force}
           disabled={busy}
@@ -233,7 +233,7 @@ export default function EloquenceScoring() {
       </label>
 
       {candidates && candidates.shortcodes.length > 0 && (
-        <button
+        <button data-ui="button" data-variant="secondary"
           type="button"
           aria-expanded={cardsOpen}
           aria-controls="eloquence-candidates"
@@ -245,7 +245,7 @@ export default function EloquenceScoring() {
         >
           {cardsOpen ? "Hide reels" : "Show reels to review"}
           <span aria-hidden className={`text-xs transition-transform ${cardsOpen ? "rotate-180" : ""}`}>
-            &#9662;
+            <span data-ui="glyph" data-glyph="caret" aria-hidden="true">&#9662;</span>
           </span>
         </button>
       )}
@@ -263,16 +263,16 @@ export default function EloquenceScoring() {
       )}
 
       {startError && (
-        <p className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
+        <p data-ui="notice" data-tone="danger" className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
           {startError}
         </p>
       )}
 
       {job && (
-        <div className="mt-5 rounded-xl border border-line px-4 py-3">
+        <div data-ui="panel" className="mt-5 rounded-xl border border-line px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-ink">{progressLabel(job)}</p>
-            <span
+            <span data-ui="chip" data-kind="status"
               className={`rounded-full px-3 py-1 text-xs font-bold ${
                 job.status === "running"
                   ? "bg-coral/15 text-coral-ink"
@@ -286,25 +286,25 @@ export default function EloquenceScoring() {
           </div>
 
           {job.analysis_mode !== "batch" && (
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line">
+            <div data-ui="progress" className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line">
               <div className="h-full bg-coral transition-[width]" style={{ width: `${progressPct}%` }} />
             </div>
           )}
 
           {job.analysis_mode === "batch" && job.status === "complete" && (
-            <p className="mt-2 text-xs text-ink-muted">
+            <p data-ui="notice" data-tone="info" className="mt-2 text-xs text-ink-muted">
               Verdicts arrive once OpenAI finishes the batch (minutes to 24h) — use &ldquo;Check batches&rdquo;
               above to pick them up.
             </p>
           )}
 
           {job.error && (
-            <p className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
+            <p data-ui="notice" data-tone="danger" className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
               {job.error}
             </p>
           )}
 
-          <pre
+          <pre data-ui="log"
             ref={logRef}
             className="mt-3 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-xl bg-ink/95 px-3 py-2 text-xs text-white/90"
           >

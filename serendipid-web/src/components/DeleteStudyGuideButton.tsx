@@ -27,12 +27,12 @@ export default function DeleteStudyGuideButton({ id }: { id: number }) {
 
   return (
     <>
-      <button
+      <button data-ui="button" data-variant="danger"
         type="button"
         onClick={() => setState("confirming")}
         className="shrink-0 text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
       >
-        🗑 Delete
+        <span data-ui="glyph" data-glyph="trash" aria-hidden="true">🗑</span> Delete
       </button>
 
       {(state === "confirming" || state === "deleting" || state === "error") && (

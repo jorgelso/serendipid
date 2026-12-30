@@ -96,7 +96,7 @@ export default function InfiniteFeed({
 
   if (visiblePosts.length === 0 && !hasMore) {
     return (
-      <p className="text-sm text-ink-muted py-10 text-center">Nothing here yet.</p>
+      <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted py-10 text-center">Nothing here yet.</p>
     );
   }
 
@@ -115,11 +115,11 @@ export default function InfiniteFeed({
         ))}
       </MasonryGrid>
 
-      {error && <p className="mt-4 text-sm text-danger text-center">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="mt-4 text-sm text-danger text-center">{error}</p>}
 
       {hasMore && (
         <div className="mt-6 flex justify-center">
-          <button
+          <button data-ui="button" data-variant="primary"
             onClick={loadMore}
             disabled={loading}
             className="rounded-full bg-ink text-bg font-display font-semibold text-sm px-6 py-2.5 hover:opacity-85 transition-opacity disabled:opacity-50"

@@ -82,7 +82,7 @@ export default function ImportanceEditor({
 
   return (
     <>
-      <button
+      <button data-ui="button" data-variant="icon"
         ref={triggerRef}
         type="button"
         onClick={toggle}
@@ -102,7 +102,7 @@ export default function ImportanceEditor({
         createPortal(
           <>
             <div className="fixed inset-0 z-40" onClick={() => setCoords(null)} />
-            <div
+            <div data-ui="menu"
               role="dialog"
               aria-label="Importance"
               className="fixed z-50 rounded-2xl border border-line bg-surface p-3 shadow-xl"
@@ -111,7 +111,7 @@ export default function ImportanceEditor({
               <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-ink-muted">Importance</p>
               <div className="flex gap-1.5">
                 {LEVELS.map((level) => (
-                  <button
+                  <button data-ui="button" data-variant="secondary"
                     key={level}
                     type="button"
                     disabled={saving}
@@ -134,7 +134,7 @@ export default function ImportanceEditor({
                   : `Model's score: ${aiScore} (${post.importance_model ?? "model not recorded"}).`}
               </p>
               {manual && (
-                <button
+                <button data-ui="button" data-variant="quiet"
                   type="button"
                   disabled={saving}
                   onClick={() => save(null)}
@@ -143,7 +143,7 @@ export default function ImportanceEditor({
                   {aiScore === null ? "Remove my score" : "Use the model's score"}
                 </button>
               )}
-              {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+              {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-xs text-danger">{error}</p>}
             </div>
           </>,
           document.body

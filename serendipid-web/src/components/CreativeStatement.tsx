@@ -38,17 +38,17 @@ function Evidence({
     "cursor-pointer rounded-md bg-surface-2 px-1.5 py-0.5 font-bold tabular-nums text-ink hover:bg-ink hover:text-bg";
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
-      <span className={`font-bold ${guess ? "text-yellow-ink" : "text-teal-ink"}`}>
+      <span data-ui="chip" data-kind="status" className={`font-bold ${guess ? "text-yellow-ink" : "text-teal-ink"}`}>
         {BASIS_LABELS[basis]}
         {measure && `: ${measure}`}
       </span>
       {times?.slice(0, 6).map((time) => (
-        <button key={time} type="button" className={jumpClass} onClick={() => onJump({ time })} aria-label={`Go to ${clock(time)}`}>
+        <button data-ui="button" data-variant="secondary" key={time} type="button" className={jumpClass} onClick={() => onJump({ time })} aria-label={`Go to ${clock(time)}`}>
           {clock(time)}
         </button>
       ))}
       {place.slide?.slice(0, 6).map((slide) => (
-        <button key={slide} type="button" className={jumpClass} onClick={() => onJump({ slide })}>
+        <button data-ui="button" data-variant="secondary" key={slide} type="button" className={jumpClass} onClick={() => onJump({ slide })}>
           Slide {slide}
         </button>
       ))}
@@ -102,9 +102,9 @@ export default function CreativeStatement({
       <div className="min-w-0 flex-1">
         <div className={wrong ? "text-ink-muted line-through" : undefined}>{children}</div>
         {!wrong && <Evidence basis={basis} place={place} text={text} onJump={onJump} />}
-        {failed && <p className="mt-1 text-xs text-danger">That was not saved. Try again.</p>}
+        {failed && <p data-ui="notice" data-tone="danger" className="mt-1 text-xs text-danger">That was not saved. Try again.</p>}
       </div>
-      <button
+      <button data-ui="button" data-variant="quiet"
         type="button"
         onClick={toggle}
         aria-label={wrong ? "Take back: marked as wrong" : "Mark this as wrong"}

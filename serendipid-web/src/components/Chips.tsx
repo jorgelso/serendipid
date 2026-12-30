@@ -21,7 +21,7 @@ export function colorFor(label: string): { bg: string; fg: string } {
 function CategoryPill({ category }: { category: string }) {
   const { bg, fg } = colorFor(category);
   return (
-    <span
+    <span data-ui="chip" data-kind="category"
       className="font-display text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full whitespace-nowrap"
       style={{ backgroundColor: bg, color: fg }}
     >
@@ -60,11 +60,11 @@ export function LanguageBadges({ language }: { language: string[] }) {
   return (
     <span className="inline-flex flex-wrap gap-1.5">
       {Array.from(new Set(language)).map((lang) => (
-        <span
+        <span data-ui="chip" data-kind="language"
           key={lang}
           className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-surface-2 text-ink-muted"
         >
-          🌐 {lang}
+          <span data-ui="glyph" data-glyph="globe" aria-hidden="true">🌐</span> {lang}
         </span>
       ))}
     </span>
@@ -75,8 +75,8 @@ export function LanguageBadges({ language }: { language: string[] }) {
  * lib/media.ts::isMissingVideo for the exact condition. */
 export function MissingVideoBadge() {
   return (
-    <span className="font-display text-[11px] font-semibold px-2.5 py-1 rounded-full bg-yellow-ink text-bg whitespace-nowrap">
-      🎬 no video
+    <span data-ui="chip" data-kind="status" className="font-display text-[11px] font-semibold px-2.5 py-1 rounded-full bg-yellow-ink text-bg whitespace-nowrap">
+      <span data-ui="glyph" data-glyph="film" aria-hidden="true">🎬</span> no video
     </span>
   );
 }
@@ -107,7 +107,7 @@ export function VersionBehindBadge({
   const label = `${versionsBehind} version${versionsBehind === 1 ? "" : "s"} behind`;
 
   return (
-    <span
+    <span data-ui="chip" data-kind="status"
       title={`Analyzed with an older pipeline version — ${label} the current one`}
       className="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
       style={{ backgroundColor: bg, color: fg }}
@@ -129,12 +129,19 @@ export function ImportanceBadge({ importance, manual }: { importance: number | n
   const fg = `color-mix(in srgb, var(--color-ink-muted) ${100 - percent}%, var(--color-yellow-ink) ${percent}%)`;
 
   return (
-    <span
+    <span data-ui="chip" data-kind="score"
       title={importance == null ? "Not scored yet" : `Importance: ${importance}/5${manual ? " (set by you)" : ""}`}
       className="block shrink-0 font-display text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap"
       style={{ backgroundColor: bg, color: fg }}
     >
-      {importance == null ? "☆" : `⭐ ${importance}${manual ? " ✎" : ""}`}
+      {importance == null ? (
+        <span data-ui="glyph" data-glyph="star">☆</span>
+      ) : (
+        <>
+          <span data-ui="glyph" data-glyph="star" aria-hidden="true">⭐</span> {importance}
+          {manual && <> <span data-ui="glyph" data-glyph="edit" aria-hidden="true">✎</span></>}
+        </>
+      )}
     </span>
   );
 }
@@ -144,13 +151,13 @@ export function ImportanceBadge({ importance, manual }: { importance: number | n
  * eloquent (see /eloquent, which already filters to is_eloquent===1, so
  * only the tutorial/speech distinction needs surfacing here). */
 export function EloquentBadge({ isTutorial }: { isTutorial: 0 | 1 | null }) {
-  const label = isTutorial ? "🎙️ Tutorial" : "🎙️ Speech";
+  const label = isTutorial ? "Tutorial" : "Speech";
   return (
-    <span
+    <span data-ui="chip" data-kind="status"
       title={isTutorial ? "Eloquent tutorial-style delivery" : "Eloquent speech/commentary-style delivery"}
       className="shrink-0 font-display text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-lavender-soft text-lavender-ink"
     >
-      {label}
+      <span data-ui="glyph" data-glyph="mic" aria-hidden="true">🎙️</span> {label}
     </span>
   );
 }
@@ -165,7 +172,7 @@ export function TagChips({ tags, limit }: { tags: string[]; limit?: number }) {
       {shown.map((tag) => {
         const { bg, fg } = colorFor(tag);
         return (
-          <span
+          <span data-ui="chip" data-kind="tag"
             key={tag}
             className="text-[11px] font-bold px-2.5 py-1 rounded-full"
             style={{ backgroundColor: bg, color: fg }}
@@ -175,7 +182,7 @@ export function TagChips({ tags, limit }: { tags: string[]; limit?: number }) {
         );
       })}
       {remaining > 0 && (
-        <span className="text-[11px] font-bold px-2 py-1 text-ink-muted">+{remaining}</span>
+        <span data-ui="chip" data-kind="count" className="text-[11px] font-bold px-2 py-1 text-ink-muted">+{remaining}</span>
       )}
     </span>
   );

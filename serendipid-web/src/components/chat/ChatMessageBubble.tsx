@@ -14,7 +14,7 @@ export default function ChatMessageBubble({
 
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
-      <div
+      <div data-ui="chat-message" data-kind={message.role}
         className={`max-w-[85%] sm:max-w-[75%] rounded-3xl px-4 py-3 ${
           isUser
             ? "bg-coral text-white rounded-br-md"

@@ -109,13 +109,13 @@ export default function AddToBoardMenu({ shortcode }: AddToBoardMenuProps) {
 
   return (
     <>
-      <button
+      <button data-ui="button" data-variant="quiet"
         ref={triggerRef}
         type="button"
         onClick={() => (open ? setOpen(false) : openMenu())}
         className="text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
       >
-        {memberCount > 0 ? `📌 On ${memberCount} board${memberCount === 1 ? "" : "s"}` : "📌 Add to board"}
+        {memberCount > 0 ? <><span data-ui="glyph" data-glyph="pin" aria-hidden="true">📌</span> On {memberCount} board{memberCount === 1 ? "" : "s"}</> : <><span data-ui="glyph" data-glyph="pin" aria-hidden="true">📌</span> Add to board</>}
       </button>
 
       {open &&
@@ -123,22 +123,22 @@ export default function AddToBoardMenu({ shortcode }: AddToBoardMenuProps) {
         createPortal(
           <>
             <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-            <div
+            <div data-ui="menu"
               className="fixed z-50 w-72 max-h-[70vh] overflow-y-auto rounded-2xl border border-line bg-surface shadow-xl p-3"
               style={{ top: coords.top, left: coords.left }}
             >
-              <p className="px-1 mb-1 text-[11px] font-bold uppercase tracking-wide text-ink-muted">Boards</p>
+              <p data-ui="heading" className="px-1 mb-1 text-[11px] font-bold uppercase tracking-wide text-ink-muted">Boards</p>
 
-              {boards === null && <p className="px-1 text-xs text-ink-muted">Loading…</p>}
+              {boards === null && <p data-ui="notice" data-tone="info" className="px-1 text-xs text-ink-muted">Loading…</p>}
               {boards !== null && boards.length === 0 && (
-                <p className="px-1 text-xs text-ink-muted">No boards yet — create one below.</p>
+                <p data-ui="notice" data-tone="empty" className="px-1 text-xs text-ink-muted">No boards yet — create one below.</p>
               )}
 
               <div className="flex flex-col gap-0.5">
                 {(boards ?? []).map((board) => (
                   <div key={board.id}>
-                    <label className="flex items-center gap-2 px-1 py-1.5 rounded-lg hover:bg-surface-2 cursor-pointer text-sm">
-                      <input
+                    <label data-ui="label" className="flex items-center gap-2 px-1 py-1.5 rounded-lg hover:bg-surface-2 cursor-pointer text-sm">
+                      <input data-ui="check"
                         type="checkbox"
                         checked={board.post_ids.includes(shortcode)}
                         disabled={busyKey === board.id}
@@ -146,17 +146,17 @@ export default function AddToBoardMenu({ shortcode }: AddToBoardMenuProps) {
                         className="h-4 w-4 accent-ink"
                       />
                       <span className="truncate">
-                        {board.icon ?? "🗂️"} {board.name}
+                        <span data-ui="glyph" data-glyph="custom" aria-hidden="true">{board.icon ?? "🗂️"}</span> {board.name}
                       </span>
                     </label>
                     {board.subcollections.length > 0 && (
                       <div className="ml-6 flex flex-col gap-0.5">
                         {board.subcollections.map((sub) => (
-                          <label
+                          <label data-ui="label"
                             key={sub.id}
                             className="flex items-center gap-2 px-1 py-1 rounded-lg hover:bg-surface-2 cursor-pointer text-xs text-ink-muted"
                           >
-                            <input
+                            <input data-ui="check"
                               type="checkbox"
                               checked={sub.post_ids.includes(shortcode)}
                               disabled={busyKey === sub.id}
@@ -164,7 +164,7 @@ export default function AddToBoardMenu({ shortcode }: AddToBoardMenuProps) {
                               className="h-3.5 w-3.5 accent-ink"
                             />
                             <span className="truncate">
-                              {sub.icon ?? "📁"} {sub.name}
+                              <span data-ui="glyph" data-glyph="custom" aria-hidden="true">{sub.icon ?? "📁"}</span> {sub.name}
                             </span>
                           </label>
                         ))}
@@ -175,7 +175,7 @@ export default function AddToBoardMenu({ shortcode }: AddToBoardMenuProps) {
               </div>
 
               <form onSubmit={handleCreateBoard} className="mt-2 pt-2 border-t border-line flex items-center gap-1.5">
-                <input
+                <input data-ui="field"
                   type="text"
                   value={newBoardName}
                   onChange={(e) => setNewBoardName(e.target.value)}
@@ -183,16 +183,16 @@ export default function AddToBoardMenu({ shortcode }: AddToBoardMenuProps) {
                   disabled={creating}
                   className="flex-1 min-w-0 rounded-lg border border-line bg-bg px-2 py-1.5 text-xs"
                 />
-                <button
+                <button data-ui="button" data-variant="primary"
                   type="submit"
                   disabled={creating || !newBoardName.trim()}
                   className="shrink-0 rounded-lg bg-ink text-bg text-xs font-bold px-2.5 py-1.5 disabled:opacity-50"
                 >
-                  {creating ? "…" : "+ Add"}
+                  {creating ? "…" : <><span data-ui="glyph" data-glyph="plus" aria-hidden="true">+</span> Add</>}
                 </button>
               </form>
 
-              {error && <p className="mt-1.5 px-1 text-[11px] text-danger">{error}</p>}
+              {error && <p data-ui="notice" data-tone="danger" className="mt-1.5 px-1 text-[11px] text-danger">{error}</p>}
             </div>
           </>,
           document.body

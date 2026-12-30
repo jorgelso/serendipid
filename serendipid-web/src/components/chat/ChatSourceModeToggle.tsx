@@ -10,8 +10,8 @@ export default function ChatSourceModeToggle({
   onChange: (mode: ChatSourceDisplayMode) => void;
 }) {
   return (
-    <div className="inline-flex items-center rounded-full border border-line bg-surface p-1 text-xs">
-      <button
+    <div data-ui="filters" className="inline-flex items-center rounded-full border border-line bg-surface p-1 text-xs">
+      <button data-ui="filter" data-active={mode === "always" ? "true" : undefined}
         type="button"
         onClick={() => onChange("always")}
         className={`px-3 py-1.5 rounded-full font-bold transition-colors ${
@@ -20,7 +20,7 @@ export default function ChatSourceModeToggle({
       >
         Always show sources
       </button>
-      <button
+      <button data-ui="filter" data-active={mode === "on-demand" ? "true" : undefined}
         type="button"
         onClick={() => onChange("on-demand")}
         className={`px-3 py-1.5 rounded-full font-bold transition-colors ${

@@ -24,7 +24,7 @@ export default function RoundControls({ round }: { round: CreativeRound }) {
 
   if (round.state === "working") {
     return (
-      <p role="status" className="mt-6 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
+      <p data-ui="notice" data-tone="info" role="status" className="mt-6 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
         Writing. This takes one to two minutes; you can leave the page.
       </p>
     );
@@ -32,18 +32,18 @@ export default function RoundControls({ round }: { round: CreativeRound }) {
   const button = "cursor-pointer rounded-full border border-line px-4 py-1.5 font-bold transition-colors hover:bg-surface-2 disabled:opacity-50";
   return (
     <div className="mt-6 text-sm">
-      {round.state === "failed" && <p className="mb-3 rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-coral-ink">{round.error}</p>}
+      {round.state === "failed" && <p data-ui="notice" data-tone="danger" className="mb-3 rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-coral-ink">{round.error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={button} onClick={edit}>
+        <button data-ui="button" data-variant="secondary" type="button" className={button} onClick={edit}>
           Change the posts or the wish
         </button>
         {!change && (
-          <button type="button" className={button} disabled={busy} onClick={again}>
+          <button data-ui="button" data-variant="secondary" type="button" className={button} disabled={busy} onClick={again}>
             {round.state === "failed" ? "Try again" : "Three more ideas"}
           </button>
         )}
       </div>
-      {error && <p className="mt-2 text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-danger">{error}</p>}
     </div>
   );
 }

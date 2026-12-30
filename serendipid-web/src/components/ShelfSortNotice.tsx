@@ -56,7 +56,7 @@ export default function ShelfSortNotice({
   if (left === 0 && !running && !error) return null;
 
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-ink-muted">
+    <div data-ui="notice" data-tone="info" className="mb-6 flex flex-wrap items-center gap-3 text-sm text-ink-muted">
       {left > 0 && (
         <span>
           {left} new post{left === 1 ? "" : "s"} not sorted yet
@@ -64,6 +64,7 @@ export default function ShelfSortNotice({
       )}
       {(left > 0 || running) && (
         <button
+          data-ui="button" data-variant="secondary"
           type="button"
           onClick={start}
           disabled={running}
@@ -72,7 +73,7 @@ export default function ShelfSortNotice({
           {running ? "Sorting…" : "Sort now"}
         </button>
       )}
-      {error && <span className="text-danger">Sorting stopped: {error}</span>}
+      {error && <span data-ui="notice" data-tone="danger" className="text-danger">Sorting stopped: {error}</span>}
     </div>
   );
 }

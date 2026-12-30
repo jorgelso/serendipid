@@ -25,17 +25,17 @@ export default async function LifeNowPage() {
 
   return (
     <div className="max-w-[46rem]">
-      <p className="mb-3 text-sm text-ink-muted">Where you are in the plan. Move on when you are ready, not when a calendar says so.</p>
+      <p data-ui="page-intro" className="mb-3 text-sm text-ink-muted">Where you are in the plan. Move on when you are ready, not when a calendar says so.</p>
       <PhasePicker phases={now.phases} current={phase.id} />
 
       {phase.marks.length > 0 && (
-        <section className="mt-6 rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5">
+        <section data-ui="section" className="mt-6 rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5">
           {weekly.length > 0 && (
             <>
-              <h2 className="font-display text-lg font-semibold">This week</h2>
+              <h2 data-ui="heading" className="font-display text-lg font-semibold">This week</h2>
               <ul className="mt-2 divide-y divide-line">
                 {weekly.map((mark) => (
-                  <li key={mark.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <li data-ui="row" key={mark.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                     <span className="text-sm">{mark.label}</span>
                     <FeedbackChoice
                       key={`${mark.id}@${week}`}
@@ -55,10 +55,10 @@ export default async function LifeNowPage() {
           )}
           {once.length > 0 && (
             <>
-              <h2 className={`font-display text-lg font-semibold ${weekly.length > 0 ? "mt-4" : ""}`}>Once</h2>
+              <h2 data-ui="heading" className={`font-display text-lg font-semibold ${weekly.length > 0 ? "mt-4" : ""}`}>Once</h2>
               <ul className="mt-2 divide-y divide-line">
                 {once.map((mark) => (
-                  <li key={mark.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <li data-ui="row" key={mark.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                     <span className="text-sm">{mark.label}</span>
                     <FeedbackChoice
                       section="life"
@@ -85,14 +85,14 @@ export default async function LifeNowPage() {
 
       <section className="mt-8 space-y-2">
         {now.always.map((part) => (
-          <details key={part.label} className="rounded-2xl border border-line bg-surface px-4 py-3">
+          <details data-ui="panel" key={part.label} className="rounded-2xl border border-line bg-surface px-4 py-3">
             <summary className="cursor-pointer font-bold">{part.label}</summary>
             <div className="mt-4">
               <PersonalDoc text={part.text} names={names} />
             </div>
           </details>
         ))}
-        <details className="rounded-2xl border border-line bg-surface px-4 py-3">
+        <details data-ui="panel" className="rounded-2xl border border-line bg-surface px-4 py-3">
           <summary className="cursor-pointer font-bold">The check every two weeks</summary>
           <div className="mt-3">
             <ReviewForm review={now.review} />

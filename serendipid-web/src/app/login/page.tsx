@@ -37,18 +37,18 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-5">
-      <form
+    <div data-ui="page" className="min-h-[70vh] flex items-center justify-center px-5">
+      <form data-ui="panel"
         onSubmit={handleSubmit}
         className="w-full max-w-sm rounded-2xl border border-line bg-surface p-8 flex flex-col gap-5"
       >
         <div className="flex items-center gap-2">
           <SerendipidMark className="w-8 h-8" />
-          <h1 className="font-display font-bold text-2xl tracking-tight">Serendipid</h1>
+          <h1 data-ui="page-title" className="font-display font-bold text-2xl tracking-tight">Serendipid</h1>
         </div>
-        <label className="flex flex-col gap-2 text-sm font-bold">
+        <label data-ui="label" className="flex flex-col gap-2 text-sm font-bold">
           Password
-          <input
+          <input data-ui="field"
             type="password"
             autoFocus
             autoComplete="current-password"
@@ -57,8 +57,8 @@ export default function LoginPage() {
             className="rounded-xl border border-line bg-bg px-4 py-2.5 font-normal text-ink"
           />
         </label>
-        {error && <p className="text-sm text-danger">{error}</p>}
-        <button
+        {error && <p data-ui="notice" data-tone="danger" className="text-sm text-danger">{error}</p>}
+        <button data-ui="button" data-variant="primary"
           type="submit"
           disabled={loading || password.length === 0}
           className="rounded-full bg-ink text-bg px-4 py-2.5 text-sm font-bold disabled:opacity-50"

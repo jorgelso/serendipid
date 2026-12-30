@@ -55,7 +55,7 @@ export default function GenerateStudyGuideButton({
 
   return (
     <span className="inline-flex flex-col items-start gap-1">
-      <button
+      <button data-ui="button" data-variant="secondary"
         type="button"
         onClick={generate}
         disabled={state === "generating" || shortcodes.length === 0}
@@ -66,7 +66,7 @@ export default function GenerateStudyGuideButton({
       >
         {state === "generating" ? "Generating…" : label}
       </button>
-      {state === "error" && message && <p className="text-xs text-danger">{message}</p>}
+      {state === "error" && message && <p data-ui="notice" data-tone="danger" className="text-xs text-danger">{message}</p>}
     </span>
   );
 }

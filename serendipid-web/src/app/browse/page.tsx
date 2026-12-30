@@ -102,10 +102,10 @@ export default async function BrowsePage(props: PageProps<"/browse">) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
+    <div data-ui="page" className="mx-auto max-w-6xl px-5 py-8">
       <div className="mb-6">
-        <h1 className="font-display font-semibold text-3xl">Browse</h1>
-        <p className="mt-1 text-ink-muted text-sm">Filter by category, language, or collection.</p>
+        <h1 data-ui="page-title" className="font-display font-semibold text-3xl">Browse</h1>
+        <p data-ui="page-intro" className="mt-1 text-ink-muted text-sm">Filter by category, language, or collection.</p>
       </div>
 
       {data && (
@@ -126,7 +126,7 @@ export default async function BrowsePage(props: PageProps<"/browse">) {
       )}
 
       {data && data.fallbackAnyCount != null && (
-        <div className="mb-6 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink-muted">
+        <div data-ui="notice" data-tone="info" className="mb-6 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink-muted">
           No exact matches — {data.fallbackAnyCount} post{data.fallbackAnyCount === 1 ? "" : "s"} include{" "}
           {category.join(", ")} alongside other categories.{" "}
           <a
@@ -147,7 +147,7 @@ export default async function BrowsePage(props: PageProps<"/browse">) {
       )}
 
       {errorMessage && (
-        <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+        <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
           {errorMessage}
         </div>
       )}

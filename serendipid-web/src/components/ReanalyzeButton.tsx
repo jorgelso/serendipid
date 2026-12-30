@@ -43,9 +43,9 @@ export default function ReanalyzeButton({ url, label = "Re-run analysis", classN
 
   if (state === "done") {
     return (
-      <div className="flex items-center gap-2 text-xs font-bold text-yellow-ink">
+      <div data-ui="notice" data-tone="ok" className="flex items-center gap-2 text-xs font-bold text-yellow-ink">
         <span>{message}</span>
-        <button onClick={() => router.refresh()} className="underline">
+        <button data-ui="button" data-variant="quiet" onClick={() => router.refresh()} className="underline">
           Refresh
         </button>
       </div>
@@ -54,10 +54,10 @@ export default function ReanalyzeButton({ url, label = "Re-run analysis", classN
 
   return (
     <div>
-      <button onClick={handleClick} disabled={state === "loading"} className={className ?? DEFAULT_CLASS}>
+      <button data-ui="button" data-variant="primary" onClick={handleClick} disabled={state === "loading"} className={className ?? DEFAULT_CLASS}>
         {state === "loading" ? "Re-analyzing… (can take a few minutes)" : label}
       </button>
-      {state === "error" && <p className="mt-1 text-xs text-danger">{message}</p>}
+      {state === "error" && <p data-ui="notice" data-tone="danger" className="mt-1 text-xs text-danger">{message}</p>}
     </div>
   );
 }

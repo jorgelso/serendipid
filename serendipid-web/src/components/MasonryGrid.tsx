@@ -5,7 +5,7 @@
 // order (left-to-right, then wrap), matching the underlying data order.
 export default function MasonryGrid({ children }: { children: React.ReactNode }) {
   return (
-    <div
+    <div data-ui="feed"
       className="grid gap-5"
       style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}
     >

@@ -18,17 +18,19 @@ import {
 export default function StudyGuideSourceLegend() {
   return (
     <div
+      data-ui="panel"
       style={{ transform: "rotate(-2.5deg)", backgroundColor: "var(--paper-bg)" }}
       className="border-line relative w-fit rounded-[2px] border px-4 py-3 shadow-[0_8px_16px_-8px_rgba(0,0,0,0.4)]"
     >
       <WashiTape color="yellow" rotation={7} />
-      <p className="font-hand text-ink mb-2 text-sm font-bold">the title color means…</p>
+      <p data-ui="heading" className="font-hand text-ink mb-2 text-sm font-bold">the title color means…</p>
       <div className="flex flex-col gap-1.5">
         {NON_NULL_SOURCE_TYPES.map((type) => {
           const tapeColor = SOURCE_TYPE_TAPE_COLORS[type];
           return (
             <div key={type} className="flex items-center gap-2">
               <span
+                data-ui="swatch"
                 aria-hidden
                 style={{
                   backgroundColor: `var(--color-${tapeColor}-soft)`,
@@ -45,6 +47,7 @@ export default function StudyGuideSourceLegend() {
         })}
         <div className="flex items-center gap-2">
           <span
+            data-ui="swatch"
             aria-hidden
             style={{
               backgroundColor: `var(--color-${UNLABELED_TAPE_COLOR}-soft)`,

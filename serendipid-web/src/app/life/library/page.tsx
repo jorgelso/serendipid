@@ -56,7 +56,7 @@ export default async function LifeLibraryPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <p className="mb-4 max-w-prose text-sm text-ink-muted">
+      <p data-ui="page-intro" className="mb-4 max-w-prose text-sm text-ink-muted">
         {data.practices.length} things your saved posts tell you to do, each with a decision and its reason. Most are left out because they repeat another one,
         not because they are wrong. You do not have to do any of these: the plan picks a few.
       </p>
@@ -65,13 +65,13 @@ export default async function LifeLibraryPage({ searchParams }: { searchParams: 
         <Pills options={groups} current={current.group} href={(group) => withParams("/life/library", current, { group })} />
         <form action="/life/library" className="flex gap-2 pt-1">
           {current.group && <input type="hidden" name="group" value={current.group} />}
-          <input
+          <input data-ui="field"
             name="q"
             defaultValue={current.q}
             placeholder="Search all practices"
             className="w-full max-w-sm rounded-full border border-line bg-surface px-4 py-1.5 text-sm focus:border-ink focus:outline-none"
           />
-          <button type="submit" className="rounded-full bg-surface-2 px-4 py-1.5 text-sm font-bold">
+          <button data-ui="button" data-variant="secondary" type="submit" className="rounded-full bg-surface-2 px-4 py-1.5 text-sm font-bold">
             Search
           </button>
         </form>
@@ -82,14 +82,14 @@ export default async function LifeLibraryPage({ searchParams }: { searchParams: 
           <Empty>Nothing here.</Empty>
         </div>
       )}
-      <ul className="mt-6 grid gap-4 lg:grid-cols-2">
+      <ul data-ui="grid" className="mt-6 grid gap-4 lg:grid-cols-2">
         {added.map((entry) => (
-          <li key={entry.id} id={entry.id} className="rounded-2xl border border-line bg-surface px-4 py-4">
+          <li data-ui="tile" key={entry.id} id={entry.id} className="rounded-2xl border border-line bg-surface px-4 py-4">
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className={`${CHIP} bg-lavender-soft text-lavender-ink`}>Added by research</span>
+              <span data-ui="chip" data-kind="status" className={`${CHIP} bg-lavender-soft text-lavender-ink`}>Added by research</span>
               <span className="text-xs text-ink-muted">{GROUP_LABELS[entry.grp] ?? entry.grp}</span>
             </div>
-            <h2 className="font-display text-lg font-semibold leading-snug">{entry.name}</h2>
+            <h2 data-ui="heading" className="font-display text-lg font-semibold leading-snug">{entry.name}</h2>
             <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{entry.do_this}</p>
             <p className="mt-2 text-sm text-ink-muted">{entry.why}</p>
             <div className="mt-3">
@@ -98,13 +98,13 @@ export default async function LifeLibraryPage({ searchParams }: { searchParams: 
           </li>
         ))}
         {practices.map((practice) => (
-          <li key={practice.id} id={practice.id} className="rounded-2xl border border-line bg-surface px-4 py-4">
+          <li data-ui="tile" key={practice.id} id={practice.id} className="rounded-2xl border border-line bg-surface px-4 py-4">
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className={`${CHIP} ${DECISION_STYLE[practice.decision] ?? ""}`}>{DECISION_LABELS[practice.decision] ?? practice.decision}</span>
-              {EVIDENCE_LABELS[practice.evidence] && <span className={`${CHIP} bg-surface-2 text-ink-muted`}>{EVIDENCE_LABELS[practice.evidence]}</span>}
+              <span data-ui="chip" data-kind="status" className={`${CHIP} ${DECISION_STYLE[practice.decision] ?? ""}`}>{DECISION_LABELS[practice.decision] ?? practice.decision}</span>
+              {EVIDENCE_LABELS[practice.evidence] && <span data-ui="chip" data-kind="status" className={`${CHIP} bg-surface-2 text-ink-muted`}>{EVIDENCE_LABELS[practice.evidence]}</span>}
               <span className="text-xs text-ink-muted">{GROUP_LABELS[practice.grp] ?? practice.grp}</span>
             </div>
-            <h2 className="font-display text-lg font-semibold leading-snug">{practice.name ?? practice.id}</h2>
+            <h2 data-ui="heading" className="font-display text-lg font-semibold leading-snug">{practice.name ?? practice.id}</h2>
             {practice.do_this && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{practice.do_this}</p>}
             {practice.changed && (
               <p className="mt-2 text-sm text-ink-muted">
@@ -125,7 +125,7 @@ export default async function LifeLibraryPage({ searchParams }: { searchParams: 
             {practice.claims.length > 0 && (
               <p className="mt-2 flex flex-wrap gap-1.5 text-xs">
                 {practice.claims.map((claim) => (
-                  <Link key={claim} href={`/life/claims?q=${claim}`} className={`${CHIP} bg-teal-soft text-teal-ink hover:underline`}>
+                  <Link data-ui="chip" data-kind="status" key={claim} href={`/life/claims?q=${claim}`} className={`${CHIP} bg-teal-soft text-teal-ink hover:underline`}>
                     checked claim
                   </Link>
                 ))}

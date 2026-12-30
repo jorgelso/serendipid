@@ -82,7 +82,7 @@ function Squiggle({ top, left, rot, width = 90 }: { top: string; left: string; r
 // scrapbook spread. Purely atmospheric — aria-hidden, pointer-events-none.
 function PageEphemera() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <div data-ui="ephemera" aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
       {EPHEMERA.map((e, i) => (
         <span
           key={i}
@@ -115,6 +115,7 @@ function PageEphemera() {
 export default function ScrapbookPage({ children }: { children: ReactNode }) {
   return (
     <div
+      data-ui="page"
       className="relative min-h-[calc(100vh-64px)] overflow-hidden"
       style={{
         backgroundColor: "var(--color-surface-2)",

@@ -252,18 +252,18 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
 
   return (
     <div>
-      <Link href="/boards" className="text-xs font-bold text-ink-muted hover:text-coral-ink transition-colors">
-        ← All boards
+      <Link data-ui="button" data-variant="quiet" href="/boards" className="text-xs font-bold text-ink-muted hover:text-coral-ink transition-colors">
+        <span data-ui="glyph" data-glyph="arrow" aria-hidden="true">←</span> All boards
       </Link>
 
       <div className="mt-2 flex items-start justify-between gap-3">
         {!renaming ? (
           <>
-            <h1 className="font-display font-semibold text-3xl">
-              {board.icon ?? "🗂️"} {board.name}
+            <h1 data-ui="page-title" className="font-display font-semibold text-3xl">
+              <span data-ui="glyph" data-glyph="custom" aria-hidden="true">{board.icon ?? "🗂️"}</span> {board.name}
             </h1>
             <div className="shrink-0 flex items-center gap-3">
-              <button
+              <button data-ui="button" data-variant="quiet"
                 onClick={() => {
                   setNameDraft(board.name);
                   setIconDraft(board.icon ?? "🗂️");
@@ -271,39 +271,39 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
                 }}
                 className="text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
               >
-                ✏️ Rename
+                <span data-ui="glyph" data-glyph="edit" aria-hidden="true">✏️</span> Rename
               </button>
-              <button
+              <button data-ui="button" data-variant="danger"
                 onClick={() => setConfirmingDelete(true)}
                 className="text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
               >
-                🗑 Delete
+                <span data-ui="glyph" data-glyph="trash" aria-hidden="true">🗑</span> Delete
               </button>
             </div>
           </>
         ) : (
           <form onSubmit={saveName} className="flex items-center gap-2 w-full">
-            <input
+            <input data-ui="field"
               type="text"
               value={iconDraft}
               onChange={(e) => setIconDraft(e.target.value)}
               maxLength={4}
               className="w-14 shrink-0 rounded-full border border-line bg-surface px-3 py-2 text-center text-lg"
             />
-            <input
+            <input data-ui="field"
               type="text"
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
               className="flex-1 min-w-0 rounded-full border border-line bg-surface px-4 py-2 text-sm"
             />
-            <button
+            <button data-ui="button" data-variant="primary"
               type="submit"
               disabled={savingName}
               className="shrink-0 rounded-full bg-ink text-bg font-bold text-xs px-4 py-2 disabled:opacity-50"
             >
               {savingName ? "Saving…" : "Save"}
             </button>
-            <button
+            <button data-ui="button" data-variant="quiet"
               type="button"
               onClick={() => setRenaming(false)}
               className="shrink-0 text-xs font-bold text-ink-muted"
@@ -314,17 +314,17 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
         )}
       </div>
 
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-sm text-danger">{error}</p>}
 
       {/* Sub-collections come before the direct-posts grid below: that grid
          can run to dozens/hundreds of thumbnails for a well-populated board,
          which buried the "+ Create sub-collection" control far enough down
          the page that it read as missing entirely. */}
-      <section className="mt-6">
-        <h2 className="font-display font-semibold text-lg mb-3">Sub-collections</h2>
+      <section data-ui="section" className="mt-6">
+        <h2 data-ui="heading" className="font-display font-semibold text-lg mb-3">Sub-collections</h2>
 
         <form onSubmit={handleCreateSub} className="mb-4 flex items-center gap-2 max-w-sm">
-          <input
+          <input data-ui="field"
             type="text"
             value={newSubName}
             onChange={(e) => setNewSubName(e.target.value)}
@@ -332,17 +332,17 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
             disabled={creatingSub}
             className="flex-1 min-w-0 rounded-full border border-line bg-surface px-4 py-2 text-sm"
           />
-          <button
+          <button data-ui="button" data-variant="primary"
             type="submit"
             disabled={creatingSub || !newSubName.trim()}
             className="shrink-0 rounded-full bg-ink text-bg font-bold text-xs px-4 py-2 disabled:opacity-50"
           >
-            {creatingSub ? "Creating…" : "+ Create"}
+            {creatingSub ? "Creating…" : <><span data-ui="glyph" data-glyph="plus" aria-hidden="true">+</span> Create</>}
           </button>
         </form>
 
         {board.subcollections.length === 0 && (
-          <p className="text-sm text-ink-muted">No sub-collections yet.</p>
+          <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted">No sub-collections yet.</p>
         )}
 
         <div className="flex flex-col gap-4">
@@ -365,10 +365,10 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
         </div>
       </section>
 
-      <section className="mt-10">
+      <section data-ui="section" className="mt-10">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h2 className="font-display font-semibold text-lg">
-            Posts <span className="text-ink-muted font-normal text-sm">({board.post_ids.length})</span>
+          <h2 data-ui="heading" className="font-display font-semibold text-lg">
+            Posts <span data-ui="chip" data-kind="count" className="text-ink-muted font-normal text-sm">({board.post_ids.length})</span>
           </h2>
           <div className="flex items-center gap-2">
             {!selectingForSub && board.post_ids.length > 0 && (
@@ -380,16 +380,16 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
               />
             )}
             {!selectingForSub && (
-              <button
+              <button data-ui="button" data-variant="secondary"
                 type="button"
                 onClick={() => setPickerFor("board")}
                 className="rounded-full border border-line text-xs font-bold px-3.5 py-1.5 hover:bg-surface-2 transition-colors"
               >
-                + Add posts
+                <span data-ui="glyph" data-glyph="plus" aria-hidden="true">+</span> Add posts
               </button>
             )}
             {board.post_ids.length > 0 && (
-              <button
+              <button data-ui="button" data-variant="secondary"
                 type="button"
                 onClick={() => (selectingForSub ? stopSelectingForSub() : setSelectingForSub(true))}
                 className="rounded-full border border-line text-xs font-bold px-3.5 py-1.5 hover:bg-surface-2 transition-colors"
@@ -401,13 +401,13 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
         </div>
 
         {selectingForSub && (
-          <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface-2 px-3 py-2.5">
-            <span className="text-xs font-bold text-ink-muted shrink-0">
+          <div data-ui="toolbar" className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface-2 px-3 py-2.5">
+            <span data-ui="chip" data-kind="count" className="text-xs font-bold text-ink-muted shrink-0">
               {selectedForSub.size} selected
             </span>
 
             <form onSubmit={createSubBoardFromSelection} className="flex items-center gap-2">
-              <input
+              <input data-ui="field"
                 type="text"
                 value={newSubBoardName}
                 onChange={(e) => setNewSubBoardName(e.target.value)}
@@ -415,18 +415,18 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
                 disabled={assigningSelection}
                 className="w-40 rounded-full border border-line bg-surface px-3 py-1.5 text-xs"
               />
-              <button
+              <button data-ui="button" data-variant="primary"
                 type="submit"
                 disabled={assigningSelection || selectedForSub.size === 0 || !newSubBoardName.trim()}
                 className="shrink-0 rounded-full bg-ink text-bg text-xs font-bold px-3 py-1.5 disabled:opacity-40"
               >
-                {assigningSelection ? "…" : "+ New sub-board"}
+                {assigningSelection ? "…" : <><span data-ui="glyph" data-glyph="plus" aria-hidden="true">+</span> New sub-board</>}
               </button>
             </form>
 
             {board.subcollections.length > 0 && (
               <div className="flex items-center gap-2">
-                <select
+                <select data-ui="field"
                   value={targetSubId}
                   onChange={(e) => setTargetSubId(e.target.value)}
                   disabled={assigningSelection}
@@ -439,7 +439,7 @@ export default function BoardDetail({ board, allPosts, seenShortcodes }: BoardDe
                     </option>
                   ))}
                 </select>
-                <button
+                <button data-ui="button" data-variant="secondary"
                   type="button"
                   onClick={addSelectionToExistingSub}
                   disabled={assigningSelection || selectedForSub.size === 0 || !targetSubId}
@@ -578,20 +578,20 @@ function SubcollectionSection({
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div data-ui="panel" className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         {!renaming ? (
           <>
-            <button
+            <button data-ui="button" data-variant="quiet"
               type="button"
               onClick={() => setExpanded((v) => !v)}
               className="min-w-0 flex items-center gap-2 text-left"
             >
-              <span className="text-ink-muted text-xs">{expanded ? "▾" : "▸"}</span>
-              <span className="font-display font-semibold text-sm truncate">
-                {sub.icon ?? "📁"} {sub.name}
+              <span className="text-ink-muted text-xs"><span data-ui="glyph" data-glyph="caret" aria-hidden="true">{expanded ? "▾" : "▸"}</span></span>
+              <span data-ui="heading" className="font-display font-semibold text-sm truncate">
+                <span data-ui="glyph" data-glyph="custom" aria-hidden="true">{sub.icon ?? "📁"}</span> {sub.name}
               </span>
-              <span className="text-xs text-ink-muted shrink-0">
+              <span data-ui="chip" data-kind="count" className="text-xs text-ink-muted shrink-0">
                 ({sub.post_ids.length} post{sub.post_ids.length === 1 ? "" : "s"})
               </span>
             </button>
@@ -604,13 +604,13 @@ function SubcollectionSection({
                   className="text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 />
               )}
-              <button
+              <button data-ui="button" data-variant="quiet"
                 onClick={onOpenPicker}
                 className="text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
               >
-                + Add posts
+                <span data-ui="glyph" data-glyph="plus" aria-hidden="true">+</span> Add posts
               </button>
-              <button
+              <button data-ui="button" data-variant="quiet"
                 onClick={() => {
                   setNameDraft(sub.name);
                   setIconDraft(sub.icon ?? "📁");
@@ -618,39 +618,39 @@ function SubcollectionSection({
                 }}
                 className="text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
               >
-                ✏️
+                <span data-ui="glyph" data-glyph="edit">✏️</span>
               </button>
-              <button
+              <button data-ui="button" data-variant="danger"
                 onClick={() => setConfirmingDelete(true)}
                 className="text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
               >
-                🗑
+                <span data-ui="glyph" data-glyph="trash">🗑</span>
               </button>
             </div>
           </>
         ) : (
           <form onSubmit={saveName} className="flex items-center gap-2 w-full">
-            <input
+            <input data-ui="field"
               type="text"
               value={iconDraft}
               onChange={(e) => setIconDraft(e.target.value)}
               maxLength={4}
               className="w-12 shrink-0 rounded-full border border-line bg-bg px-2 py-1.5 text-center"
             />
-            <input
+            <input data-ui="field"
               type="text"
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
               className="flex-1 min-w-0 rounded-full border border-line bg-bg px-3 py-1.5 text-sm"
             />
-            <button
+            <button data-ui="button" data-variant="primary"
               type="submit"
               disabled={savingName}
               className="shrink-0 rounded-full bg-ink text-bg font-bold text-xs px-3 py-1.5 disabled:opacity-50"
             >
               {savingName ? "…" : "Save"}
             </button>
-            <button type="button" onClick={() => setRenaming(false)} className="shrink-0 text-xs text-ink-muted">
+            <button data-ui="button" data-variant="quiet" type="button" onClick={() => setRenaming(false)} className="shrink-0 text-xs text-ink-muted">
               Cancel
             </button>
           </form>

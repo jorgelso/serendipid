@@ -62,17 +62,17 @@ export default async function VersionsPage() {
   }
 
   return (
-    <div className="h-[calc(100dvh-70px)] flex flex-col">
+    <div data-ui="page" className="h-[calc(100dvh-70px)] flex flex-col">
       {errorMessage && (
         <div className="mx-auto max-w-6xl w-full px-5 py-4">
-          <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+          <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
             {errorMessage}
           </div>
         </div>
       )}
 
       {data && data.summaries.length === 0 && (
-        <div className="mx-auto max-w-6xl w-full px-5 py-10 text-center text-ink-muted text-sm">
+        <div data-ui="notice" data-tone="empty" className="mx-auto max-w-6xl w-full px-5 py-10 text-center text-ink-muted text-sm">
           Nothing to review — every saved reel is on the latest pipeline version.
         </div>
       )}

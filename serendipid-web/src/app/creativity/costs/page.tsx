@@ -23,7 +23,7 @@ export default async function CostsPage() {
     data = await fetchCreativeSpend();
   } catch (err) {
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+      <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
         {err instanceof SerendipidApiError ? err.message : "Something went wrong loading the costs."}
       </div>
     );
@@ -33,10 +33,10 @@ export default async function CostsPage() {
   const months = [...new Set(spend.map((row) => row.month))];
   return (
     <div className="max-w-2xl">
-      <p className="font-display text-3xl font-semibold">
+      <p data-ui="stat" className="font-display text-3xl font-semibold">
         {usd(spent_usd)} <span className="text-lg text-ink-muted">of {usd(limit_usd)} this month</span>
       </p>
-      <p className="mt-2 text-sm text-ink-muted">
+      <p data-ui="page-intro" className="mt-2 text-sm text-ink-muted">
         {reserved_usd > 0 && `Up to ${usd(reserved_usd)} more is reserved for work in progress. `}
         At the limit, new work waits. A limit of 0 turns the paid work of this section off. The rest of the app is not
         counted here.
@@ -48,11 +48,11 @@ export default async function CostsPage() {
       {months.map((month) => {
         const rows = spend.filter((row) => row.month === month);
         return (
-          <section key={month} className="mt-8 overflow-x-auto">
-            <h2 className="font-display text-lg font-semibold">
+          <section data-ui="section" key={month} className="mt-8 overflow-x-auto">
+            <h2 data-ui="heading" className="font-display text-lg font-semibold">
               {new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" })}
             </h2>
-            <table className="mt-2 w-full text-left text-sm">
+            <table data-ui="table" className="mt-2 w-full text-left text-sm">
               <thead className="text-ink-muted">
                 <tr className="[&>th]:py-1.5 [&>th]:pr-4 [&>th]:font-normal">
                   <th>Work</th>
@@ -63,7 +63,7 @@ export default async function CostsPage() {
               </thead>
               <tbody className="divide-y divide-line border-y border-line tabular-nums">
                 {rows.map((row) => (
-                  <tr key={`${row.what}${row.model}`} className="[&>td]:py-2 [&>td]:pr-4">
+                  <tr data-ui="row" key={`${row.what}${row.model}`} className="[&>td]:py-2 [&>td]:pr-4">
                     <td>{WORK[row.what]}</td>
                     <td className="text-ink-muted">{row.model}</td>
                     <td className="text-right">{row.calls}</td>
@@ -72,7 +72,7 @@ export default async function CostsPage() {
                 ))}
               </tbody>
               <tfoot>
-                <tr className="font-bold [&>td]:py-2 [&>td]:pr-4">
+                <tr data-ui="row" className="font-bold [&>td]:py-2 [&>td]:pr-4">
                   <td colSpan={3}>Total</td>
                   <td className="text-right">{usd(rows.reduce((sum, row) => sum + row.usd, 0))}</td>
                 </tr>
@@ -81,7 +81,7 @@ export default async function CostsPage() {
           </section>
         );
       })}
-      {months.length === 0 && <p className="mt-8 text-sm text-ink-muted">Nothing spent yet.</p>}
+      {months.length === 0 && <p data-ui="notice" data-tone="empty" className="mt-8 text-sm text-ink-muted">Nothing spent yet.</p>}
     </div>
   );
 }

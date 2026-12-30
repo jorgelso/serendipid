@@ -61,20 +61,20 @@ export default function RediscoveryFeed() {
 
   return (
     <section>
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="text-sm text-danger">{error}</p>}
 
       {posts.length === 0 ? (
         loading ? (
-          <p className="text-sm text-ink-muted py-6 text-center">Looking through your older saves…</p>
+          <p data-ui="notice" data-tone="info" className="text-sm text-ink-muted py-6 text-center">Looking through your older saves…</p>
         ) : (
-          !error && <p className="text-sm text-ink-muted py-6 text-center">Nothing to rediscover yet.</p>
+          !error && <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted py-6 text-center">Nothing to rediscover yet.</p>
         )
       ) : (
         <MasonryGrid>
           {posts.map((post) => (
             <div key={post.shortcode} className="flex min-w-0 flex-col gap-1.5">
               {reasons[post.shortcode] && (
-                <p className="truncate px-1 text-[11px] text-ink-muted" title={reasons[post.shortcode]}>
+                <p data-ui="reason" className="truncate px-1 text-[11px] text-ink-muted" title={reasons[post.shortcode]}>
                   {reasons[post.shortcode]}
                 </p>
               )}
@@ -86,7 +86,7 @@ export default function RediscoveryFeed() {
 
       {posts.length > 0 && (canShowMore || loading) && (
         <div className="mt-8 flex justify-center">
-          <button
+          <button data-ui="button" data-variant="secondary"
             type="button"
             disabled={loading}
             onClick={() => setLimit((current) => Math.min(MAX_LIMIT, current + PAGE_SIZE))}

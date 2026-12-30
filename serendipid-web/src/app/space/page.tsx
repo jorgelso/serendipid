@@ -29,8 +29,8 @@ export default async function SpacePage() {
 
   if (errorMessage) {
     return (
-      <div className="mx-auto max-w-2xl px-5 py-8">
-        <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+      <div data-ui="page" className="mx-auto max-w-2xl px-5 py-8">
+        <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
           {errorMessage}
         </div>
       </div>
@@ -39,9 +39,9 @@ export default async function SpacePage() {
 
   if (!data || data.points.length < MIN_POINTS) {
     return (
-      <div className="mx-auto max-w-2xl px-5 py-8">
-        <h1 className="font-display font-semibold text-3xl">Space</h1>
-        <p className="mt-3 text-ink-muted text-sm">
+      <div data-ui="page" className="mx-auto max-w-2xl px-5 py-8">
+        <h1 data-ui="page-title" className="font-display font-semibold text-3xl">Space</h1>
+        <p data-ui="notice" data-tone="empty" className="mt-3 text-ink-muted text-sm">
           Analyze at least a few more reels to see them laid out in 3D — the vector space needs a
           handful of embedded posts before the layout means anything.
         </p>

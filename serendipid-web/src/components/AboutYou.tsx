@@ -8,8 +8,8 @@ export default function AboutYou({ about }: { about: string }) {
   const { run, busy, error } = useCreativeAction();
   const [text, setText] = useState(about);
   return (
-    <details className="mt-6 text-sm" open={!about}>
-      <summary className="cursor-pointer font-bold">About you</summary>
+    <details data-ui="section" className="mt-6 text-sm" open={!about}>
+      <summary data-ui="heading" className="cursor-pointer font-bold">About you</summary>
       <p className="mt-1.5 max-w-prose text-ink-muted">
         Every idea takes this into account: what you like to make, what you own, what you don’t want. What you confirmed
         under{" "}
@@ -18,7 +18,7 @@ export default function AboutYou({ about }: { about: string }) {
         </Link>{" "}
         is added.
       </p>
-      <textarea
+      <textarea data-ui="field"
         aria-label="About you"
         rows={5}
         maxLength={2000}
@@ -27,7 +27,7 @@ export default function AboutYou({ about }: { about: string }) {
         placeholder="I take photographs with my phone and keep a journal. Nothing that needs a studio."
         className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-2 text-base leading-relaxed sm:text-sm"
       />
-      <button
+      <button data-ui="button" data-variant="secondary"
         type="button"
         disabled={busy || text.trim() === about.trim()}
         onClick={() => run("/api/creative/about", { text })}
@@ -35,7 +35,7 @@ export default function AboutYou({ about }: { about: string }) {
       >
         {text.trim() && text.trim() === about.trim() ? "Saved" : "Save"}
       </button>
-      {error && <span className="ml-3 text-danger">{error}</span>}
+      {error && <span data-ui="notice" data-tone="danger" className="ml-3 text-danger">{error}</span>}
     </details>
   );
 }

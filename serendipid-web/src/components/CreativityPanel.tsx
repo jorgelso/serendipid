@@ -12,7 +12,7 @@ export default async function CreativityPanel({ shortcode }: { shortcode: string
   return (
     <div className="mt-6 space-y-3">
       {post.in_scope ? (
-        <Link href={creativeHref(shortcode)} className="block rounded-2xl bg-surface-2 px-4 py-3 text-sm hover:text-coral-ink">
+        <Link data-ui="panel" href={creativeHref(shortcode)} className="block rounded-2xl bg-surface-2 px-4 py-3 text-sm hover:text-coral-ink">
           <span className="font-bold">In your Creativity Library.</span>{" "}
           {post.record ? "See what makes it work and how to get this look." : "Not analysed yet."}
         </Link>

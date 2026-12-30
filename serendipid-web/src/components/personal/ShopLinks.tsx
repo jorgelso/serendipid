@@ -10,6 +10,7 @@ export default function ShopLinks({ links, className = "" }: { links: ShopLink[]
     <span className={`inline-flex flex-wrap gap-1.5 ${className}`}>
       {shown.map((link) => (
         <a
+          data-ui="chip" data-kind="tag"
           key={link.url}
           href={link.url}
           target="_blank"

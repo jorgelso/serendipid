@@ -26,7 +26,7 @@ const WORTH_ORDER = Object.keys(WORTH_LABELS);
 const standing = (claim: CheckedClaim) => claim.second?.verdict ?? claim.verdict;
 
 function Verdict({ verdict }: { verdict: string }) {
-  return <span className={`${CHIP} ${PILE_STYLE[verdictPile(verdict)]}`}>{VERDICT_LABELS[verdict] ?? verdict}</span>;
+  return <span data-ui="chip" data-kind="status" className={`${CHIP} ${PILE_STYLE[verdictPile(verdict)]}`}>{VERDICT_LABELS[verdict] ?? verdict}</span>;
 }
 
 function Line({ label, children }: { label: string; children: React.ReactNode }) {
@@ -42,7 +42,7 @@ type Source = { url: string; title: string; year: number | null; says: string; o
 function Sources({ sources, label }: { sources: Source[]; label: string }) {
   if (sources.length === 0) return null;
   return (
-    <details className="mt-3 text-sm">
+    <details data-ui="disclosure" className="mt-3 text-sm">
       <summary className="cursor-pointer font-bold text-ink-muted">
         {sources.length} {sources.length === 1 ? "source" : "sources"} {label}
       </summary>
@@ -68,7 +68,7 @@ function TheCheck({ claim }: { claim: CheckedClaim }) {
     <>
       <p className="mt-2 text-sm leading-relaxed">{claim.finding}</p>
       {claim.second && (
-        <div className="mt-3 rounded-xl bg-surface-2 px-3 py-3 text-sm leading-relaxed">
+        <div data-ui="panel" className="mt-3 rounded-xl bg-surface-2 px-3 py-3 text-sm leading-relaxed">
           <p className="font-bold">
             Second look: {VERDICT_LABELS[claim.second.verdict]?.toLowerCase() ?? claim.second.verdict}. {ACT_LABELS[claim.second.act]}.
           </p>
@@ -159,7 +159,7 @@ export default async function LifeClaimsPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <p className="mb-4 max-w-prose text-sm text-ink-muted">
+      <p data-ui="page-intro" className="mb-4 max-w-prose text-sm text-ink-muted">
         {rated.length > 0 ? (
           <>
             What {data.claims.length} of the claims in your saved posts ask you to do, and whether it is worth doing: {worthDoing} are, as shown or with one
@@ -179,13 +179,13 @@ export default async function LifeClaimsPage({ searchParams }: { searchParams: P
           <>
             <Pills options={groups} current={current.group} href={(group) => withParams("/life/claims", current, { group, q: "", n: "" })} />
             <form action="/life/claims" className="flex gap-2 pt-1">
-              <input
+              <input data-ui="field"
                 name="q"
                 defaultValue={current.q}
                 placeholder="Search"
                 className="w-full max-w-sm rounded-full border border-line bg-surface px-4 py-1.5 text-sm focus:border-ink focus:outline-none"
               />
-              <button type="submit" className="rounded-full bg-surface-2 px-4 py-1.5 text-sm font-bold">
+              <button data-ui="button" data-variant="secondary" type="submit" className="rounded-full bg-surface-2 px-4 py-1.5 text-sm font-bold">
                 Search
               </button>
             </form>
@@ -199,9 +199,9 @@ export default async function LifeClaimsPage({ searchParams }: { searchParams: P
             How each creator&apos;s claims came out as worded, by the latest reading. This counts numbers and named studies, not whether the advice is worth
             following. A creator with few claims tells you little; read the counts, not a ranking.
           </p>
-          <table className="w-full border-collapse text-sm">
+          <table data-ui="table" className="w-full border-collapse text-sm">
             <thead>
-              <tr>
+              <tr data-ui="row">
                 {["Creator", "Checked", "Held", "Stretched", "Did not hold"].map((heading, index) => (
                   <th key={heading} className={`border-b-2 border-line px-2 py-1.5 font-bold ${index === 0 ? "text-left" : "text-right"}`}>
                     {heading}
@@ -211,7 +211,7 @@ export default async function LifeClaimsPage({ searchParams }: { searchParams: P
             </thead>
             <tbody>
               {data.creators.filter((creator) => creator.claims >= 3).map((creator) => (
-                <tr key={creator.creator}>
+                <tr data-ui="row" key={creator.creator}>
                   <td className="border-b border-line px-2 py-1.5">@{creator.creator}</td>
                   {[creator.claims, creator.held, creator.stretched, creator.failed].map((count, index) => (
                     <td key={index} className="border-b border-line px-2 py-1.5 text-right tabular-nums">
@@ -235,21 +235,21 @@ export default async function LifeClaimsPage({ searchParams }: { searchParams: P
               const worth = claim.worth;
               const practice = worth?.practice?.replace(/^nothing: /i, "");
               return (
-                <li key={claim.id} id={claim.id} className="rounded-2xl border border-line bg-surface px-4 py-4">
+                <li data-ui="panel" key={claim.id} id={claim.id} className="rounded-2xl border border-line bg-surface px-4 py-4">
                   <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                    {worth ? <span className={`${CHIP} ${WORTH_STYLE[worth.rating]}`}>{WORTH_LABELS[worth.rating]}</span> : <Verdict verdict={standing(claim)} />}
-                    {claim.harm === "real" && <span className={`${CHIP} bg-coral text-white`}>Could do harm</span>}
+                    {worth ? <span data-ui="chip" data-kind="status" className={`${CHIP} ${WORTH_STYLE[worth.rating]}`}>{WORTH_LABELS[worth.rating]}</span> : <Verdict verdict={standing(claim)} />}
+                    {claim.harm === "real" && <span data-ui="chip" data-kind="status" className={`${CHIP} bg-coral text-white`}>Could do harm</span>}
                     <span className="text-xs text-ink-muted">{GROUP_LABELS[claim.grp] ?? claim.grp}</span>
                   </div>
                   {worth ? (
                     <>
-                      <h2 className="font-display text-lg font-semibold leading-snug">{practice || claim.claim}</h2>
+                      <h2 data-ui="heading" className="font-display text-lg font-semibold leading-snug">{practice || claim.claim}</h2>
                       {worth.real_name && worth.real_name !== "none" && <p className="mt-1 text-xs text-ink-muted">Known as: {worth.real_name}</p>}
                       {worth.rating === "do_with_change" && worth.change && worth.change !== worth.how && <Line label="The change:">{worth.change}</Line>}
                       {worth.rating === "skip" && worth.instead && <Line label="Instead:">{worth.instead}</Line>}
                       {worth.how && <Line label={worth.rating === "nothing_to_do" ? "About it:" : "How:"}>{worth.how}</Line>}
                       {worth.expect && <Line label="What to expect:">{worth.expect}</Line>}
-                      <details className="mt-3 text-sm">
+                      <details data-ui="disclosure" className="mt-3 text-sm">
                         <summary className="cursor-pointer font-bold text-ink-muted">
                           Why, and the claim as worded ({VERDICT_LABELS[standing(claim)]?.toLowerCase() ?? standing(claim)})
                         </summary>
@@ -280,7 +280,7 @@ export default async function LifeClaimsPage({ searchParams }: { searchParams: P
                     </>
                   ) : (
                     <>
-                      <h2 className="font-display text-lg font-semibold leading-snug">{claim.claim}</h2>
+                      <h2 data-ui="heading" className="font-display text-lg font-semibold leading-snug">{claim.claim}</h2>
                       <Line label="What to do with it:">{claim.second?.kernel && claim.second.kernel !== "nothing" ? claim.second.kernel : claim.practical}</Line>
                       <TheCheck claim={claim} />
                     </>
@@ -293,7 +293,7 @@ export default async function LifeClaimsPage({ searchParams }: { searchParams: P
             })}
           </ul>
           {shown.length > limit && (
-            <Link
+            <Link data-ui="button" data-variant="secondary"
               href={withParams("/life/claims", current, { n: String(limit + PAGE) })}
               scroll={false}
               className="mt-6 inline-block rounded-full bg-surface-2 px-5 py-2 text-sm font-bold"

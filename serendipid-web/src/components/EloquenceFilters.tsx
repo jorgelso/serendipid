@@ -37,7 +37,7 @@ export function SegmentedControl<T extends string>({
   label: string;
 }) {
   return (
-    <div
+    <div data-ui="filters"
       role="group"
       aria-label={label}
       className="inline-flex items-center gap-1 rounded-full border border-line bg-surface p-1"
@@ -45,7 +45,7 @@ export function SegmentedControl<T extends string>({
       {tabs.map((tab) => {
         const active = tab.value === value;
         return (
-          <button
+          <button data-ui="filter"
             key={tab.value || "all"}
             type="button"
             onClick={() => onChange(tab.value)}

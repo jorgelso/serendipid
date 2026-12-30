@@ -122,8 +122,8 @@ export default function EloquentFeed({
 
   return (
     <div>
-      <div className="mb-4 flex items-center gap-2">
-        <button
+      <div data-ui="toolbar" className="mb-4 flex items-center gap-2">
+        <button data-ui="button" data-variant="secondary"
           type="button"
           onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
           className="rounded-full border border-line text-ink text-sm font-bold px-4 py-1.5 hover:bg-surface-2 transition-colors cursor-pointer"
@@ -133,7 +133,7 @@ export default function EloquentFeed({
 
         {selecting && (
           <>
-            <button
+            <button data-ui="button" data-variant="danger"
               type="button"
               onClick={() => confirm("reject")}
               disabled={selected.size === 0}
@@ -141,7 +141,7 @@ export default function EloquentFeed({
             >
               Mark {selected.size > 0 ? selected.size : ""} as not eloquent
             </button>
-            <button
+            <button data-ui="button" data-variant="secondary"
               type="button"
               onClick={() => confirm("ignore")}
               disabled={selected.size === 0}

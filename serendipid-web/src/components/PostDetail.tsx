@@ -26,18 +26,18 @@ export default function PostDetail({ initialPost, showFullDetails = false }: Pos
   const { onVideoTimeUpdate } = useQualifyingView(post);
 
   return (
-    <div>
+    <div data-ui="post-detail">
       <div className="flex items-start justify-between gap-3 mb-1">
-        <h2 className="font-display font-semibold text-lg leading-snug">
+        <h2 data-ui="post-title" className="font-display font-semibold text-lg leading-snug">
           {post.title || "Untitled reel"}
         </h2>
         {!editing && (
-          <div className="shrink-0 flex items-center gap-3">
-            <button
+          <div data-ui="post-actions" className="shrink-0 flex items-center gap-3">
+            <button data-ui="button" data-variant="quiet"
               onClick={() => setEditing(true)}
               className="text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
             >
-              ✏️ Edit
+              <span data-ui="glyph" data-glyph="edit" aria-hidden="true">✏️</span> Edit
             </button>
             <AddToBoardMenu shortcode={post.shortcode} />
             <DeletePostButton shortcode={post.shortcode} title={post.title} variant="button" />
@@ -71,7 +71,7 @@ export default function PostDetail({ initialPost, showFullDetails = false }: Pos
         </div>
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div data-ui="post-meta" className="mt-4 flex flex-wrap items-center gap-2">
             <a
               href={post.url}
               target="_blank"
@@ -85,10 +85,10 @@ export default function PostDetail({ initialPost, showFullDetails = false }: Pos
           </div>
 
           {post.summary && (
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">{post.summary}</p>
+            <p data-ui="post-summary" className="mt-3 text-sm leading-relaxed text-ink-muted">{post.summary}</p>
           )}
           {post.caption && (
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted italic">{post.caption}</p>
+            <p data-ui="post-summary" className="mt-2 text-sm leading-relaxed text-ink-muted italic">{post.caption}</p>
           )}
         </>
       )}

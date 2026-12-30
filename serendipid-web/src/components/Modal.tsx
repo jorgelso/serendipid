@@ -107,11 +107,11 @@ export default function Modal({
   }, [previouslyFocused]);
 
   return createPortal(
-    <div
+    <div data-ui="modal-backdrop"
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4"
       onClick={() => dismissible && onClose()}
     >
-      <div
+      <div data-ui="modal"
         ref={panelRef}
         role="dialog"
         aria-modal="true"

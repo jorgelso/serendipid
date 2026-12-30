@@ -30,10 +30,10 @@ export default async function SearchPage(props: PageProps<"/search">) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
+    <div data-ui="page" className="mx-auto max-w-6xl px-5 py-8">
       <div className="mb-6">
-        <h1 className="font-display font-semibold text-3xl">Search</h1>
-        <p className="mt-1 text-ink-muted text-sm">
+        <h1 data-ui="page-title" className="font-display font-semibold text-3xl">Search</h1>
+        <p data-ui="page-intro" className="mt-1 text-ink-muted text-sm">
           Find what you&rsquo;ve saved by meaning, not just keywords.
         </p>
       </div>
@@ -42,7 +42,7 @@ export default async function SearchPage(props: PageProps<"/search">) {
 
       <div className="mt-8">
         {!q && (
-          <p className="text-sm text-ink-muted py-10 text-center">
+          <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted py-10 text-center">
             Type an interest above — an instrument, a recipe, a mindset — and see what you&rsquo;ve
             already saved about it.
           </p>
@@ -55,13 +55,13 @@ export default async function SearchPage(props: PageProps<"/search">) {
         )}
 
         {errorMessage && (
-          <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+          <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
             {errorMessage}
           </div>
         )}
 
         {results && results.length === 0 && (
-          <p className="text-sm text-ink-muted py-10 text-center">
+          <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted py-10 text-center">
             Nothing matched &ldquo;{q}&rdquo; closely enough. Try a broader phrase.
           </p>
         )}

@@ -46,7 +46,7 @@ export default function LazyPostList({ label, subLabels, shortcodes, variant = "
 
   return (
     <div>
-      <button
+      <button data-ui="button" data-variant="quiet"
         type="button"
         onClick={handleToggle}
         aria-expanded={open}
@@ -56,7 +56,7 @@ export default function LazyPostList({ label, subLabels, shortcodes, variant = "
           aria-hidden
           className={`text-ink-muted text-xs transition-transform ${open ? "rotate-90" : ""}`}
         >
-          &#9656;
+          <span data-ui="glyph" data-glyph="caret" aria-hidden="true">&#9656;</span>
         </span>
         <span
           className={
@@ -68,12 +68,12 @@ export default function LazyPostList({ label, subLabels, shortcodes, variant = "
           {label}
         </span>
         {subLabels && <TagChips tags={subLabels} />}
-        <span className="ml-auto text-[11px] font-bold text-ink-muted">{shortcodes.length}</span>
+        <span data-ui="chip" data-kind="count" className="ml-auto text-[11px] font-bold text-ink-muted">{shortcodes.length}</span>
       </button>
       {open && (
         <div className="mt-2 mb-2 pl-5">
-          {loading && <p className="text-xs text-ink-muted">Loading…</p>}
-          {error && <p className="text-xs text-danger">{error}</p>}
+          {loading && <p data-ui="notice" data-tone="info" className="text-xs text-ink-muted">Loading…</p>}
+          {error && <p data-ui="notice" data-tone="danger" className="text-xs text-danger">{error}</p>}
           {posts && (
             <MasonryGrid>
               {posts.map((post) => (

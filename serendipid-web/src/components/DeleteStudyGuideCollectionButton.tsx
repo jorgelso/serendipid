@@ -26,7 +26,7 @@ export default function DeleteStudyGuideCollectionButton({ id, guideCount }: { i
 
   return (
     <>
-      <button
+      <button data-ui="button" data-variant="danger"
         type="button"
         onClick={(e) => {
           e.preventDefault();
@@ -34,7 +34,7 @@ export default function DeleteStudyGuideCollectionButton({ id, guideCount }: { i
         }}
         className="shrink-0 text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
       >
-        🗑 Delete
+        <span data-ui="glyph" data-glyph="trash" aria-hidden="true">🗑</span> Delete
       </button>
 
       {(state === "confirming" || state === "deleting" || state === "error") && (

@@ -16,7 +16,7 @@ export default async function ShelfView({ shelf, kind }: { shelf: Shelf; kind?: 
     data = await loadShelf(shelf, kind);
   } catch (err) {
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+      <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
         {err instanceof SerendipidApiError ? err.message : "Something went wrong loading these posts."}
       </div>
     );
@@ -37,7 +37,7 @@ export default async function ShelfView({ shelf, kind }: { shelf: Shelf; kind?: 
         </div>
       )}
       {posts.length === 0 ? (
-        <p className="text-sm text-ink-muted py-10 text-center">No posts here yet.</p>
+        <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted py-10 text-center">No posts here yet.</p>
       ) : (
         <InfiniteFeed
           // Remounts when the export or the shelf changed; see InfiniteFeed.

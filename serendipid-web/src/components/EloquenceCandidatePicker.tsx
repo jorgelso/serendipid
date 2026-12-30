@@ -131,7 +131,7 @@ export default function EloquenceCandidatePicker({
   const choiceButton = (shortcode: string, choice: Choice, label: string, activeClass: string) => {
     const active = choices[shortcode] === choice;
     return (
-      <button
+      <button data-ui="button" data-variant={choice === "reject" ? "danger" : "secondary"}
         type="button"
         aria-pressed={active}
         disabled={locked}
@@ -148,11 +148,11 @@ export default function EloquenceCandidatePicker({
   return (
     <div className="mt-5">
       {remaining.length === 0 ? (
-        <p className="text-sm text-ink-muted">No reels left to review.</p>
+        <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted">No reels left to review.</p>
       ) : (
         <>
-          <div className="sticky top-20 z-10 mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm">
-            <button
+          <div data-ui="toolbar" className="sticky top-20 z-10 mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm">
+            <button data-ui="button" data-variant="primary"
               type="button"
               onClick={scan}
               disabled={locked || scanDisabled || toScan.length === 0}
@@ -160,7 +160,7 @@ export default function EloquenceCandidatePicker({
             >
               {submitting === "scan" ? "Starting…" : `Scan ${toScan.length}`}
             </button>
-            <button
+            <button data-ui="button" data-variant="danger"
               type="button"
               onClick={() => mark("reject", toReject)}
               disabled={locked || toReject.length === 0}
@@ -168,7 +168,7 @@ export default function EloquenceCandidatePicker({
             >
               {submitting === "reject" ? "Marking…" : `Mark ${toReject.length} not eloquent`}
             </button>
-            <button
+            <button data-ui="button" data-variant="secondary"
               type="button"
               onClick={() => mark("ignore", toIgnore)}
               disabled={locked || toIgnore.length === 0}
@@ -178,34 +178,34 @@ export default function EloquenceCandidatePicker({
               {submitting === "ignore" ? "Ignoring…" : `Ignore ${toIgnore.length}`}
             </button>
             <span className="flex flex-wrap items-center gap-3">
-              <button type="button" onClick={() => markRest("scan")} disabled={locked} className={linkButton}>
+              <button data-ui="button" data-variant="quiet" type="button" onClick={() => markRest("scan")} disabled={locked} className={linkButton}>
                 Rest: scan
               </button>
-              <button type="button" onClick={() => markRest("reject")} disabled={locked} className={linkButton}>
+              <button data-ui="button" data-variant="quiet" type="button" onClick={() => markRest("reject")} disabled={locked} className={linkButton}>
                 Rest: not eloquent
               </button>
-              <button type="button" onClick={() => markRest("ignore")} disabled={locked} className={linkButton}>
+              <button data-ui="button" data-variant="quiet" type="button" onClick={() => markRest("ignore")} disabled={locked} className={linkButton}>
                 Rest: ignore
               </button>
-              <button type="button" onClick={() => setChoices({})} disabled={locked} className={linkButton}>
+              <button data-ui="button" data-variant="quiet" type="button" onClick={() => setChoices({})} disabled={locked} className={linkButton}>
                 Clear
               </button>
             </span>
-            {markError && <p className="w-full text-xs text-danger">{markError}</p>}
+            {markError && <p data-ui="notice" data-tone="danger" className="w-full text-xs text-danger">{markError}</p>}
           </div>
 
           <MasonryGrid>
             {visible.map((shortcode) => {
               const post = posts[shortcode];
               if (!post) {
-                return <div key={shortcode} className="h-72 animate-pulse rounded-3xl border border-line bg-surface-2" />;
+                return <div data-ui="skeleton" key={shortcode} className="h-72 animate-pulse rounded-3xl border border-line bg-surface-2" />;
               }
               return (
                 <PostCard
                   key={shortcode}
                   post={post}
                   footer={
-                    <div className="mt-4 flex gap-1.5">
+                    <div data-ui="post-actions" className="mt-4 flex gap-1.5">
                       {choiceButton(shortcode, "scan", "Scan", "border-coral bg-coral text-white")}
                       {choiceButton(shortcode, "reject", "Not eloquent", "border-ink bg-ink text-bg")}
                       {choiceButton(shortcode, "ignore", "Ignore", "border-ink-muted bg-surface-2 text-ink")}
@@ -218,7 +218,7 @@ export default function EloquenceCandidatePicker({
 
           {remaining.length > visible.length && (
             <div className="mt-6 flex justify-center">
-              <button
+              <button data-ui="button" data-variant="secondary"
                 type="button"
                 onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
                 className="rounded-full border border-line px-5 py-2 text-sm font-bold text-ink-muted hover:border-coral hover:text-coral-ink transition-colors"
@@ -231,15 +231,15 @@ export default function EloquenceCandidatePicker({
       )}
 
       {loadError && (
-        <p className="mt-3 text-sm text-danger">
+        <p data-ui="notice" data-tone="danger" className="mt-3 text-sm text-danger">
           {loadError}{" "}
-          <button type="button" onClick={() => setAttempt((n) => n + 1)} className="font-bold underline">
+          <button data-ui="button" data-variant="quiet" type="button" onClick={() => setAttempt((n) => n + 1)} className="font-bold underline">
             Retry
           </button>
         </p>
       )}
       {unavailable > 0 && (
-        <p className="mt-3 text-xs text-ink-muted">
+        <p data-ui="notice" data-tone="info" className="mt-3 text-xs text-ink-muted">
           {unavailable} candidate(s) aren&rsquo;t in the loaded library yet. Use &ldquo;Rescan library&rdquo;, then
           reload the list.
         </p>

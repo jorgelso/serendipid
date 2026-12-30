@@ -8,7 +8,7 @@ import GenerateStudyGuideButton from "./GenerateStudyGuideButton";
 // here since the shortcode set is already exactly this idea's sources.
 export default function IdeaRow({ idea }: { idea: Idea }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface px-4">
+    <div data-ui="row" className="rounded-2xl border border-line bg-surface px-4">
       <div className="flex items-center gap-2">
         <div className="flex-1 min-w-0">
           <LazyPostList label={idea.label} shortcodes={idea.shortcodes} />

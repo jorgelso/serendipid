@@ -475,10 +475,10 @@ export default function StuckReels() {
   const headCell = "px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-ink-muted";
 
   return (
-    <div className="mb-8 rounded-2xl border border-line bg-surface p-5">
+    <div data-ui="panel" className="mb-8 rounded-2xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-ink-muted">Stuck reels</h2>
+          <h2 data-ui="heading" className="text-sm font-bold text-ink-muted">Stuck reels</h2>
           <p className="mt-1 max-w-xl text-xs text-ink-muted">
             Reels that never finished analyzing. Retry the backend&rsquo;s own downloader, or drop in
             the video yourself when Instagram won&rsquo;t serve it.
@@ -487,26 +487,29 @@ export default function StuckReels() {
         <div className="flex flex-wrap items-center gap-2">
           {retryWaitingCount > 0 && (
             <button
+              data-ui="button" data-variant="secondary"
               onClick={() => setConfirmingFlush(true)}
               disabled={flushing || busy !== null}
               className="rounded-full border border-line px-4 py-2 text-xs font-bold text-ink-muted hover:border-coral hover:text-coral-ink transition-colors disabled:opacity-50"
             >
-              {flushing ? "Re-queuing…" : `⏩ Retry all ${retryWaitingCount} now`}
+              {flushing ? "Re-queuing…" : <><span data-ui="glyph" data-glyph="forward" aria-hidden="true">⏩</span> Retry all {retryWaitingCount} now</>}
             </button>
           )}
           <button
+            data-ui="button" data-variant="secondary"
             onClick={load}
             disabled={loading}
             className="rounded-full border border-line px-4 py-2 text-xs font-bold text-ink-muted hover:border-coral hover:text-coral-ink transition-colors disabled:opacity-50"
           >
-            {loading ? "Loading…" : "↻ Refresh"}
+            {loading ? "Loading…" : <><span data-ui="glyph" data-glyph="refresh" aria-hidden="true">↻</span> Refresh</>}
           </button>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div data-ui="filters" className="mt-4 flex flex-wrap items-center gap-2">
         {(["pending", "abandoned"] as const).map((t) => (
           <button
+            data-ui="filter" data-active={tab === t ? "true" : undefined}
             key={t}
             onClick={() => {
               setTab(t);
@@ -524,6 +527,7 @@ export default function StuckReels() {
         ))}
 
         <input
+          data-ui="field"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Narrow the table…"
@@ -532,8 +536,9 @@ export default function StuckReels() {
       </div>
 
       {stateCounts.length > 1 && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <div data-ui="filters" className="mt-3 flex flex-wrap items-center gap-1.5">
           <button
+            data-ui="filter" data-active={stateFilter === null ? "true" : undefined}
             onClick={() => {
               setStateFilter(null);
               setShowAll(false);
@@ -548,6 +553,7 @@ export default function StuckReels() {
           </button>
           {stateCounts.map(([state, count]) => (
             <button
+              data-ui="filter" data-active={stateFilter === state ? "true" : undefined}
               key={state}
               onClick={() => {
                 setStateFilter((cur) => (cur === state ? null : state));
@@ -566,8 +572,9 @@ export default function StuckReels() {
       )}
 
       <div className="mt-3 flex flex-wrap gap-4 text-xs text-ink-muted">
-        <label className="flex items-center gap-1.5">
+        <label data-ui="label" className="flex items-center gap-1.5">
           <input
+            data-ui="check"
             type="checkbox"
             checked={includeAnalyzed}
             onChange={(e) => setIncludeAnalyzed(e.target.checked)}
@@ -576,8 +583,9 @@ export default function StuckReels() {
           Show already analyzed
           {data && data.hidden_analyzed > 0 && !includeAnalyzed ? ` (${data.hidden_analyzed})` : ""}
         </label>
-        <label className="flex items-center gap-1.5">
+        <label data-ui="label" className="flex items-center gap-1.5">
           <input
+            data-ui="check"
             type="checkbox"
             checked={includeDeleted}
             onChange={(e) => setIncludeDeleted(e.target.checked)}
@@ -589,10 +597,11 @@ export default function StuckReels() {
       </div>
 
       {handedOff.size > 0 && (
-        <p className="mt-3 text-xs text-ink-muted">
+        <p data-ui="notice" data-tone="info" className="mt-3 text-xs text-ink-muted">
           {handedOff.size} reel(s) handed to the backend this session{" "}
           {showHandedOff ? "are shown below" : "are hidden"} so they can&rsquo;t be actioned twice.{" "}
           <button
+            data-ui="button" data-variant="quiet"
             onClick={() => setShowHandedOff((v) => !v)}
             className="font-bold underline hover:text-coral-ink transition-colors"
           >
@@ -602,13 +611,13 @@ export default function StuckReels() {
       )}
 
       {error && (
-        <p className="mt-4 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
+        <p data-ui="notice" data-tone="danger" className="mt-4 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
           {error}
         </p>
       )}
 
       {!error && !loading && visible.length === 0 && (
-        <p className="mt-5 rounded-xl border border-dashed border-line px-4 py-6 text-center text-xs text-ink-muted">
+        <p data-ui="notice" data-tone="empty" className="mt-5 rounded-xl border border-dashed border-line px-4 py-6 text-center text-xs text-ink-muted">
           {tab === "abandoned"
             ? "Nothing has been given up on — every unfinished reel is still scheduled to retry."
             : "Nothing is waiting to be analyzed."}
@@ -616,8 +625,8 @@ export default function StuckReels() {
       )}
 
       {visible.length > 0 && (
-        <div className="mt-4 overflow-x-auto rounded-xl border border-line">
-          <table className="w-full min-w-[880px] border-collapse text-sm">
+        <div data-ui="table-frame" className="mt-4 overflow-x-auto rounded-xl border border-line">
+          <table data-ui="table" className="w-full min-w-[880px] border-collapse text-sm">
             <thead className="bg-surface-2">
               <tr className="border-b border-line">
                 <th className={headCell}>Shortcode</th>
@@ -653,27 +662,28 @@ export default function StuckReels() {
                 const isDragTarget = dragOver === item.shortcode;
 
                 return (
-                  <tr key={item.shortcode} className="align-top hover:bg-line/10 transition-colors">
+                  <tr data-ui="row" key={item.shortcode} className="align-top hover:bg-line/10 transition-colors">
                     <td className="px-3 py-2.5">
                       <code className="font-mono text-xs font-bold text-ink">{item.shortcode}</code>
                       <div className="mt-1 flex flex-wrap gap-1">
                         {isHandedOff && (
-                          <span className="rounded-full bg-teal/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-ink">
+                          <span data-ui="chip" data-kind="status" className="rounded-full bg-teal/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-ink">
                             handed off
                           </span>
                         )}
                         {item.analyzed && (
-                          <span className="rounded-full bg-teal/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-ink">
+                          <span data-ui="chip" data-kind="status" className="rounded-full bg-teal/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-ink">
                             analyzed
                           </span>
                         )}
                         {item.deleted && (
-                          <span className="rounded-full bg-line/40 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
+                          <span data-ui="chip" data-kind="status" className="rounded-full bg-line/40 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
                             deleted
                           </span>
                         )}
                         {item.folders.map((f) => (
                           <span
+                            data-ui="chip" data-kind="tag"
                             key={f}
                             className="rounded-full bg-surface-2 px-1.5 py-0.5 text-[10px] text-ink-muted"
                           >
@@ -691,7 +701,7 @@ export default function StuckReels() {
                         title={item.url}
                         className="font-mono text-xs text-ink-muted underline decoration-line hover:text-coral-ink hover:decoration-coral transition-colors"
                       >
-                        {shortenUrl(item.url)} ↗
+                        {shortenUrl(item.url)} <span data-ui="glyph" data-glyph="arrow" aria-hidden="true">↗</span>
                       </a>
                       <p className="mt-1 text-[10px] text-ink-muted">
                         Last touched {formatWhen(item.last_updated)}
@@ -700,6 +710,7 @@ export default function StuckReels() {
 
                     <td className="px-3 py-2.5" title={item.last_error ?? undefined}>
                       <span
+                        data-ui="chip" data-kind="status"
                         className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${STATE_STYLES[item.state]}`}
                       >
                         {STATE_LABELS[item.state]}
@@ -713,6 +724,7 @@ export default function StuckReels() {
 
                     <td className="px-3 py-2.5">
                       <button
+                        data-ui="button" data-variant="secondary"
                         onClick={() => tryDownload(item)}
                         disabled={locked}
                         title={
@@ -726,12 +738,13 @@ export default function StuckReels() {
                           ? "Trying…"
                           : inFlight
                             ? "in flight"
-                            : "↻ Retry download"}
+                            : <><span data-ui="glyph" data-glyph="refresh" aria-hidden="true">↻</span> Retry download</>}
                       </button>
                     </td>
 
                     <td className="px-3 py-2.5">
                       <label
+                        data-ui="dropzone"
                         onDragOver={(e) => {
                           e.preventDefault();
                           if (!locked) setDragOver(item.shortcode);
@@ -766,7 +779,7 @@ export default function StuckReels() {
                             if (f) handleFile(item, f);
                           }}
                         />
-                        {uploading ? "Analyzing…" : inFlight ? "—" : "⬆ Drop or browse"}
+                        {uploading ? "Analyzing…" : inFlight ? "—" : <><span data-ui="glyph" data-glyph="upload" aria-hidden="true">⬆</span> Drop or browse</>}
                       </label>
                     </td>
                   </tr>
@@ -779,6 +792,7 @@ export default function StuckReels() {
 
       {items.length > visible.length && (
         <button
+          data-ui="button" data-variant="secondary"
           onClick={() => setShowAll(true)}
           className="mt-3 rounded-full border border-line px-4 py-2 text-xs font-bold text-ink-muted hover:border-coral hover:text-coral-ink transition-colors"
         >
@@ -787,7 +801,7 @@ export default function StuckReels() {
       )}
 
       {busy && (
-        <p className="mt-3 rounded-xl bg-surface-2 px-3 py-2 text-[11px] text-ink-muted">
+        <p data-ui="notice" data-tone="info" className="mt-3 rounded-xl bg-surface-2 px-3 py-2 text-[11px] text-ink-muted">
           <code className="font-mono">{busy.shortcode}</code>:{" "}
           {busy.kind === "upload"
             ? "uploading and running the full analysis — visual, transcription, music, summary."
@@ -812,9 +826,10 @@ export default function StuckReels() {
       )}
 
       {toasts.length > 0 && (
-        <div className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-80 flex-col gap-2">
+        <div data-ui="toasts" className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-80 flex-col gap-2">
           {toasts.map((toast) => (
             <div
+              data-ui="notice" data-tone={toast.tone === "success" ? "ok" : toast.tone === "warn" ? "danger" : "info"}
               key={toast.id}
               role="status"
               className={`pointer-events-auto rounded-xl border px-4 py-3 shadow-lg ${TOAST_TONES[toast.tone]}`}
@@ -824,14 +839,16 @@ export default function StuckReels() {
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {toast.offerUploadFor && (
                   <button
+                    data-ui="button" data-variant="primary"
                     onClick={() => openUploadFor(toast)}
                     className="rounded-full bg-coral px-3 py-1 text-[11px] font-bold text-white hover:opacity-90 transition-opacity"
                   >
-                    ⬆ Upload it myself
+                    <span data-ui="glyph" data-glyph="upload" aria-hidden="true">⬆</span> Upload it myself
                   </button>
                 )}
                 {toast.href && (
                   <a
+                    data-ui="button" data-variant="secondary"
                     href={toast.href.url}
                     className="rounded-full border border-current/30 px-3 py-1 text-[11px] font-bold hover:opacity-80 transition-opacity"
                   >
@@ -839,6 +856,7 @@ export default function StuckReels() {
                   </a>
                 )}
                 <button
+                  data-ui="button" data-variant="quiet"
                   onClick={() => dismissToast(toast.id)}
                   className="ml-auto text-[11px] font-bold opacity-70 hover:opacity-100"
                 >

@@ -85,13 +85,15 @@ export default function VectorSpaceSearch({ onResults }: VectorSpaceSearchProps)
 
   return (
     <form
+      data-ui="panel"
       onSubmit={handleSubmit}
       className="pointer-events-auto flex w-72 items-center gap-2 rounded-2xl border border-line bg-surface/90 px-4 py-2.5 shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md"
     >
       <span className="text-ink-muted" aria-hidden>
-        ✦
+        <span data-ui="glyph" data-glyph="spark" aria-hidden="true">✦</span>
       </span>
       <input
+        data-ui="field"
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -101,18 +103,19 @@ export default function VectorSpaceSearch({ onResults }: VectorSpaceSearchProps)
       {loading && <span className="text-ink-muted text-xs">…</span>}
       {!loading && value && (
         <button
+          data-ui="button" data-variant="icon"
           type="button"
           onClick={clear}
           aria-label="Clear search"
           className="text-ink-muted text-xs font-bold hover:text-ink"
         >
-          ×
+          <span data-ui="glyph" data-glyph="close" aria-hidden="true">×</span>
         </button>
       )}
       {!loading && !error && matchCount !== null && (
-        <span className="shrink-0 text-ink-muted text-[11px]">{matchCount}</span>
+        <span data-ui="chip" data-kind="count" className="shrink-0 text-ink-muted text-[11px]">{matchCount}</span>
       )}
-      {error && <span className="shrink-0 text-[11px] text-coral-ink">{error}</span>}
+      {error && <span data-ui="notice" data-tone="danger" className="shrink-0 text-[11px] text-coral-ink">{error}</span>}
     </form>
   );
 }

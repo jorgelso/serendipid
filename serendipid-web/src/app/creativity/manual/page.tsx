@@ -19,7 +19,7 @@ export default async function ManualPage(props: PageProps<"/creativity/manual">)
     data = await fetchManualOverview();
   } catch (err) {
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+      <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
         {err instanceof SerendipidApiError ? err.message : "Something went wrong loading these results."}
       </div>
     );
@@ -41,16 +41,16 @@ export default async function ManualPage(props: PageProps<"/creativity/manual">)
 
   return (
     <>
-      <h2 className="font-display text-2xl font-semibold">Analysed by hand</h2>
-      <p className="mt-2 max-w-prose text-sm text-ink-muted">
+      <h2 data-ui="heading" className="font-display text-2xl font-semibold">Analysed by hand</h2>
+      <p data-ui="page-intro" className="mt-2 max-w-prose text-sm text-ink-muted">
         AI agents made these results before the app could, as a trial of what this section should do. They are kept apart from the
         Library and never change.
         {checked > 0 &&
           ` A second model compared ${checked} statements with the pictures: ${checks.correct ?? 0} were right, ${checks.partly ?? 0} partly right, ${checks.wrong ?? 0} wrong, and ${checks.cannot_tell ?? 0} could not be settled.`}
       </p>
-      <nav aria-label="Results" className="-mx-5 mt-5 mb-6 flex gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
+      <nav data-ui="tabs" aria-label="Results" className="-mx-5 mt-5 mb-6 flex gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
         {(Object.keys(VIEWS) as View[]).map((key) => (
-          <Link
+          <Link data-ui="tab"
             key={key}
             href={`/creativity/manual?view=${key}`}
             scroll={false}
@@ -68,11 +68,11 @@ export default async function ManualPage(props: PageProps<"/creativity/manual">)
       {(view === "posts" || view === "research") && (
         <ul className="grid gap-x-8 sm:grid-cols-2">
           {(view === "posts" ? posts : researched).map((post) => (
-            <li key={post.shortcode} className="border-b border-line">
+            <li data-ui="row" key={post.shortcode} className="border-b border-line">
               <Link href={manualHref(post.shortcode)} className="group flex gap-3 py-3">
                 {names.get(post.shortcode)?.thumbnail && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <img data-ui="thumb"
                     src={names.get(post.shortcode)!.thumbnail!}
                     alt=""
                     loading="lazy"
@@ -93,11 +93,11 @@ export default async function ManualPage(props: PageProps<"/creativity/manual">)
 
       {view === "ideas" &&
         starts.map((start) => (
-          <section key={start} className="mb-10">
-            <h3 className="mb-3 flex flex-wrap items-center gap-2 text-sm font-bold">
+          <section data-ui="section" key={start} className="mb-10">
+            <h3 data-ui="heading" className="mb-3 flex flex-wrap items-center gap-2 text-sm font-bold">
               Starting from <PostRef shortcode={start} names={names} />
             </h3>
-            <div className="grid items-start gap-4 lg:grid-cols-3">
+            <div data-ui="grid" className="grid items-start gap-4 lg:grid-cols-3">
               {ideas
                 .filter((idea) => idea.start === start)
                 .map((idea) => (
@@ -109,7 +109,7 @@ export default async function ManualPage(props: PageProps<"/creativity/manual">)
 
       {view === "links" && (
         <>
-          <h3 className="font-display text-xl font-semibold">A tutorial for a finished work</h3>
+          <h3 data-ui="heading" className="font-display text-xl font-semibold">A tutorial for a finished work</h3>
           <ul className="mt-2 divide-y divide-line border-y border-line">
             {pairs
               .filter((pair) => pair.kind === "tutorial_for")
@@ -117,14 +117,14 @@ export default async function ManualPage(props: PageProps<"/creativity/manual">)
                 <PairRow key={`${pair.start}${pair.other}`} pair={pair} names={names} />
               ))}
           </ul>
-          <h3 className="mt-10 font-display text-xl font-semibold">Groups worked out for one project</h3>
+          <h3 data-ui="heading" className="mt-10 font-display text-xl font-semibold">Groups worked out for one project</h3>
           <p className="mt-1 mb-4 text-sm text-ink-muted">With the ones that were turned down, and why. You did not judge these.</p>
-          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div data-ui="grid" className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {groups.map((group) => (
               <GroupCard key={group.id} group={group} names={names} />
             ))}
           </div>
-          <h3 className="mt-10 font-display text-xl font-semibold">What a second post adds to an idea</h3>
+          <h3 data-ui="heading" className="mt-10 font-display text-xl font-semibold">What a second post adds to an idea</h3>
           <ul className="mt-2 divide-y divide-line border-y border-line">
             {pairs
               .filter((pair) => pair.kind === "idea_partner")

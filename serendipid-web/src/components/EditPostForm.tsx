@@ -22,27 +22,27 @@ function TagEditor({ label, values, options, onChange }: TagEditorProps) {
 
   return (
     <div>
-      <label className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">{label}</label>
+      <label data-ui="label" className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">{label}</label>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {values.map((v) => (
-          <span
+          <span data-ui="chip" data-kind="tag"
             key={v}
             className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-surface-2 text-ink flex items-center gap-1.5"
           >
             {v}
-            <button
+            <button data-ui="button" data-variant="danger"
               type="button"
               onClick={() => onChange(values.filter((x) => x !== v))}
               aria-label={`Remove ${v}`}
               className="text-ink-muted hover:text-danger leading-none"
             >
-              ×
+              <span data-ui="glyph" data-glyph="close" aria-hidden="true">×</span>
             </button>
           </span>
         ))}
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
-        <select
+        <select data-ui="field"
           value=""
           onChange={(e) => {
             if (e.target.value) addTag(e.target.value);
@@ -60,7 +60,7 @@ function TagEditor({ label, values, options, onChange }: TagEditorProps) {
           ))}
         </select>
         <div className="flex gap-2">
-          <input
+          <input data-ui="field"
             value={newValue}
             onChange={(e) => setNewValue(e.target.value)}
             onKeyDown={(e) => {
@@ -73,7 +73,7 @@ function TagEditor({ label, values, options, onChange }: TagEditorProps) {
             placeholder="Or type a new one…"
             className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-coral"
           />
-          <button
+          <button data-ui="button" data-variant="secondary"
             type="button"
             onClick={() => {
               addTag(newValue);
@@ -137,10 +137,10 @@ export default function EditPostForm({ post, onSaved, onCancel }: EditPostFormPr
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-line bg-surface-2 p-4">
+    <div data-ui="panel" className="space-y-4 rounded-2xl border border-line bg-surface-2 p-4">
       <div>
-        <label className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">Title</label>
-        <input
+        <label data-ui="label" className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">Title</label>
+        <input data-ui="field"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="mt-1.5 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-coral"
@@ -148,8 +148,8 @@ export default function EditPostForm({ post, onSaved, onCancel }: EditPostFormPr
       </div>
 
       <div>
-        <label className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">Summary</label>
-        <textarea
+        <label data-ui="label" className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">Summary</label>
+        <textarea data-ui="field"
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           rows={4}
@@ -160,17 +160,17 @@ export default function EditPostForm({ post, onSaved, onCancel }: EditPostFormPr
       <TagEditor label="Category" values={category} options={taxonomy.categories} onChange={setCategory} />
       <TagEditor label="Language" values={language} options={taxonomy.languages} onChange={setLanguage} />
 
-      {error && <p className="text-xs text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="text-xs text-danger">{error}</p>}
 
       <div className="flex gap-2">
-        <button
+        <button data-ui="button" data-variant="primary"
           onClick={handleSave}
           disabled={saving}
           className="rounded-full bg-ink text-bg font-display font-semibold text-sm px-5 py-2.5 hover:opacity-85 transition-opacity disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save changes"}
         </button>
-        <button
+        <button data-ui="button" data-variant="secondary"
           onClick={onCancel}
           disabled={saving}
           className="rounded-full border border-line text-sm font-bold px-5 py-2.5 hover:bg-surface disabled:opacity-50"

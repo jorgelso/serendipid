@@ -115,8 +115,8 @@ export default function StyleUploader({ kind }: { kind: UploadKind }) {
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-      <div
+    <div data-ui="panel" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <div data-ui="dropzone" data-active={over ? "true" : undefined}
         onDragOver={(event) => {
           event.preventDefault();
           setOver(true);
@@ -131,7 +131,7 @@ export default function StyleUploader({ kind }: { kind: UploadKind }) {
       >
         <p className="text-sm">
           Drop pictures here, paste a screenshot, or{" "}
-          <button type="button" onClick={() => input.current?.click()} className="font-bold text-coral-ink underline">
+          <button data-ui="button" data-variant="quiet" type="button" onClick={() => input.current?.click()} className="font-bold text-coral-ink underline">
             choose files
           </button>
           .
@@ -152,26 +152,26 @@ export default function StyleUploader({ kind }: { kind: UploadKind }) {
 
       {chosen.length > 0 && (
         <>
-          <ul className="mt-4 flex flex-wrap gap-2">
+          <ul data-ui="grid" className="mt-4 flex flex-wrap gap-2">
             {chosen.map((item) => (
-              <li key={item.key} className="relative">
+              <li data-ui="tile" key={item.key} className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.preview} alt={item.file.name} className="h-28 w-20 rounded-lg object-cover ring-1 ring-line" />
-                <button
+                <img data-ui="thumb" src={item.preview} alt={item.file.name} className="h-28 w-20 rounded-lg object-cover ring-1 ring-line" />
+                <button data-ui="button" data-variant="danger"
                   type="button"
                   disabled={busy}
                   onClick={() => remove(item.key)}
                   aria-label={`Remove ${item.file.name}`}
                   className="absolute -right-1.5 -top-1.5 h-6 w-6 rounded-full bg-ink text-xs font-bold text-bg"
                 >
-                  x
+                  <span data-ui="glyph" data-glyph="close" aria-hidden="true">x</span>
                 </button>
               </li>
             ))}
           </ul>
-          <label className="mt-4 block text-sm font-bold">
+          <label data-ui="label" className="mt-4 block text-sm font-bold">
             {kind === "reference" ? "What do you like about it?" : "What is it, and how often do you wear it?"}
-            <textarea
+            <textarea data-ui="field"
               value={note}
               rows={2}
               maxLength={4000}
@@ -185,9 +185,9 @@ export default function StyleUploader({ kind }: { kind: UploadKind }) {
             />
           </label>
           {kind === "reference" && (
-            <label className="mt-3 block text-sm font-bold">
+            <label data-ui="label" className="mt-3 block text-sm font-bold">
               Where is it from? <span className="font-normal text-ink-muted">Optional</span>
-              <input
+              <input data-ui="field"
                 value={source}
                 maxLength={1000}
                 onChange={(event) => setSource(event.target.value)}
@@ -196,13 +196,13 @@ export default function StyleUploader({ kind }: { kind: UploadKind }) {
               />
             </label>
           )}
-          <button type="button" disabled={busy} onClick={upload} className="mt-4 rounded-full bg-ink px-5 py-2 text-sm font-bold text-bg disabled:opacity-40">
+          <button data-ui="button" data-variant="primary" type="button" disabled={busy} onClick={upload} className="mt-4 rounded-full bg-ink px-5 py-2 text-sm font-bold text-bg disabled:opacity-40">
             {busy ? "Adding" : `Add ${chosen.length} ${chosen.length === 1 ? "picture" : "pictures"}`}
           </button>
         </>
       )}
       {messages.length > 0 && (
-        <ul className="mt-3 space-y-0.5 text-sm text-ink-muted">
+        <ul data-ui="notice" data-tone="info" className="mt-3 space-y-0.5 text-sm text-ink-muted">
           {messages.map((message) => (
             <li key={message}>{message}</li>
           ))}
@@ -237,8 +237,8 @@ export function UploadCard({ upload }: { upload: StyleUpload }) {
   }
 
   return (
-    <li className="break-inside-avoid overflow-hidden rounded-2xl border border-line bg-surface">
-      <a href={`/api/personal/uploads/${upload.id}/file`} target="_blank" rel="noreferrer">
+    <li data-ui="tile" className="break-inside-avoid overflow-hidden rounded-2xl border border-line bg-surface">
+      <a data-ui="thumb" href={`/api/personal/uploads/${upload.id}/file`} target="_blank" rel="noreferrer">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`/api/personal/uploads/${upload.id}/file`}
@@ -252,7 +252,7 @@ export function UploadCard({ upload }: { upload: StyleUpload }) {
       <div className="space-y-2 px-3 py-3 text-sm">
         {editing ? (
           <>
-            <textarea
+            <textarea data-ui="field"
               value={note}
               rows={3}
               maxLength={4000}
@@ -260,10 +260,10 @@ export function UploadCard({ upload }: { upload: StyleUpload }) {
               className="w-full rounded-xl border border-line bg-bg px-2.5 py-1.5 text-sm focus:border-ink focus:outline-none"
             />
             <div className="flex gap-2">
-              <button type="button" disabled={busy} onClick={() => call("PATCH", { note })} className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-bg">
+              <button data-ui="button" data-variant="primary" type="button" disabled={busy} onClick={() => call("PATCH", { note })} className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-bg">
                 Save
               </button>
-              <button
+              <button data-ui="button" data-variant="quiet"
                 type="button"
                 onClick={() => {
                   setNote(upload.note);
@@ -280,7 +280,7 @@ export function UploadCard({ upload }: { upload: StyleUpload }) {
         )}
         {upload.source && <p className="break-words text-xs text-ink-muted">From: {upload.source}</p>}
         {upload.analysed_at ? (
-          <div className="rounded-xl bg-teal-soft px-2.5 py-2 text-xs text-teal-ink">
+          <div data-ui="notice" data-tone="ok" className="rounded-xl bg-teal-soft px-2.5 py-2 text-xs text-teal-ink">
             <span className="font-bold">Read on {upload.analysed_at.slice(0, 10)}.</span> {upload.analysis}
           </div>
         ) : (
@@ -289,20 +289,20 @@ export function UploadCard({ upload }: { upload: StyleUpload }) {
         <div className="flex items-center gap-3 text-xs font-bold text-ink-muted">
           <span className="font-normal">{upload.uploaded_at.slice(0, 10)}</span>
           {!editing && (
-            <button type="button" onClick={() => setEditing(true)} className="hover:text-ink">
+            <button data-ui="button" data-variant="quiet" type="button" onClick={() => setEditing(true)} className="hover:text-ink">
               {upload.note ? "Change note" : "Add a note"}
             </button>
           )}
           {confirming ? (
-            <button type="button" disabled={busy} onClick={() => call("DELETE")} className="text-coral-ink">
+            <button data-ui="button" data-variant="danger" type="button" disabled={busy} onClick={() => call("DELETE")} className="text-coral-ink">
               Really remove
             </button>
           ) : (
-            <button type="button" onClick={() => setConfirming(true)} className="hover:text-ink">
+            <button data-ui="button" data-variant="danger" type="button" onClick={() => setConfirming(true)} className="hover:text-ink">
               Remove
             </button>
           )}
-          {failed && <span className="font-normal text-coral-ink">That did not work.</span>}
+          {failed && <span data-ui="notice" data-tone="danger" className="font-normal text-coral-ink">That did not work.</span>}
         </div>
       </div>
     </li>

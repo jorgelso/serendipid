@@ -17,10 +17,10 @@ export default function CreativeLimitForm({ limit }: { limit: number }) {
         if (valid) run("/api/creative/limit", { usd: amount });
       }}
     >
-      <label htmlFor="creative-limit" className="font-bold">
+      <label data-ui="label" htmlFor="creative-limit" className="font-bold">
         Monthly limit in dollars
       </label>
-      <input
+      <input data-ui="field"
         id="creative-limit"
         type="number"
         min={0}
@@ -30,14 +30,14 @@ export default function CreativeLimitForm({ limit }: { limit: number }) {
         onChange={(e) => setValue(e.target.value)}
         className="w-24 rounded-xl border border-line bg-surface px-3 py-1.5 text-base sm:text-sm"
       />
-      <button
+      <button data-ui="button" data-variant="primary"
         type="submit"
         disabled={busy || !valid || amount === limit}
         className="cursor-pointer rounded-full bg-ink px-4 py-1.5 font-bold text-bg disabled:cursor-default disabled:opacity-40"
       >
         Save
       </button>
-      {error && <span className="text-danger">{error}</span>}
+      {error && <span data-ui="notice" data-tone="danger" className="text-danger">{error}</span>}
     </form>
   );
 }

@@ -44,7 +44,7 @@ function Bullets({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
   return (
     <>
-      <h4 className={HEADING}>{title}</h4>
+      <h4 data-ui="heading" className={HEADING}>{title}</h4>
       <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-ink-muted">
         {items.map((item) => (
           <li key={item}>{item}</li>
@@ -62,26 +62,26 @@ function Answer({ answer }: { answer: CreativeResearchAnswer }) {
     <div className="wrap-anywhere">
       <p className="max-w-prose text-[15px] leading-relaxed">{answer.short_answer}</p>
       {!hasSource(answer) && (
-        <p className="mt-2 text-sm font-bold text-yellow-ink">No source was found for this. All of it is a suggestion.</p>
+        <p data-ui="notice" data-tone="info" className="mt-2 text-sm font-bold text-yellow-ink">No source was found for this. All of it is a suggestion.</p>
       )}
 
-      <h4 className={HEADING}>What the maker says</h4>
+      <h4 data-ui="heading" className={HEADING}>What the maker says</h4>
       {answer.maker_says.length > 0 ? (
         <ul className={ROWS}>
           {answer.maker_says.map((said) => (
-            <li key={said.what}>
+            <li data-ui="row" key={said.what}>
               <span className="block">{said.what}</span>
               <Source {...said} />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink-muted">Nothing was found. {answer.looked_for_maker}</p>
+        <p data-ui="notice" data-tone="empty" className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink-muted">Nothing was found. {answer.looked_for_maker}</p>
       )}
 
       {answer.needs.length > 0 && (
         <>
-          <h4 className={HEADING}>What you need</h4>
+          <h4 data-ui="heading" className={HEADING}>What you need</h4>
           <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed">
             {answer.needs.map((need) => (
               <li key={need.what}>
@@ -95,17 +95,17 @@ function Answer({ answer }: { answer: CreativeResearchAnswer }) {
         </>
       )}
 
-      <h4 className={HEADING}>Steps</h4>
+      <h4 data-ui="heading" className={HEADING}>Steps</h4>
       <ol className={ROWS}>
         {answer.steps.map((step, i) => (
-          <li key={step.do} className="flex gap-3">
+          <li data-ui="row" key={step.do} className="flex gap-3">
             <span className="w-5 shrink-0 font-display font-semibold text-ink-muted">{i + 1}</span>
             <div className="min-w-0 flex-1">
               {step.do}
               {step.settings && <span className="mt-0.5 block text-sm">{step.settings}</span>}
               {step.gives && <span className="mt-0.5 block text-sm text-ink-muted">For: {step.gives}</span>}
               <span className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className={`text-xs font-bold ${step.status === "proposed" ? "text-yellow-ink" : "text-teal-ink"}`}>{STATUS[step.status]}</span>
+                <span data-ui="chip" data-kind="status" className={`text-xs font-bold ${step.status === "proposed" ? "text-yellow-ink" : "text-teal-ink"}`}>{STATUS[step.status]}</span>
                 <Source {...step} />
               </span>
               {step.tip && (
@@ -120,19 +120,19 @@ function Answer({ answer }: { answer: CreativeResearchAnswer }) {
 
       {answer.small_version && (
         <>
-          <h4 className={HEADING}>A small version first</h4>
+          <h4 data-ui="heading" className={HEADING}>A small version first</h4>
           <p className="mt-1.5 max-w-prose text-sm leading-relaxed">{answer.small_version}</p>
         </>
       )}
       {answer.other_ways.length > 0 && (
         <>
-          <h4 className={HEADING}>Other ways</h4>
+          <h4 data-ui="heading" className={HEADING}>Other ways</h4>
           <ul className={ROWS}>
             {answer.other_ways.map((other) => (
-              <li key={other.way}>
+              <li data-ui="row" key={other.way}>
                 {other.way} {other.price !== "unknown" && <span className="text-sm font-bold">{other.price === "free" ? "Free." : "Paid."}</span>}
                 {other.when_better && <span className="mt-0.5 block text-sm text-ink-muted">{other.when_better}</span>}
-                {other.url ? <Source {...other} /> : <span className="text-xs font-bold text-yellow-ink">{STATUS.proposed}</span>}
+                {other.url ? <Source {...other} /> : <span data-ui="chip" data-kind="status" className="text-xs font-bold text-yellow-ink">{STATUS.proposed}</span>}
               </li>
             ))}
           </ul>
@@ -152,7 +152,7 @@ function Entry({ entry, open }: { entry: CreativeResearch; open: boolean }) {
 
   if (entry.state === "working") {
     return (
-      <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm" role="status">
+      <p data-ui="notice" data-tone="info" className="rounded-2xl bg-surface-2 px-4 py-3 text-sm" role="status">
         <span className="font-bold">{/[.?!]$/.test(title) ? title : `${title}.`}</span> Searching and reading pages, then checking every source. This takes some
         minutes; you can leave the page.
       </p>
@@ -160,7 +160,7 @@ function Entry({ entry, open }: { entry: CreativeResearch; open: boolean }) {
   }
   const remove = (
     <>
-      <button type="button" className={BUTTON} disabled={busy} onClick={() => setDeleting(true)}>
+      <button data-ui="button" data-variant="danger" type="button" className={BUTTON} disabled={busy} onClick={() => setDeleting(true)}>
         Delete
       </button>
       {deleting && (
@@ -181,7 +181,7 @@ function Entry({ entry, open }: { entry: CreativeResearch; open: boolean }) {
   );
   if (!entry.answer) {
     return (
-      <div className="rounded-2xl bg-surface-2 px-4 py-3 text-sm">
+      <div data-ui="notice" data-tone="info" className="rounded-2xl bg-surface-2 px-4 py-3 text-sm">
         <p>
           <span className="font-bold">{/[.?!]$/.test(title) ? title : `${title}.`}</span>{" "}
           {entry.state === "unchecked" ? "An answer was found and saved, but its sources were not checked, so it is not shown." : "This did not work."}{" "}
@@ -189,18 +189,18 @@ function Entry({ entry, open }: { entry: CreativeResearch; open: boolean }) {
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {entry.state === "unchecked" && (
-            <button type="button" className={BUTTON} disabled={busy} onClick={() => run(`${path}/check`)}>
+            <button data-ui="button" data-variant="secondary" type="button" className={BUTTON} disabled={busy} onClick={() => run(`${path}/check`)}>
               Check the sources
             </button>
           )}
           {remove}
         </div>
-        {error && <p className="mt-2 text-danger">{error}</p>}
+        {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-danger">{error}</p>}
       </div>
     );
   }
   return (
-    <details open={open} className="group rounded-2xl border border-line bg-surface p-4">
+    <details data-ui="panel" open={open} className="group rounded-2xl border border-line bg-surface p-4">
       <summary className="cursor-pointer font-bold">{title}</summary>
       <div className="mt-3">
         <Answer answer={entry.answer} />
@@ -212,7 +212,7 @@ function Entry({ entry, open }: { entry: CreativeResearch; open: boolean }) {
           </span>
           {remove}
         </div>
-        {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+        {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-sm text-danger">{error}</p>}
       </div>
     </details>
   );
@@ -240,10 +240,10 @@ export default function ResearchPanel({ target, list }: { target: { shortcode: s
       ))}
       {!working && (
         <form onSubmit={start} className="text-sm">
-          <label htmlFor="research-question" className="font-bold">
+          <label data-ui="label" htmlFor="research-question" className="font-bold">
             {aboutPost ? "Ask something about it, or leave this empty to find out how to get this look" : "What do you want to find out for this project?"}
           </label>
-          <textarea
+          <textarea data-ui="field"
             id="research-question"
             rows={2}
             maxLength={500}
@@ -253,7 +253,7 @@ export default function ResearchPanel({ target, list }: { target: { shortcode: s
             className="mt-1.5 w-full max-w-prose rounded-xl border border-line bg-surface px-3 py-2 text-base sm:text-sm"
           />
           <div className="mt-1.5">
-            <button
+            <button data-ui="button" data-variant="primary"
               type="submit"
               disabled={busy || (!aboutPost && !question.trim())}
               className="cursor-pointer rounded-full bg-ink px-4 py-1.5 font-bold text-bg disabled:cursor-default disabled:opacity-40"
@@ -265,7 +265,7 @@ export default function ResearchPanel({ target, list }: { target: { shortcode: s
             {!list.usd_measured && "The price is an estimate until it was used a few times. "}
             Your question can become part of a web search, so leave out anything private.
           </p>
-          {error && <p className="mt-2 text-danger">{error}</p>}
+          {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-danger">{error}</p>}
         </form>
       )}
     </div>

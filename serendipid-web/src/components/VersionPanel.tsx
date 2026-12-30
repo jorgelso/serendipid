@@ -154,14 +154,14 @@ export default function VersionPanel({ summary, filters, isActive, initialPosts,
   const finishedCount = queuedShortcodes.length - pending.length;
 
   return (
-    <div className="h-full flex flex-col">
+    <div data-ui="section" className="h-full flex flex-col">
       <div className="px-5 pt-4 pb-3 border-b border-line">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display font-semibold text-lg">
+            <h2 data-ui="heading" className="font-display font-semibold text-lg">
               Version {summary.version}
               {summary.isCurrent && (
-                <span className="ml-2 align-middle rounded-full bg-mint-soft text-mint-ink text-[11px] font-bold px-2 py-0.5">
+                <span data-ui="chip" data-kind="status" className="ml-2 align-middle rounded-full bg-mint-soft text-mint-ink text-[11px] font-bold px-2 py-0.5">
                   current
                 </span>
               )}
@@ -179,6 +179,7 @@ export default function VersionPanel({ summary, filters, isActive, initialPosts,
 
           {!summary.isCurrent && !rescanning && (
             <button
+              data-ui="button" data-variant="primary"
               onClick={() => setConfirming(true)}
               className="shrink-0 rounded-full bg-yellow-ink text-bg text-xs font-bold px-3.5 py-2 hover:opacity-85 transition-opacity"
             >
@@ -188,7 +189,7 @@ export default function VersionPanel({ summary, filters, isActive, initialPosts,
         </div>
 
         {rescanning && (
-          <div className="mt-3 rounded-xl bg-yellow-soft px-3 py-2 text-xs font-bold text-yellow-ink">
+          <div data-ui="notice" data-tone="info" className="mt-3 rounded-xl bg-yellow-soft px-3 py-2 text-xs font-bold text-yellow-ink">
             Rescanning {queuedShortcodes.length} reel{queuedShortcodes.length === 1 ? "" : "s"}
             {rescoredCount > 0 ? ` (+${rescoredCount} fixed instantly)` : ""} — {finishedCount} of{" "}
             {queuedShortcodes.length} done so far. This can take a while — reels are processed one at a
@@ -200,7 +201,7 @@ export default function VersionPanel({ summary, filters, isActive, initialPosts,
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 pb-8 pt-4">
         {posts.length === 0 && !loading ? (
-          <p className="text-sm text-ink-muted py-10 text-center">
+          <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted py-10 text-center">
             {rescanning ? "Rescan in progress — nothing left here for now." : "Nothing here yet."}
           </p>
         ) : (
@@ -211,8 +212,8 @@ export default function VersionPanel({ summary, filters, isActive, initialPosts,
           </MasonryGrid>
         )}
 
-        {error && <p className="mt-4 text-sm text-danger text-center">{error}</p>}
-        {loading && <p className="mt-4 text-sm text-ink-muted text-center">Loading…</p>}
+        {error && <p data-ui="notice" data-tone="danger" className="mt-4 text-sm text-danger text-center">{error}</p>}
+        {loading && <p data-ui="notice" data-tone="info" className="mt-4 text-sm text-ink-muted text-center">Loading…</p>}
 
         <div ref={sentinelRef} className="h-1" />
       </div>

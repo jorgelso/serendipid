@@ -43,16 +43,16 @@ export default async function StudyGuideDetailPage(props: PageProps<"/study-guid
 
   return (
     <ScrapbookPage>
-      <div className="mx-auto max-w-4xl px-5 py-8 sm:px-10">
+      <div data-ui="page" className="mx-auto max-w-4xl px-5 py-8 sm:px-10">
         <Link
           href="/study-guides"
           className="font-hand text-ink-muted hover:text-coral-ink relative z-10 mb-6 inline-block text-sm transition-colors"
         >
-          ← back to the corkboard
+          <span data-ui="glyph" data-glyph="arrow" aria-hidden="true">←</span> back to the corkboard
         </Link>
 
         {errorMessage && (
-          <div className="border-danger/30 bg-danger-soft text-coral-ink relative z-10 mb-6 rounded-2xl border px-4 py-3 text-sm">
+          <div data-ui="notice" data-tone="danger" className="border-danger/30 bg-danger-soft text-coral-ink relative z-10 mb-6 rounded-2xl border px-4 py-3 text-sm">
             {errorMessage}
           </div>
         )}
@@ -83,7 +83,7 @@ export default async function StudyGuideDetailPage(props: PageProps<"/study-guid
                   const chunkIndex =
                     s.role === "chunk" ? siblings!.filter((x) => x.role === "chunk").findIndex((x) => x.id === s.id) + 1 : null;
                   return (
-                    <Link key={s.id} href={`/study-guides/${s.id}`} className="relative inline-block">
+                    <Link data-ui="tab" data-active={isCurrent ? "true" : undefined} key={s.id} href={`/study-guides/${s.id}`} className="relative inline-block">
                       {isCurrent && <PushPin color={`var(--color-${color})`} />}
                       <StickerLabel
                         color={color}
@@ -100,20 +100,20 @@ export default async function StudyGuideDetailPage(props: PageProps<"/study-guid
               <span className="font-hand text-ink-muted ml-auto text-xs">
                 {guide.shortcodes.length} source{guide.shortcodes.length === 1 ? "" : "s"}
               </span>
-              <a
+              <a data-ui="button" data-variant="quiet"
                 href={`/api/study-guides/${guide.id}/pdf`}
                 target="_blank"
                 rel="noreferrer"
                 className="font-hand text-ink-muted hover:text-coral-ink shrink-0 text-xs font-bold transition-colors"
               >
-                ↗ raw pdf
+                <span data-ui="glyph" data-glyph="arrow" aria-hidden="true">↗</span> raw pdf
               </a>
               <DeleteStudyGuideButton id={guide.id} />
             </div>
 
             {/* The guide itself, pinned up like a photocopy rather than framed as an app window — the browser's native PDF toolbar/sidebar is suppressed via the URL fragment so it reads as a document, not a viewer chrome */}
             <div className="relative z-10 mx-auto mb-8 max-w-3xl">
-              <div className="relative bg-white p-3 pb-5 shadow-[0_20px_36px_-18px_rgba(0,0,0,0.55)]">
+              <div data-ui="panel" className="relative bg-white p-3 pb-5 shadow-[0_20px_36px_-18px_rgba(0,0,0,0.55)]">
                 <PushPin color={`var(--color-${seededTapeColor(guide.id)})`} />
                 <WashiTape color={seededTapeColor(guide.id + 2)} rotation={seededRotation(guide.id + 2, 8)} />
                 <iframe
@@ -124,7 +124,7 @@ export default async function StudyGuideDetailPage(props: PageProps<"/study-guid
               </div>
             </div>
 
-            <div
+            <div data-ui="panel"
               style={{ transform: `rotate(${seededRotation(guide.id + 6, 1)}deg)`, backgroundColor: "var(--paper-bg)" }}
               className="border-line relative z-10 mb-3 rounded-[2px] border px-4 shadow-[0_10px_20px_-14px_rgba(0,0,0,0.4)]"
             >
@@ -132,7 +132,7 @@ export default async function StudyGuideDetailPage(props: PageProps<"/study-guid
             </div>
 
             {guide.excluded_shortcodes.length > 0 && (
-              <div
+              <div data-ui="panel"
                 style={{ transform: `rotate(${seededRotation(guide.id + 8, 1)}deg)`, backgroundColor: "var(--paper-bg)" }}
                 className="border-line relative z-10 rounded-[2px] border px-4 shadow-[0_10px_20px_-14px_rgba(0,0,0,0.4)]"
               >

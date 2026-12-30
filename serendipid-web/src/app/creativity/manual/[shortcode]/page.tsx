@@ -17,8 +17,8 @@ const STATUS: Record<ManualResearch["steps"][number]["status"], string> = {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-10">
-      <h3 className="font-display text-xl font-semibold">{title}</h3>
+    <section data-ui="section" className="mt-10">
+      <h3 data-ui="heading" className="font-display text-xl font-semibold">{title}</h3>
       {children}
     </section>
   );
@@ -27,10 +27,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Statement({ shortcode, basis, where, children }: { shortcode: string; basis: CreativeBasis; where: CreativePlace; children: React.ReactNode }) {
   const place = where.t?.length ? clock(where.t[0]) : where.slide?.length ? `Slide ${where.slide[0]}` : null;
   return (
-    <li>
+    <li data-ui="row">
       {children}
       <span className="mt-1 flex gap-2 text-xs text-ink-muted">
-        <span className="font-bold">{BASIS_LABELS[basis]}</span>
+        <span data-ui="chip" data-kind="status" className="font-bold">{BASIS_LABELS[basis]}</span>
         {place && (
           <Link href={creativeHref(shortcode, where)} className="font-bold text-coral-ink">
             {place}
@@ -69,11 +69,11 @@ function Research({ research }: { research: ManualResearch }) {
       <h4 className="mt-5 text-sm font-bold">Steps</h4>
       <ol className={ROWS}>
         {research.steps.map((step) => (
-          <li key={step.do}>
+          <li data-ui="row" key={step.do}>
             {step.do}
             {step.settings && <span className="mt-1 block text-sm text-ink-muted">{step.settings}</span>}
             <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-              <span className={`font-bold ${step.status === "proposed_reproduction" ? "text-yellow-ink" : "text-teal-ink"}`}>
+              <span data-ui="chip" data-kind="status" className={`font-bold ${step.status === "proposed_reproduction" ? "text-yellow-ink" : "text-teal-ink"}`}>
                 {STATUS[step.status]}
               </span>
               {step.sources.map((id) => {
@@ -116,7 +116,7 @@ export default async function ManualPostPage(props: PageProps<"/creativity/manua
   } catch (err) {
     if (err instanceof SerendipidApiError && err.status === 404) notFound();
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+      <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
         {err instanceof SerendipidApiError ? err.message : "Something went wrong loading this post."}
       </div>
     );
@@ -138,10 +138,10 @@ export default async function ManualPostPage(props: PageProps<"/creativity/manua
       <div className="mt-4 flex gap-5">
         {thumbnail && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumbnail} alt="" className="h-44 w-36 shrink-0 rounded-2xl object-cover" />
+          <img data-ui="thumb" src={thumbnail} alt="" className="h-44 w-36 shrink-0 rounded-2xl object-cover" />
         )}
         <div>
-          <h2 className="font-display text-xl font-semibold leading-snug">{record.one_line}</h2>
+          <h2 data-ui="heading" className="font-display text-xl font-semibold leading-snug">{record.one_line}</h2>
           <p className="mt-2 text-sm text-ink-muted">{[ROLE_LABELS[record.role], ...record.disciplines.map(craftLabel)].join(", ")}</p>
           <p className="mt-2 text-sm">
             <Link href={creativeHref(shortcode)} className="font-bold text-coral-ink">
@@ -151,7 +151,7 @@ export default async function ManualPostPage(props: PageProps<"/creativity/manua
         </div>
       </div>
       {note && (
-        <p className="mt-6 max-w-prose rounded-2xl bg-surface-2 px-4 py-3 text-sm leading-relaxed">
+        <p data-ui="panel" className="mt-6 max-w-prose rounded-2xl bg-surface-2 px-4 py-3 text-sm leading-relaxed">
           <span className="font-bold">You wrote:</span> {note}
         </p>
       )}
@@ -204,7 +204,7 @@ export default async function ManualPostPage(props: PageProps<"/creativity/manua
       )}
       {ideas.length > 0 && (
         <Section title="Ideas that use it">
-          <div className="mt-3 grid items-start gap-4 sm:grid-cols-2">
+          <div data-ui="grid" className="mt-3 grid items-start gap-4 sm:grid-cols-2">
             {ideas.map((idea) => (
               <IdeaCard key={idea.id} idea={idea} names={names} />
             ))}
@@ -220,7 +220,7 @@ export default async function ManualPostPage(props: PageProps<"/creativity/manua
               ))}
             </ul>
           )}
-          <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
+          <div data-ui="grid" className="mt-4 grid items-start gap-4 sm:grid-cols-2">
             {groups.map((group) => (
               <GroupCard key={group.id} group={group} names={names} />
             ))}

@@ -56,16 +56,16 @@ export default async function InsightsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
+    <div data-ui="page" className="mx-auto max-w-6xl px-5 py-8">
       <div className="mb-6">
-        <h1 className="font-display font-semibold text-3xl">Insights</h1>
-        <p className="mt-1 text-ink-muted text-sm">
+        <h1 data-ui="page-title" className="font-display font-semibold text-3xl">Insights</h1>
+        <p data-ui="page-intro" className="mt-1 text-ink-muted text-sm">
           What you&rsquo;ve saved, and the themes it noticed on its own.
         </p>
       </div>
 
       {errorMessage && (
-        <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+        <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
           {errorMessage}
         </div>
       )}
@@ -73,8 +73,8 @@ export default async function InsightsPage() {
       {data && (
         <div className="space-y-10">
           {data.needsReviewCount > 0 && (
-            <section className="rounded-2xl border border-yellow-ink/30 bg-yellow-soft p-5">
-              <h2 className="font-display font-semibold text-lg text-yellow-ink mb-1">
+            <section data-ui="notice" data-tone="info" className="rounded-2xl border border-yellow-ink/30 bg-yellow-soft p-5">
+              <h2 data-ui="heading" className="font-display font-semibold text-lg text-yellow-ink mb-1">
                 {data.needsReviewCount} of {data.totalPosts} posts need review
               </h2>
               <p className="text-sm text-yellow-ink/80">
@@ -84,30 +84,30 @@ export default async function InsightsPage() {
             </section>
           )}
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
-            <h2 className="font-display font-semibold text-lg mb-1">{data.totalPosts} saved posts</h2>
+          <section data-ui="section" className="rounded-2xl border border-line bg-surface p-5">
+            <h2 data-ui="heading" className="font-display font-semibold text-lg mb-1">{data.totalPosts} saved posts</h2>
             <p className="text-xs text-ink-muted mb-4">by category</p>
             <StatBars entries={data.categoryCounts} />
           </section>
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
-            <h2 className="font-display font-semibold text-lg mb-4">By language</h2>
+          <section data-ui="section" className="rounded-2xl border border-line bg-surface p-5">
+            <h2 data-ui="heading" className="font-display font-semibold text-lg mb-4">By language</h2>
             <StatBars entries={data.languageCounts} />
           </section>
 
-          <section className="rounded-2xl border border-line bg-surface p-5">
-            <h2 className="font-display font-semibold text-lg mb-4">Most common tags</h2>
+          <section data-ui="section" className="rounded-2xl border border-line bg-surface p-5">
+            <h2 data-ui="heading" className="font-display font-semibold text-lg mb-4">Most common tags</h2>
             <StatBars entries={data.tagCounts} />
           </section>
 
-          <section>
-            <h2 className="font-display font-semibold text-lg mb-1">Themes it noticed</h2>
+          <section data-ui="section">
+            <h2 data-ui="heading" className="font-display font-semibold text-lg mb-1">Themes it noticed</h2>
             <p className="text-xs text-ink-muted mb-4">
               Grouped automatically by comparing what each post is actually about — not just shared
               tags.
             </p>
             {data.themes.length === 0 ? (
-              <p className="text-sm text-ink-muted">
+              <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted">
                 No themes yet — as more of your saved reels get analyzed, related ones will start
                 grouping here on their own.
               </p>

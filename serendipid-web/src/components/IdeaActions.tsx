@@ -22,11 +22,11 @@ export default function IdeaActions({ round, idea, projectId }: { round: number;
     <div className="border-t border-line pt-4 text-sm">
       <div className="flex flex-wrap gap-2">
         {projectId ? (
-          <Link href={`/creativity/projects/${projectId}`} className="rounded-full border border-line px-4 py-1.5 font-bold text-coral-ink">
+          <Link data-ui="button" data-variant="secondary" href={`/creativity/projects/${projectId}`} className="rounded-full border border-line px-4 py-1.5 font-bold text-coral-ink">
             Open the project
           </Link>
         ) : (
-          <button
+          <button data-ui="button" data-variant="primary"
             type="button"
             disabled={busy}
             onClick={() => run("/api/creative/projects", { round, idea })}
@@ -35,7 +35,7 @@ export default function IdeaActions({ round, idea, projectId }: { round: number;
             Save as a project
           </button>
         )}
-        <button
+        <button data-ui="button" data-variant="secondary"
           type="button"
           aria-expanded={changing}
           onClick={() => setChanging(!changing)}
@@ -46,10 +46,10 @@ export default function IdeaActions({ round, idea, projectId }: { round: number;
       </div>
       {changing && (
         <form onSubmit={change} className="mt-3">
-          <label htmlFor={`change-${idea}`} className="font-bold">
+          <label data-ui="label" htmlFor={`change-${idea}`} className="font-bold">
             What should be different?
           </label>
-          <textarea
+          <textarea data-ui="field"
             id={`change-${idea}`}
             autoFocus
             rows={3}
@@ -59,7 +59,7 @@ export default function IdeaActions({ round, idea, projectId }: { round: number;
             placeholder="Without me in it, and only one evening"
             className="mt-1.5 w-full rounded-xl border border-line bg-bg px-3 py-2 text-base sm:text-sm"
           />
-          <button
+          <button data-ui="button" data-variant="primary"
             type="submit"
             disabled={busy || !text.trim()}
             className="mt-1.5 cursor-pointer rounded-full bg-ink px-4 py-1.5 font-bold text-bg disabled:cursor-default disabled:opacity-40"
@@ -69,7 +69,7 @@ export default function IdeaActions({ round, idea, projectId }: { round: number;
           <p className="mt-1.5 text-xs text-ink-muted">Costs about half of a new round. This version stays here.</p>
         </form>
       )}
-      {error && <p className="mt-2 text-danger">{error}</p>}
+      {error && <p data-ui="notice" data-tone="danger" className="mt-2 text-danger">{error}</p>}
     </div>
   );
 }

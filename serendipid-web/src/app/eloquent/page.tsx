@@ -51,21 +51,21 @@ export default async function EloquentPage(props: PageProps<"/eloquent">) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
+    <div data-ui="page" className="mx-auto max-w-6xl px-5 py-8">
       <div className="mb-6 flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-display font-semibold text-3xl">Eloquent</h1>
-          <p className="mt-1 text-ink-muted text-sm">
+          <h1 data-ui="page-title" className="font-display font-semibold text-3xl">Eloquent</h1>
+          <p data-ui="page-intro" className="mt-1 text-ink-muted text-sm">
             Posts judged eloquent in the oratory sense — clear, well-spoken, and rhetorically skilled,
             independent of topic. Filter between speeches/commentary and tutorial-style delivery, and
             approve, reject or ignore (neither) each card so new scoring runs don&rsquo;t mix into what you&rsquo;ve already checked.
           </p>
         </div>
-        <Link
+        <Link data-ui="button" data-variant="quiet"
           href="/eloquent/overrides"
           className="shrink-0 mt-1 text-sm text-ink-muted hover:text-coral-ink transition-colors whitespace-nowrap"
         >
-          Review overrides →
+          Review overrides <span data-ui="glyph" data-glyph="arrow" aria-hidden="true">→</span>
         </Link>
       </div>
 
@@ -74,13 +74,13 @@ export default async function EloquentPage(props: PageProps<"/eloquent">) {
       </div>
 
       {errorMessage && (
-        <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+        <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
           {errorMessage}
         </div>
       )}
 
       {data && data.total === 0 && (
-        <p className="text-sm text-ink-muted py-10 text-center">
+        <p data-ui="notice" data-tone="empty" className="text-sm text-ink-muted py-10 text-center">
           {reviewed === "no"
             ? "Nothing left to review — every eloquent post here has been approved."
             : "No eloquent posts found for this filter yet."}

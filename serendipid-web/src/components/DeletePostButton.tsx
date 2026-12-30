@@ -34,9 +34,9 @@ export default function DeletePostButton({ shortcode, title, variant = "icon" }:
 
   if (state === "done") {
     return (
-      <div className="rounded-xl bg-danger-soft px-3 py-2 text-xs font-bold text-coral-ink flex items-center justify-between gap-2">
+      <div data-ui="notice" data-tone="ok" className="rounded-xl bg-danger-soft px-3 py-2 text-xs font-bold text-coral-ink flex items-center justify-between gap-2">
         <span>Deleted.</span>
-        <button onClick={() => router.refresh()} className="underline shrink-0">
+        <button data-ui="button" data-variant="quiet" onClick={() => router.refresh()} className="underline shrink-0">
           Refresh
         </button>
       </div>
@@ -45,7 +45,7 @@ export default function DeletePostButton({ shortcode, title, variant = "icon" }:
 
   return (
     <>
-      <button
+      <button data-ui="button" data-variant="danger"
         type="button"
         onClick={() => setState("confirming")}
         aria-label="Delete post"
@@ -56,7 +56,7 @@ export default function DeletePostButton({ shortcode, title, variant = "icon" }:
             : "shrink-0 text-xs font-bold text-coral-ink hover:opacity-70 transition-opacity"
         }
       >
-        {variant === "icon" ? "🗑" : "🗑 Delete"}
+        {variant === "icon" ? <span data-ui="glyph" data-glyph="trash" aria-hidden="true">🗑</span> : <><span data-ui="glyph" data-glyph="trash" aria-hidden="true">🗑</span> Delete</>}
       </button>
 
       {(state === "confirming" || state === "deleting" || state === "error") && (

@@ -55,13 +55,14 @@ export default function VersionPager({
         <VersionFilterCapsule categories={categories} languages={languages} value={filters} onChange={setFilters} />
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm border-b border-line bg-surface">
+      <div data-ui="toolbar" className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm border-b border-line bg-surface">
         <button
+          data-ui="button" data-variant="quiet"
           onClick={() => scrollToIndex(activeIndex - 1)}
           disabled={activeIndex === 0}
           className="rounded-full px-3 py-1 font-bold text-ink-muted hover:text-ink disabled:opacity-30 disabled:hover:text-ink-muted transition-colors"
         >
-          ← Prev
+          <span data-ui="glyph" data-glyph="arrow" aria-hidden="true">←</span> Prev
         </button>
         <span className="font-display font-semibold">
           {active ? `Version ${active.version}` : ""}{" "}
@@ -70,11 +71,12 @@ export default function VersionPager({
           </span>
         </span>
         <button
+          data-ui="button" data-variant="quiet"
           onClick={() => scrollToIndex(activeIndex + 1)}
           disabled={activeIndex === summaries.length - 1}
           className="rounded-full px-3 py-1 font-bold text-ink-muted hover:text-ink disabled:opacity-30 disabled:hover:text-ink-muted transition-colors"
         >
-          Next →
+          Next <span data-ui="glyph" data-glyph="arrow" aria-hidden="true">→</span>
         </button>
       </div>
 

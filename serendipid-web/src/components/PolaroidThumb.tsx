@@ -31,7 +31,7 @@ export default function PolaroidThumb({ src, alt, seed, caption, size = "md", ro
   const tilt = rotation ?? seededRotation(seed, 6);
   const dims = DIMS[size];
   return (
-    <div
+    <div data-ui="thumb"
       style={{ transform: `rotate(${tilt}deg)` }}
       className={`inline-block bg-white p-2 pb-4 shadow-[0_10px_18px_-10px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-out hover:z-30 hover:rotate-0 hover:scale-105 ${className}`}
     >

@@ -180,16 +180,16 @@ export default function AdminPage() {
     "rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-coral cursor-pointer";
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8">
+    <div data-ui="page" className="mx-auto max-w-3xl px-5 py-8">
       <div className="mb-6">
-        <h1 className="font-display font-semibold text-3xl">Admin</h1>
-        <p className="mt-1 text-ink-muted text-sm">
+        <h1 data-ui="page-title" className="font-display font-semibold text-3xl">Admin</h1>
+        <p data-ui="page-intro" className="mt-1 text-ink-muted text-sm">
           Import new content and manage background analysis jobs.
         </p>
       </div>
 
-      <div className="mb-8 rounded-2xl border border-line bg-surface p-5">
-        <h2 className="mb-3 text-sm font-bold text-ink-muted">Analysis jobs</h2>
+      <div data-ui="section" className="mb-8 rounded-2xl border border-line bg-surface p-5">
+        <h2 data-ui="heading" className="mb-3 text-sm font-bold text-ink-muted">Analysis jobs</h2>
         <div className="flex flex-wrap items-center gap-3">
           <RefreshButton />
           <CheckBatchesButton />
@@ -203,14 +203,14 @@ export default function AdminPage() {
       <VisionFailed />
 
       <div className="mb-6">
-        <h2 className="text-sm font-bold text-ink-muted">Import</h2>
+        <h2 data-ui="heading" className="text-sm font-bold text-ink-muted">Import</h2>
         <p className="mt-1 text-ink-muted text-sm">
           Upload an Instagram &ldquo;Download Your Information&rdquo; export and analyze the reels/posts it contains.
         </p>
       </div>
 
       {activeJob ? (
-        <div className="rounded-2xl border border-line bg-surface p-5">
+        <div data-ui="panel" className="rounded-2xl border border-line bg-surface p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-ink">
@@ -219,7 +219,7 @@ export default function AdminPage() {
               </p>
               <p className="text-xs text-ink-muted">Started {formatStarted(activeJob.started_at)}</p>
             </div>
-            <span
+            <span data-ui="chip" data-kind="status"
               className={`rounded-full px-3 py-1 text-xs font-bold ${
                 activeJob.status === "running"
                   ? "bg-coral/15 text-coral-ink"
@@ -233,12 +233,12 @@ export default function AdminPage() {
           </div>
 
           {activeJob.error && (
-            <p className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
+            <p data-ui="notice" data-tone="danger" className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
               {activeJob.error}
             </p>
           )}
 
-          <pre
+          <pre data-ui="log"
             ref={logRef}
             className="mt-4 h-72 overflow-y-auto whitespace-pre-wrap rounded-xl bg-ink/95 px-3 py-2 text-xs text-white/90"
           >
@@ -246,7 +246,7 @@ export default function AdminPage() {
           </pre>
 
           {activeJob.status !== "running" && (
-            <button
+            <button data-ui="button" data-variant="secondary"
               onClick={() => {
                 setActiveJob(null);
                 setFile(null);
@@ -260,20 +260,20 @@ export default function AdminPage() {
           )}
         </div>
       ) : (
-        <div className="rounded-2xl border border-line bg-surface p-5">
-          <label className="block cursor-pointer rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-muted hover:border-coral hover:text-coral-ink transition-colors">
+        <div data-ui="panel" className="rounded-2xl border border-line bg-surface p-5">
+          <label data-ui="button" data-variant="secondary" className="block cursor-pointer rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-muted hover:border-coral hover:text-coral-ink transition-colors">
             <input type="file" accept=".json" className="hidden" onChange={handleFileChange} />
             {file ? file.name : "Choose a “by collection” export JSON file"}
           </label>
 
-          <label className="mt-3 block cursor-pointer rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-muted hover:border-coral hover:text-coral-ink transition-colors">
+          <label data-ui="button" data-variant="secondary" className="mt-3 block cursor-pointer rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-muted hover:border-coral hover:text-coral-ink transition-colors">
             <input type="file" accept=".json" className="hidden" onChange={handleAllPostsFileChange} />
             {allPostsFile ? allPostsFile.name : "Choose an all-posts export JSON file (optional, for save dates)"}
           </label>
 
-          {previewLoading && <p className="mt-3 text-sm text-ink-muted">Parsing…</p>}
+          {previewLoading && <p data-ui="notice" data-tone="info" className="mt-3 text-sm text-ink-muted">Parsing…</p>}
           {previewError && (
-            <p className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
+            <p data-ui="notice" data-tone="danger" className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
               {previewError}
             </p>
           )}
@@ -281,10 +281,10 @@ export default function AdminPage() {
           {preview && (
             <>
               <div className="mt-4 max-h-48 overflow-y-auto rounded-xl border border-line">
-                <table className="w-full text-sm">
+                <table data-ui="table" className="w-full text-sm">
                   <tbody>
                     {preview.categories.map((c) => (
-                      <tr key={c.name} className="border-b border-line last:border-0">
+                      <tr data-ui="row" key={c.name} className="border-b border-line last:border-0">
                         <td className="px-3 py-1.5 text-ink">{c.name}</td>
                         <td className="px-3 py-1.5 text-right text-ink-muted">{c.count}</td>
                       </tr>
@@ -311,7 +311,7 @@ export default function AdminPage() {
               )}
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <select
+                <select data-ui="field"
                   value={mode}
                   onChange={(e) => setMode(e.target.value === "by_collection" ? "by_collection" : "regular")}
                   className={selectClass}
@@ -321,7 +321,7 @@ export default function AdminPage() {
                 </select>
 
                 {mode === "by_collection" && (
-                  <select
+                  <select data-ui="field"
                     value={priorityFolder}
                     onChange={(e) => setPriorityFolder(e.target.value)}
                     className={selectClass}
@@ -335,8 +335,8 @@ export default function AdminPage() {
                 )}
               </div>
 
-              <label className="mt-4 flex items-start gap-2 text-sm text-ink">
-                <input
+              <label data-ui="label" className="mt-4 flex items-start gap-2 text-sm text-ink">
+                <input data-ui="check"
                   type="checkbox"
                   checked={reverseCollections}
                   onChange={(e) => setReverseCollections(e.target.checked)}
@@ -351,12 +351,12 @@ export default function AdminPage() {
               </label>
 
               {startError && (
-                <p className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
+                <p data-ui="notice" data-tone="danger" className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-coral-ink">
                   {startError}
                 </p>
               )}
 
-              <button
+              <button data-ui="button" data-variant="primary"
                 onClick={handleStart}
                 disabled={starting}
                 className="mt-4 rounded-full bg-coral px-5 py-2 text-sm font-bold text-white hover:opacity-90 transition-opacity disabled:opacity-50"
@@ -369,11 +369,11 @@ export default function AdminPage() {
       )}
 
       {recentJobs.length > 0 && (
-        <div className="mt-8">
-          <h2 className="mb-3 text-sm font-bold text-ink-muted">Recent imports</h2>
-          <div className="divide-y divide-line rounded-2xl border border-line bg-surface">
+        <div data-ui="section" className="mt-8">
+          <h2 data-ui="heading" className="mb-3 text-sm font-bold text-ink-muted">Recent imports</h2>
+          <div data-ui="panel" className="divide-y divide-line rounded-2xl border border-line bg-surface">
             {recentJobs.map((job) => (
-              <button
+              <button data-ui="row"
                 key={job.id}
                 onClick={() => setActiveJob(job)}
                 className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-line/20 transition-colors"
@@ -381,7 +381,7 @@ export default function AdminPage() {
                 <span className="text-ink">
                   {job.mode === "by_collection" ? "By category" : "Regular"} · {formatStarted(job.started_at)}
                 </span>
-                <span
+                <span data-ui="chip" data-kind="status"
                   className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                     job.status === "running"
                       ? "bg-coral/15 text-coral-ink"

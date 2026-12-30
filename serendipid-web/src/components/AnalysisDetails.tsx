@@ -34,14 +34,14 @@ export default function AnalysisDetails({ post }: { post: ClientPost }) {
   if (markdownFields.length === 0 && metaFields.length === 0) return null;
 
   return (
-    <details className="mt-3 group">
-      <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wide text-coral-ink hover:opacity-70 transition-opacity">
+    <details data-ui="section" className="mt-3 group">
+      <summary data-ui="heading" className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wide text-coral-ink hover:opacity-70 transition-opacity">
         Full analysis
       </summary>
       <div className="mt-3 space-y-4 border-l-2 border-line pl-4">
         {markdownFields.map((field) => (
           <div key={field.label}>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted mb-1">
+            <p data-ui="heading" className="text-[11px] font-bold uppercase tracking-wide text-ink-muted mb-1">
               {field.label}
             </p>
             <Markdown text={field.value as string} />
@@ -49,9 +49,9 @@ export default function AnalysisDetails({ post }: { post: ClientPost }) {
         ))}
 
         {metaFields.length > 0 && (
-          <dl className="space-y-2">
+          <dl data-ui="table" className="space-y-2">
             {metaFields.map((field) => (
-              <div key={field.label}>
+              <div data-ui="row" key={field.label}>
                 <dt className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                   {field.label}
                 </dt>

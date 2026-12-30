@@ -90,15 +90,15 @@ export default function CheckBatchesButton() {
 
   return (
     <div className="relative flex items-center gap-2">
-      <button
+      <button data-ui="button" data-variant="secondary"
         onClick={handleClick}
         disabled={state === "loading"}
         className="rounded-full border border-line px-4 py-2 text-xs font-bold text-ink-muted hover:text-coral-ink hover:border-coral transition-colors disabled:opacity-50"
       >
-        {state === "loading" ? "Checking…" : "📦 Check batches"}
+        {state === "loading" ? "Checking…" : <><span data-ui="glyph" data-glyph="box" aria-hidden="true">📦</span> Check batches</>}
       </button>
 
-      <button
+      <button data-ui="switch"
         type="button"
         role="switch"
         aria-checked={autoPoll}
@@ -121,7 +121,7 @@ export default function CheckBatchesButton() {
       </button>
 
       {(message || polling) && (
-        <p
+        <p data-ui="notice" data-tone={state === "error" ? "danger" : "info"}
           className={`absolute right-0 top-full mt-2 w-56 text-xs text-right ${
             state === "error" ? "text-danger" : "text-ink-muted"
           }`}

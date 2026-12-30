@@ -37,7 +37,7 @@ export default function CreateBoardForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex items-center gap-2">
-      <input
+      <input data-ui="field"
         type="text"
         value={icon}
         onChange={(e) => setIcon(e.target.value)}
@@ -45,7 +45,7 @@ export default function CreateBoardForm() {
         maxLength={4}
         className="w-14 shrink-0 rounded-full border border-line bg-surface px-3 py-2.5 text-center text-lg"
       />
-      <input
+      <input data-ui="field"
         type="text"
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -53,14 +53,14 @@ export default function CreateBoardForm() {
         disabled={busy}
         className="flex-1 min-w-0 rounded-full border border-line bg-surface px-4 py-2.5 text-sm"
       />
-      <button
+      <button data-ui="button" data-variant="primary"
         type="submit"
         disabled={busy || !name.trim()}
         className="shrink-0 rounded-full bg-ink text-bg font-display font-semibold text-sm px-5 py-2.5 hover:opacity-85 transition-opacity disabled:opacity-50"
       >
         {busy ? "Creating…" : "Create"}
       </button>
-      {error && <span className="text-xs text-danger">{error}</span>}
+      {error && <span data-ui="notice" data-tone="danger" className="text-xs text-danger">{error}</span>}
     </form>
   );
 }
