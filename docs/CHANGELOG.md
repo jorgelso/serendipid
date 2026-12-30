@@ -13,6 +13,7 @@ First public release under the Serendipid name.
 - Media and thumbnails are served through the web app, so browsers never contact the backend.
 - Creativity section: a Library of the creative posts with a page for each (what makes it work, how to get the look, evidence for every statement), search over single moments, a Looks page with the styles, moods and themes that come back across the Library, a mark for the posts you saved as references, project ideas made from one post or several combined, projects with notes and a moodboard, a filter by technique with links to saved tutorials that teach it, web research with checked sources for a post or a project, a weekly "Found for you", a list of what you seem to like that you confirm or correct, a monthly spending limit and a cost log. See [CREATIVITY.md](CREATIVITY.md). Style tab, and a Recommendations tab with movies, shows, anime, videos, Substacks, books and the rest.
 - Phone layout for the navigation bar.
+- Web styles: complete looks for the web app, chosen on its Settings page and kept per browser. Atlas, a pin board with a ruler of time, is finished; Catalogue, Screening Room and Periodical are being built. The earlier look, Bright Pulse, stays the default.
 
 ### Changed
 

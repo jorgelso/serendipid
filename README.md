@@ -16,6 +16,7 @@ There is no hosted service and no account to create. You run the backend, you br
 - **Study guides**: pick a board, a search result or a cluster and get a single distilled document (rendered as PDF) instead of rewatching dozens of reels.
 - **Creativity section**: for posts about photography, film, drawing and other crafts. It writes a record of what makes each post work, links works to the saved tutorials that teach their techniques, and proposes project ideas. Paid work only starts from a button that shows its price, under a monthly limit you set. See [docs/CREATIVITY.md](docs/CREATIVITY.md).
 - **Life and Style sections** (optional): two pages that show research kept in a folder outside the app. See [Life and Style](#life-and-style-optional) below.
+- **Web styles**: the web app has more than one complete look. Pick one on its Settings page.
 - **Imports from Instagram's data export**, with resumable bulk import, retry handling for posts Instagram refuses to serve, and manual upload as a last resort. A lost internet connection pauses the queue and nothing is dropped.
 - **Configurable taxonomy**: categories, languages and a few personal lists live in a JSON config file you can export and import (see [Configuration](docs/CONFIGURATION.md)).
 
