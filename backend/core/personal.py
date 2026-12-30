@@ -50,7 +50,9 @@ FEEDBACK_KINDS = {
     "tick": {"done", "skipped", "clear"},                       # target "<mark id>@<period>"
     "review": None,                                             # the check every two weeks, value is JSON
     "practice": {"try_next", "doing", "not_for_me", "clear"},   # target is a practice id
-    "mark": {"love", "not_me", "clear"},                        # target is a post, or "upload:<id>"
+    # target is a post, or "upload:<id>". love and not_me are about taste; not_reference says the post is
+    # not a clothing reference at all: it leaves the list, is not used, and says nothing about taste.
+    "mark": {"love", "not_me", "not_reference", "clear"},
     "piece": {"found", "skip", "clear"},                        # target is a piece of the buying list
     "answer": None,                                             # target is a question id, text in `note`
     "outfits_for": {"men", "women", "both"},                    # whose clothes the Style section makes outfits from
@@ -60,6 +62,7 @@ FEEDBACK_KINDS = {
 }
 _ID = re.compile(r"^[A-Za-z0-9_.:@-]{1,80}$")
 _SHEET = re.compile(r"^sheet_\d{1,3}\.jpg$")
+_PRODUCT_IMAGE = re.compile(r"^[A-Za-z0-9_-]{1,40}\.(jpg|jpeg|png|webp)$")
 _PHOTO = re.compile(r"^(saved_[A-Za-z0-9_-]{1,40}_\d{1,2}|web_\d{1,3})\.jpg$")
 _QUESTIONS_FILE = Path(__file__).with_name("personal_questions.json")
 _write_lock = threading.Lock()
@@ -309,6 +312,13 @@ def _site(url: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
 
+def _web_address(url) -> bool:
+    """True for an http or https address. The workspace's links are shown as
+    links, so nothing else (a script address, a file) may pass."""
+    parts = urlparse(url) if isinstance(url, str) else None
+    return bool(parts and parts.scheme in ("http", "https") and parts.netloc)
+
+
 def style_outfits(showable) -> dict:
     """The outfits made from the owner's taste, each with the pieces it is
     drawn from, the saved looks behind it, and real pictures when the
@@ -330,6 +340,10 @@ def style_outfits(showable) -> dict:
             continue
         shown.setdefault(photo.pop("outfit_id"), []).append({**photo, "translated": bool(photo["translated"]), "site": _site(photo["source_url"])})
     for outfit in outfits:
+        for piece in outfit["pieces"]:
+            # Where to buy the piece: shop searches the workspace wrote. Kept only when they are web addresses.
+            if isinstance(piece, dict) and "buy" in piece:
+                piece["buy"] = [link for link in piece["buy"] or [] if isinstance(link, dict) and _web_address(link.get("url")) and isinstance(link.get("store"), str)]
         outfit["sources"] = [{**source, "sheet": (sheets.get(source["shortcode"]) or [None])[0]} for source in outfit["sources"] if source["shortcode"] in allowed]
         outfit["photos"] = shown.get(outfit["id"], [])
     return {"outfits": outfits, "marks": _current("style", ("outfit",))["outfit"], "outfits_for": outfits_for(), "view": outfit_view()}
@@ -351,10 +365,43 @@ def outfit_photo_path(outfit_id: str, name: str, showable):
 
 
 def style_pieces() -> dict:
-    """The pieces of the buying list, in order, with what the owner said about each."""
+    """The pieces of the buying list, in order, with what the owner said about
+    each. When the workspace has them, a piece also carries what to look for,
+    `products` a research session found for it (a shop, a page, sometimes a
+    price and a picture kept in the workspace) and `links`, the shops' own
+    searches for it. The backend opens none of these addresses."""
     with _results() as conn:
-        pieces = _rows(conn, "SELECT id, n, title FROM wardrobe_piece ORDER BY n") if _has(conn, "wardrobe_piece") else []
-    return {"pieces": pieces, "found": _current("style", ("piece",))["piece"]}
+        if not _has(conn, "wardrobe_piece"):
+            return {"pieces": [], "found": {}}
+        what = "what" if "what" in {row["name"] for row in conn.execute("PRAGMA table_info(wardrobe_piece)")} else "NULL AS what"
+        pieces = _rows(conn, f"SELECT id, n, title, {what} FROM wardrobe_piece ORDER BY n")
+        products = _rows(conn, "SELECT piece_id, store, title, url, price, image, second_hand, opened, note FROM wardrobe_product ORDER BY piece_id, n") if _has(conn, "wardrobe_product") else []
+        links = _rows(conn, "SELECT piece_id, store, url FROM wardrobe_link ORDER BY piece_id, n") if _has(conn, "wardrobe_link") else []
+    by_id = {piece["id"]: {**piece, "products": [], "links": []} for piece in pieces}
+    for product in products:
+        piece = by_id.get(product.pop("piece_id"))
+        if piece and _web_address(product["url"]):
+            piece["products"].append({**product, "second_hand": bool(product["second_hand"]), "opened": bool(product["opened"]), "site": _site(product["url"])})
+    for link in links:
+        piece = by_id.get(link.pop("piece_id"))
+        if piece and _web_address(link["url"]):
+            piece["links"].append(link)
+    return {"pieces": list(by_id.values()), "found": _current("style", ("piece",))["piece"]}
+
+
+def piece_image_path(piece_id: str, name: str):
+    """The file of one product picture of a buying-list piece, or None. Only
+    pictures the workspace lists are served."""
+    if not _ID.match(piece_id) or not _PRODUCT_IMAGE.match(name):
+        return None
+    with _results() as conn:
+        if not _has(conn, "wardrobe_product"):
+            return None
+        row = conn.execute("SELECT 1 FROM wardrobe_product WHERE piece_id = ? AND image = ?", (piece_id, name)).fetchone()
+    if not row:
+        return None
+    path = _dir() / "style" / "wardrobe" / "images" / piece_id / name
+    return path if path.is_file() else None
 
 
 def frame_path(shortcode: str, name: str, showable):

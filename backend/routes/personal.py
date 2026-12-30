@@ -96,6 +96,16 @@ def get_style_pieces(token: str = Depends(verify_token)):
     return {"success": True, **personal.style_pieces()}
 
 
+@router.get("/personal/style/pieces/{piece_id}/images/{name}", include_in_schema=False)
+def get_piece_image(piece_id: str, name: str, token: str = Depends(verify_token)):
+    _ready()
+    path = personal.piece_image_path(piece_id, name)
+    if not path:
+        raise HTTPException(status_code=404, detail="Not found")
+    kinds = {".png": "image/png", ".webp": "image/webp"}
+    return FileResponse(str(path), media_type=kinds.get(path.suffix.lower(), "image/jpeg"))
+
+
 @router.get("/personal/style/frames/{shortcode}/{name}", include_in_schema=False)
 def get_style_frame(shortcode: str, name: str, token: str = Depends(verify_token)):
     _ready()

@@ -194,6 +194,9 @@ def test_answers_and_choices_come_back_with_what_they_belong_to(client, auth, wo
     assert style["S1"]["answer"] is None and style["S1"]["recorded"] == "a size medium"
     assert client.get("/personal/life/practices", headers=auth).json()["choices"]["p1"]["value"] == "try_next"
     assert client.get("/personal/style/references", headers=auth).json()["marks"]["coat"]["value"] == "love"
+    # A post can also be taken out of the references without saying anything about taste.
+    client.post("/personal/feedback", headers=auth, json={"section": "style", "kind": "mark", "target": "coat", "value": "not_reference"})
+    assert client.get("/personal/style/references", headers=auth).json()["marks"]["coat"]["value"] == "not_reference"
 
 
 def test_the_general_questions_come_with_the_app_and_name_nobody(client, auth, workspace):
@@ -231,7 +234,9 @@ def test_outfits_follow_the_saved_choice_and_hide_what_may_not_be_shown(client, 
 def test_the_buying_list_and_the_second_look_are_served(client, auth, workspace):
     client.post("/personal/feedback", headers=auth, json={"section": "style", "kind": "piece", "target": "grey-trousers", "value": "found"})
     pieces = client.get("/personal/style/pieces", headers=auth).json()
-    assert pieces["pieces"] == [{"id": "grey-trousers", "n": 1, "title": "Grey trousers"}] and pieces["found"]["grey-trousers"]["value"] == "found"
+    # A workspace made before products existed still works: the piece simply has none.
+    assert pieces["pieces"] == [{"id": "grey-trousers", "n": 1, "title": "Grey trousers", "what": None, "products": [], "links": []}]
+    assert pieces["found"]["grey-trousers"]["value"] == "found"
     claim = client.get("/personal/life/claims", headers=auth).json()["claims"][0]
     assert claim["verdict"] == "supported" and claim["second"]["verdict"] == "mostly_supported" and claim["second"]["judged"] is True
     # Whether the thing is worth doing comes with it, with the sources read for the practice itself.
@@ -290,6 +295,45 @@ def test_the_app_database_is_never_written(client, auth, workspace, db):
     client.post("/personal/feedback", headers=auth, json={"section": "style", "kind": "note", "note": "more brown"})
     client.post("/personal/uploads", headers=auth, files={"files": ("a.jpg", picture(), "image/jpeg")})
     assert db._conn.execute("SELECT total_changes()").fetchone()[0] == before
+
+
+def test_the_buying_list_carries_products_pictures_and_shop_links(client, auth, workspace):
+    conn = sqlite3.connect(workspace / "data" / "pi.db")
+    conn.executescript("""
+        DROP TABLE wardrobe_piece;
+        CREATE TABLE wardrobe_piece (id TEXT, n INT, title TEXT, what TEXT);
+        CREATE TABLE wardrobe_product (piece_id TEXT, n INT, store TEXT, title TEXT, url TEXT, price TEXT, image TEXT, second_hand INT, opened INT, note TEXT);
+        CREATE TABLE wardrobe_link (piece_id TEXT, n INT, store TEXT, url TEXT);
+        INSERT INTO wardrobe_piece VALUES ('grey-trousers', 1, 'Grey trousers', 'High rise.');
+        INSERT INTO wardrobe_product VALUES ('grey-trousers', 1, 'A shop', 'Wool trousers', 'https://www.example.org/p/1', '900', '1.jpg', 0, 1, 'Pleated.');
+        INSERT INTO wardrobe_product VALUES ('grey-trousers', 2, 'A shop', 'Bad link', 'javascript:alert(1)', NULL, NULL, 1, 0, NULL);
+        INSERT INTO wardrobe_link VALUES ('grey-trousers', 1, 'A shop', 'https://www.example.org/search?q=grey');
+        INSERT INTO wardrobe_link VALUES ('grey-trousers', 2, 'A file', 'file:///etc/passwd');
+    """)
+    pieces = json.dumps([{"slot": "outer", "item": "long coat", "colour": "navy", "hex": "#1f2a44", "plan": None,
+                          "buy": [{"store": "A shop", "url": "https://www.example.org/search?q=coat"}, {"store": "No", "url": "javascript:alert(1)"}]}])
+    conn.execute("UPDATE outfit SET pieces = ? WHERE id = 'm-01'", (pieces,))
+    conn.commit()
+    conn.close()
+    images = workspace / "style" / "wardrobe" / "images" / "grey-trousers"
+    images.mkdir(parents=True)
+    for name in ("1.jpg", "2.jpg"):          # 2.jpg is on disk but not listed
+        (images / name).write_bytes(picture())
+
+    piece = client.get("/personal/style/pieces", headers=auth).json()["pieces"][0]
+    assert piece["what"] == "High rise."
+    # Only web addresses are passed on as links.
+    assert [(p["title"], p["site"], p["image"], p["opened"], p["second_hand"]) for p in piece["products"]] == [("Wool trousers", "example.org", "1.jpg", True, False)]
+    assert piece["links"] == [{"store": "A shop", "url": "https://www.example.org/search?q=grey"}]
+    base = "/personal/style/pieces/grey-trousers/images/"
+    assert client.get(base + "1.jpg", headers=auth).headers["content-type"] == "image/jpeg"
+    for name in ("2.jpg", "..%2F1.jpg", "1.txt"):
+        assert client.get(base + name, headers=auth).status_code == 404
+    assert client.get("/personal/style/pieces/nobody/images/1.jpg", headers=auth).status_code == 404
+    assert client.get(base + "1.jpg").status_code in (401, 403)
+    # An outfit's piece says where to buy it, again with web addresses only.
+    outfit = client.get("/personal/style/outfits", headers=auth).json()["outfits"][0]
+    assert outfit["pieces"][0]["buy"] == [{"store": "A shop", "url": "https://www.example.org/search?q=coat"}]
 
 
 def test_outfit_photos_are_listed_and_served_only_when_they_may_be_shown(client, auth, workspace):
