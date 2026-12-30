@@ -32,13 +32,13 @@ jobs:
         run: pip install -r requirements.txt pytest
 
       - name: Compile
-        run: python -m compileall -q api.py main.py start.py reset.py core analyzers instagram scripts utils
+        run: python -m compileall -q api.py api_common.py main.py start.py reset.py routes core analyzers instagram scripts utils tests
 
       - name: Validate default config
         run: python scripts/config.py validate core/default_config.json
 
       - name: Tests
-        run: pytest -q tests/test_access_token.py
+        run: pytest -q tests
 
   web:
     name: Web
