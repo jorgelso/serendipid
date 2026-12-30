@@ -1,0 +1,121 @@
+/* The Atlas web style. Every selector starts with [data-style="atlas"].
+   Classes of this skin's own components are prefixed "atl-". See ../README.md.
+
+   atlas.css   the drawing itself: the top line, the plates, the ledger, the
+               ruler, threads, a save, the library, a record, a project.
+   ground.css  what stands under it: the page, the two grounds, the browser
+               defaults the drawing counts on, and the app's own additions.
+   base.css    every other page, through the shared data-ui hooks.
+   posts.css   a post in a list on those pages.
+   post.css, record.css, library.css, project.css: what each of those pages adds.
+
+   Two grounds. The board is dark and is for looking: prints lie on it. The
+   sheet is pale and is for reading and work. Red is thread (what belongs
+   together, and the thing chosen), yellow is only the cursor. */
+
+@import "./base.css";
+@import "./posts.css";
+@import "./atlas.css";
+@import "./ground.css";
+@import "./post.css";
+@import "./record.css";
+@import "./library.css";
+@import "./project.css";
+
+[data-style="atlas"][data-style] {
+  --atl-board: #161616;
+  --atl-pit: #0c0c0c;
+  --atl-pale: #b9bcb6;
+  --atl-pale-2: #c9ccc6;
+  --atl-ink: #131313;
+  --atl-ink-2: #3a3c39;
+  --atl-chalk: #dcded8;
+  --atl-dust: #92958f;
+  --atl-hair: rgba(185, 188, 182, 0.26);
+  --atl-hair-ink: rgba(19, 19, 19, 0.2);
+  --atl-thread: #c2362b;
+  --atl-cursor: #f1c40f;
+  --atl-top: 44px;
+  --atl-ledger: 360px;
+  --atl-weave:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px);
+
+  --atl-g: var(--font-atl-display), "Arial Narrow", Arial, sans-serif;
+  --atl-m: var(--font-atl-text), ui-monospace, Menlo, monospace;
+  --atl-n: var(--font-atl-numeral), "Arial Narrow", Impact, sans-serif;
+  --atl-q: var(--font-atl-quote), Georgia, serif;
+  --skin-display: var(--font-atl-display);
+  --skin-body: var(--font-atl-display);
+  --skin-hand: var(--font-atl-text);
+
+  /* The board. */
+  --atl-focus: var(--atl-cursor);
+  --atl-mark: #ef7466;
+  --color-bg: #161616;
+  --color-surface: #1d1e1d;
+  --color-surface-2: #272927;
+  --color-ink: #dcded8;
+  --color-ink-muted: #a9aca6;
+  --color-line: #41443f;
+  --paper-bg: #b9bcb6;
+  --color-coral: #c2362b;
+  --color-coral-soft: #3a1c19;
+  --color-coral-ink: #f08476;
+  --color-yellow: #f1c40f;
+  --color-yellow-soft: #342d10;
+  --color-yellow-ink: #e8c95a;
+  --color-teal: #5f8f88;
+  --color-teal-soft: #1d2e2b;
+  --color-teal-ink: #92bfb7;
+  --color-lavender: #857ca6;
+  --color-lavender-soft: #292637;
+  --color-lavender-ink: #b8b0d6;
+  --color-mint: #7f9a66;
+  --color-mint-soft: #252e1d;
+  --color-mint-ink: #afc797;
+  --color-rose: #b06a78;
+  --color-rose-soft: #35232a;
+  --color-rose-ink: #dea4af;
+  --color-sky: #6688a8;
+  --color-sky-soft: #1f2a35;
+  --color-sky-ink: #9dbcd8;
+  --color-danger: #f08476;
+  --color-danger-soft: #3a1c19;
+  --viz-neutral: #7d807a;
+}
+
+/* The sheet, and everything that is written on paper wherever it opens. */
+[data-style="atlas"] :is([data-atl-ground="sheet"] > .atl-ground, .atl-paper, .atl-record > div > div + div, [data-ui="modal"], [data-ui="menu"], [data-ui="toolbar"]) {
+  --atl-focus: var(--atl-ink);
+  --atl-mark: #8c1f15;
+  --color-bg: #c9cbc4;
+  --color-surface: #d5d7d0;
+  --color-surface-2: #b9bcb6;
+  --color-ink: #131313;
+  --color-ink-muted: #3a3c39;
+  --color-line: #969991;
+  --paper-bg: #d5d7d0;
+  --color-coral-soft: #dcb9b2;
+  --color-coral-ink: #821b12;
+  --color-yellow-soft: #ead58a;
+  --color-yellow-ink: #4d3c00;
+  --color-teal: #3f7068;
+  --color-teal-soft: #abc6bf;
+  --color-teal-ink: #14443c;
+  --color-lavender: #655a8c;
+  --color-lavender-soft: #c4bed6;
+  --color-lavender-ink: #3a2f63;
+  --color-mint: #5c7843;
+  --color-mint-soft: #bccaa8;
+  --color-mint-ink: #2b4215;
+  --color-rose: #964c5b;
+  --color-rose-soft: #dcbcc2;
+  --color-rose-ink: #6b2333;
+  --color-sky: #45698a;
+  --color-sky-soft: #b4c5d5;
+  --color-sky-ink: #1b3f5f;
+  --color-danger: #821b12;
+  --color-danger-soft: #dcb9b2;
+  color: var(--color-ink);
+}

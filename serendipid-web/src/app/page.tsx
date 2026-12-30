@@ -4,6 +4,7 @@ import { sortPostsByRecency, toDisplayPost } from "@/lib/posts";
 import type { ClientPost } from "@/types/domain";
 import InfiniteFeed from "@/components/InfiniteFeed";
 import RecommendationsRail from "@/components/RecommendationsRail";
+import { skinView } from "@/skins/server";
 
 const PAGE_SIZE = 24;
 
@@ -34,14 +35,18 @@ export default async function HomePage() {
       err instanceof SerendipidApiError ? err.message : "Something went wrong loading your feed.";
   }
 
+  // A web style may draw Home its own way (src/skins).
+  const View = await skinView("Home");
+  if (View) return <View feed={feed} errorMessage={errorMessage} pageSize={PAGE_SIZE} />;
+
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
+    <div data-ui="page" className="mx-auto max-w-6xl px-5 py-8">
       <div className="mb-6">
-        <h1 className="font-display font-semibold text-3xl">Your feed</h1>
+        <h1 data-ui="page-title" className="font-display font-semibold text-3xl">Your feed</h1>
       </div>
 
       {errorMessage && (
-        <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+        <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
           {errorMessage}
         </div>
       )}

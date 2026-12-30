@@ -5,6 +5,7 @@ import { fetchCreativePost, fetchCreativeResearch, fetchCreativeStatus, Serendip
 import { getPostByShortcode } from "@/lib/cache";
 import { loadLibraryNames, type PostNames } from "@/lib/postNames";
 import { toDisplayPost } from "@/lib/posts";
+import { skinView } from "@/skins/server";
 import type { CreativePost, CreativeResearchList, CreativeStatus, Post } from "@/types/domain";
 
 function parseJump(t: unknown, slide: unknown): MediaJump | undefined {
@@ -31,19 +32,21 @@ export default async function CreativePostPage(props: PageProps<"/creativity/[sh
   } catch (err) {
     if (!(err instanceof SerendipidApiError)) throw err;
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">{err.message}</div>
+      <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">{err.message}</div>
     );
   }
 
   const [post, creative, status, research, names] = loaded;
-  return (
-    <CreativeReel
-      post={toDisplayPost(post!)}
-      creative={creative}
-      initialJump={parseJump(t, slide)}
-      lookUsd={status.look_usd}
-      names={names}
-      research={research}
-    />
-  );
+  const record = {
+    post: toDisplayPost(post!),
+    creative,
+    initialJump: parseJump(t, slide),
+    lookUsd: status.look_usd,
+    names,
+    research,
+  };
+  // A web style may draw the record its own way (src/skins).
+  const View = await skinView("Record");
+  if (View) return <View {...record} />;
+  return <CreativeReel {...record} />;
 }

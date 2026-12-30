@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Fredoka, Kalam, Nunito } from "next/font/google";
 import "./globals.css";
-import NavBar from "@/components/NavBar";
+import { skinFontVars } from "@/skins/fonts";
+import PlainShell from "@/skins/PlainShell";
+import { getWebStyle, loadSkin } from "@/skins/server";
+import { WebStyleProvider } from "@/skins/WebStyleContext";
 
 const fredoka = Fredoka({
   variable: "--font-fredoka",
@@ -28,12 +31,24 @@ export const metadata: Metadata = {
   description: "Everything you've saved on Instagram, turned into a feed worth scrolling.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // The web style chosen on /settings (src/skins). Its skin draws the
+  // navigation; `pulse` has no skin and keeps the nav bar.
+  const style = await getWebStyle();
+  const Shell = (await loadSkin(style))?.Shell ?? PlainShell;
   return (
-    <html lang="en" className={`${fredoka.variable} ${nunito.variable} ${kalam.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      data-style={style}
+      // A skin has one fixed look, so the dark block in globals.css is
+      // switched off for it. `pulse` still follows the system.
+      data-theme={style === "pulse" ? undefined : "light"}
+      className={`${fredoka.variable} ${nunito.variable} ${kalam.variable} ${skinFontVars} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col bg-bg text-ink">
-        <NavBar />
-        <main className="flex-1">{children}</main>
+        <WebStyleProvider style={style}>
+          <Shell>{children}</Shell>
+        </WebStyleProvider>
       </body>
     </html>
   );

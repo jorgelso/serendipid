@@ -8,6 +8,7 @@ import PostDetail from "@/components/PostDetail";
 import CreativityPanel from "@/components/CreativityPanel";
 import PostCard from "@/components/PostCard";
 import MasonryGrid from "@/components/MasonryGrid";
+import { skinView } from "@/skins/server";
 
 interface PageData {
   post: ClientPost;
@@ -48,10 +49,14 @@ export default async function PostPage(props: PageProps<"/post/[shortcode]">) {
     notFound();
   }
 
+  // A web style may draw the post its own way (src/skins).
+  const View = data ? await skinView("Post") : undefined;
+  if (View && data) return <View post={data.post} related={data.related} />;
+
   return (
-    <div className="mx-auto max-w-4xl px-5 py-8">
+    <div data-ui="page" className="mx-auto max-w-4xl px-5 py-8">
       {errorMessage && (
-        <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+        <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
           {errorMessage}
         </div>
       )}
@@ -62,8 +67,8 @@ export default async function PostPage(props: PageProps<"/post/[shortcode]">) {
           <CreativityPanel shortcode={data.post.shortcode} />
 
           {data.related.length > 0 && (
-            <section className="mt-10">
-              <h2 className="font-display font-semibold text-lg mb-4">Related</h2>
+            <section data-ui="section" className="mt-10">
+              <h2 data-ui="heading" className="font-display font-semibold text-lg mb-4">Related</h2>
               <MasonryGrid>
                 {data.related.map((post) => (
                   <PostCard key={post.shortcode} post={post} />

@@ -1,0 +1,199 @@
+/* The base coat: the shared hooks of every page, set as a magazine sets them.
+   No fills, no pills, no shadows: rules, white space and three voices. The
+   reading face carries text, the display face titles, and the note face
+   everything that works: fields, buttons, filters, facts. */
+[data-style="periodical"] * { border-radius: 0; box-shadow: none; }
+[data-style="periodical"] body { background: var(--color-bg); color: var(--color-ink); font: 400 18px/1.42 var(--per-read); font-synthesis: none; text-rendering: optimizeLegibility; overflow-wrap: break-word; }
+[data-style="periodical"] ::selection { background: var(--color-ink); color: var(--color-bg); }
+[data-style="periodical"] { scroll-padding-top: calc(var(--per-rh) + 12px); scrollbar-color: var(--color-ink-muted) transparent; }
+[data-style="periodical"] :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+[data-style="periodical"] .font-display { font-variant-numeric: lining-nums; letter-spacing: -.008em; }
+[data-style="periodical"] :is(.font-bold, .font-semibold, .font-medium).font-display { font-weight: 400; }
+[data-style="periodical"] :is(.font-bold, strong, b) { font-weight: 700; }
+[data-style="periodical"] code { overflow-wrap: anywhere; }
+[data-style="periodical"] details table { display: block; overflow-x: auto; }
+[data-style="periodical"] a.font-mono { display: inline-block; font-family: var(--per-note); line-height: 24px; }
+/* Nothing is set smaller than 12 px. */
+[data-style="periodical"] :is(.text-\[10px\], .text-\[11px\], .text-xs) { font-family: var(--per-note); font-size: 13px; line-height: 1.4; }
+[data-style="periodical"] .text-\[13px\] { font-size: 16px; }
+[data-style="periodical"] .uppercase { text-transform: none; letter-spacing: 0; }
+[data-style="periodical"] .tracking-wide { letter-spacing: 0; }
+[data-style="periodical"] .backdrop-blur-md, [data-style="periodical"] .backdrop-blur-sm { backdrop-filter: none; }
+
+/* The page: the full width of the sheet, not a column in the middle of it. */
+[data-style="periodical"] [data-ui="page"] { width: 100%; max-width: none; margin: 0; padding: 20px var(--per-m) 56px; }
+[data-style="periodical"] [data-ui="page"] [data-ui="page"] { padding: 0; }
+[data-style="periodical"] :is([data-ui="page-title"], [data-ui="section-title"]) { font: 400 clamp(3rem, 1.4rem + 5vw, 6.4rem)/.98 var(--per-display); font-variant-numeric: lining-nums; letter-spacing: -.022em; }
+[data-style="periodical"] [data-ui="page-intro"] { max-width: 46em; margin-top: 8px; color: var(--color-ink-muted); font: 400 18px/1.36 var(--per-read); text-wrap: pretty; }
+[data-style="periodical"] [data-ui="heading"] { font: 400 clamp(1.7rem, 1.2rem + 1.2vw, 2.4rem)/1.06 var(--per-display); font-variant-numeric: lining-nums; letter-spacing: -.012em; color: var(--color-ink); text-wrap: balance; }
+[data-style="periodical"] h3[data-ui="heading"] { font-size: 1.6rem; }
+[data-style="periodical"] h4[data-ui="heading"] { font: 700 15px/1.3 var(--per-note); letter-spacing: 0; }
+[data-style="periodical"] :is([data-ui="section"], [data-ui="panel"]).border { border-width: 1px 0 0; border-color: var(--color-ink); }
+[data-style="periodical"] :is([data-ui="section"], [data-ui="panel"]).bg-surface { background: transparent; }
+[data-style="periodical"] :is([data-ui="section"], [data-ui="panel"]):is(.p-4, .p-5) { padding: 12px 0 18px; }
+[data-style="periodical"] :is([data-ui="section"], [data-ui="panel"]):is(.px-4, .px-5) { padding-left: 0; padding-right: 0; }
+[data-style="periodical"] a.text-coral-ink { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* Messages: a rule and the words. */
+[data-style="periodical"] [data-ui="notice"] { padding: 9px 0 10px; border: 0; border-top: 3px solid var(--color-ink); background: transparent; color: var(--color-ink); font: 400 15px/1.45 var(--per-note); text-align: left; }
+[data-style="periodical"] [data-ui="notice"] :is(p, .font-hand) { color: inherit; font: inherit; }
+[data-style="periodical"] [data-ui="notice"][data-tone="danger"] { border-color: var(--color-danger); color: var(--color-danger); }
+[data-style="periodical"] [data-ui="notice"][data-tone="empty"] { max-width: 34em; padding-top: 12px; border-top-width: 1px; font: italic 400 22px/1.32 var(--per-read); color: var(--color-ink-muted); }
+[data-style="periodical"] [data-ui="notice"]:is(.text-xs) { padding: 0; border: 0; font-size: 14px; }
+
+/* Buttons: a one-pixel box that inverts. A quiet one is an underlined word. */
+[data-style="periodical"] [data-ui="button"] { min-height: 32px; padding: 7px 14px; border: 1px solid var(--color-ink); background: transparent; color: var(--color-ink); font: 400 14px/1.2 var(--per-note); letter-spacing: 0; opacity: 1; cursor: pointer; transition: none; }
+[data-style="periodical"] [data-ui="button"][data-variant="primary"],
+[data-style="periodical"] [data-ui="button"][aria-pressed="true"] { background: var(--color-ink); color: var(--color-bg); font-weight: 700; }
+[data-style="periodical"] [data-ui="button"]:is([data-variant="secondary"], [data-variant="icon"], [data-variant="danger"]):not(:disabled, [aria-pressed="true"]):hover { background: var(--color-ink); color: var(--color-bg); }
+[data-style="periodical"] [data-ui="button"][data-variant="primary"]:not(:disabled):hover { background: transparent; color: var(--color-ink); }
+[data-style="periodical"] [data-ui="button"][data-variant="danger"] { border-color: var(--color-danger); color: var(--color-danger); }
+[data-style="periodical"] [data-ui="button"][data-variant="danger"]:not(:disabled):hover { background: var(--color-danger); color: var(--color-bg); }
+[data-style="periodical"] [data-ui="button"][data-variant="quiet"] { min-height: 26px; padding: 4px 0; border: 0; background: transparent; color: var(--color-ink); text-align: inherit; text-decoration: underline; text-decoration-color: var(--color-ink-muted); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+[data-style="periodical"] [data-ui="button"][data-variant="quiet"]:not(:disabled):hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+[data-style="periodical"] [data-ui="button"]:disabled { border-color: var(--color-ink-muted); color: var(--color-ink-muted); cursor: default; }
+[data-style="periodical"] [data-ui="button"][data-variant="primary"]:disabled { background: transparent; font-weight: 400; }
+[data-style="periodical"] label[data-ui="button"] { border-style: dashed; padding: 20px 16px; font-size: 15px; }
+
+[data-style="periodical"] [data-ui="button"].w-5 { width: 24px; height: 24px; min-height: 24px; padding: 0; }
+
+/* Fields: a line to write on; a list keeps its box. */
+[data-style="periodical"] [data-ui="field"] { min-height: 36px; padding: 5px 2px; border: 0; border-bottom: 1px solid var(--color-ink); background: transparent; color: var(--color-ink); font: 400 16px/1.35 var(--per-note); outline: none; }
+[data-style="periodical"] [data-ui="field"]::placeholder { color: var(--color-ink-muted); opacity: 1; }
+[data-style="periodical"] [data-ui="field"]:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+[data-style="periodical"] textarea[data-ui="field"] { padding: 8px 10px; border: 1px solid var(--color-ink); font: 400 18px/1.45 var(--per-read); }
+[data-style="periodical"] select[data-ui="field"] { padding: 5px 8px; border: 1px solid var(--color-ink); font-size: 14px; }
+[data-style="periodical"] select[data-ui="field"] option { background: var(--color-bg); color: var(--color-ink); }
+[data-style="periodical"] [data-ui="check"] { width: 17px; height: 17px; accent-color: var(--color-ink); }
+[data-style="periodical"] [data-ui="label"] { font: 700 14px/1.35 var(--per-note); color: var(--color-ink); }
+[data-style="periodical"] label[data-ui="label"]:has([data-ui="check"]) { font-weight: 400; }
+
+/* Tabs and filters: words on a line. The one in force is inverted. */
+[data-style="periodical"] [data-ui="tabs"] { gap: 0 22px; margin: 10px 0 22px; border: 0; border-top: 3px solid var(--color-ink); border-bottom: 1px solid var(--color-ink); scrollbar-width: none; }
+[data-style="periodical"] [data-ui="tab"] { margin: 0; padding: 10px 0; border: 0; color: var(--color-ink); font: 400 15px/1.2 var(--per-note); }
+[data-style="periodical"] [data-ui="tab"]:hover { text-decoration: underline; text-underline-offset: 4px; }
+[data-style="periodical"] [data-ui="tab"]:is([aria-current="page"], [data-active="true"]) { font-weight: 700; box-shadow: inset 0 -4px 0 var(--color-ink); text-decoration: none; }
+[data-style="periodical"] [data-ui="filters"] { border: 0; background: transparent; }
+[data-style="periodical"] [data-ui="filters"]:has(> [data-ui="filter"]) { gap: 2px 4px; padding: 0; }
+[data-style="periodical"] [data-ui="filter"] { width: auto; height: auto; min-width: 28px; min-height: 28px; padding: 6px 8px; border: 0; background: transparent !important; color: var(--color-ink) !important; font: 400 14px/1.2 var(--per-note); text-align: center; }
+[data-style="periodical"] [data-ui="filter"]:hover { text-decoration: underline; text-underline-offset: 4px; }
+[data-style="periodical"] [data-ui="filter"]:is([aria-pressed="true"], [data-active="true"], [aria-current="true"]) { background: var(--color-ink) !important; color: var(--color-bg) !important; font-weight: 700; text-decoration: none; }
+[data-style="periodical"] [data-ui="filter"] [data-ui="chip"] { margin-left: 5px; color: inherit !important; font: 400 16px/1 var(--per-fig); font-variant-numeric: lining-nums; }
+
+/* A chip is a word among words. */
+[data-style="periodical"] [data-ui="chip"] { display: inline; padding: 0; border: 0; background: transparent !important; color: var(--color-ink-muted) !important; font: 400 13px/1.45 var(--per-note); letter-spacing: 0; text-transform: none; white-space: normal; opacity: 1; }
+[data-style="periodical"] [data-ui="chip"][data-kind="status"] { color: var(--color-ink) !important; font-weight: 700; }
+[data-style="periodical"] a[data-ui="chip"] { text-decoration: underline; text-decoration-color: var(--color-ink-muted); text-underline-offset: 3px; }
+[data-style="periodical"] a[data-ui="chip"]:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+/* A run of tags is one sentence with commas. */
+[data-style="periodical"] .inline-flex:has(> [data-ui="chip"]) { display: inline; }
+[data-style="periodical"] .inline-flex > [data-ui="chip"]:not(:last-child)::after { content: ", "; }
+[data-style="periodical"] [data-ui="post-tags"] { display: block; }
+[data-style="periodical"] [data-ui="post-tags"] > :not(:last-child)::after { content: ". "; }
+
+/* Signs. An emoji has no place in a line of type: its word is beside it, or is
+   set here where the picture was all there was. The owner's own icon stays. */
+[data-style="periodical"] :is([data-glyph="edit"], [data-glyph="trash"], [data-glyph="star"], [data-glyph="globe"], [data-glyph="film"], [data-glyph="mic"], [data-glyph="liked"], [data-glyph="loved"], [data-glyph="pin"], [data-glyph="warning"], [data-glyph="upload"], [data-glyph="box"], [data-glyph="spark"], [data-glyph="forward"], [data-glyph="bookmark"], [data-glyph="refresh"], [data-glyph="reset"]) { display: none; }
+[data-style="periodical"] :is(button.rounded-full > [data-glyph="trash"], button > :is([data-glyph="trash"], [data-glyph="edit"]):not([aria-hidden]), [data-kind="score"] > [data-glyph], button[aria-label$="should revisit"] > [data-glyph]) { display: inline; font-size: 0; }
+[data-style="periodical"] [data-glyph]::after { font: 400 13px/1.3 var(--per-note); }
+[data-style="periodical"] button[aria-label="Delete post"].rounded-full > [data-glyph="trash"]::after { content: "Delete"; }
+[data-style="periodical"] button > [data-glyph="trash"]:not([aria-hidden])::after { content: "Delete"; }
+[data-style="periodical"] button > [data-glyph="edit"]:not([aria-hidden])::after { content: "Rename"; }
+[data-style="periodical"] [data-kind="score"] > [data-glyph="star"]::after { content: "Importance not set"; }
+[data-style="periodical"] [data-kind="score"] > [data-glyph="star"][aria-hidden]::after { content: "Importance "; }
+[data-style="periodical"] [data-kind="score"] > [data-glyph="edit"]::after { content: "(yours)"; }
+[data-style="periodical"] button:has(> [data-glyph="trash"]:only-child) { width: auto; }
+[data-style="periodical"] button[aria-label="Delete post"].rounded-full { width: auto; height: auto; min-height: 26px; border: 0; padding: 4px 0; background: transparent; color: var(--color-ink-muted); font-weight: 400; }
+[data-style="periodical"] button[aria-label="Delete post"].rounded-full:hover { background: transparent; color: var(--color-danger); text-decoration: underline; }
+
+/* Tables, rows, figures */
+[data-style="periodical"] :is(li, div)[data-ui="row"]:is(.border, .rounded-2xl) { padding: 12px 0 14px; border-width: 1px 0 0; border-color: var(--color-ink); background: transparent; }
+[data-style="periodical"] [data-ui="table-frame"] { border-width: 1px 0; border-color: var(--color-ink); background: transparent; }
+[data-style="periodical"] [data-ui="table-frame"] :is(thead, th) { background: transparent; }
+[data-style="periodical"] table[data-ui="table"] { font: 400 15px/1.35 var(--per-note); }
+[data-style="periodical"] table[data-ui="table"] th { padding: 8px 14px 6px 0; border-bottom: 1px solid var(--color-ink); font-weight: 700; }
+[data-style="periodical"] table[data-ui="table"] td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--color-line); }
+[data-style="periodical"] [data-ui="stat"] dd { font: 400 26px/1.1 var(--per-fig); font-variant-numeric: lining-nums; }
+[data-style="periodical"] [data-ui="stat"] dt { font: 400 14px/1.3 var(--per-note); }
+[data-style="periodical"] .tabular-nums { font-variant-numeric: lining-nums tabular-nums; }
+[data-style="periodical"] [data-ui="meter"] { height: 22px; background: transparent; overflow: visible; }
+[data-style="periodical"] [data-ui="meter-fill"] { justify-content: flex-start; padding: 0; background: transparent !important; border-bottom: 5px solid var(--color-coral-ink); }
+[data-style="periodical"] [data-ui="meter-fill"] span { color: var(--color-ink) !important; font: 400 17px/1 var(--per-fig); font-variant-numeric: lining-nums; }
+[data-style="periodical"] [data-ui="stat"]:has([data-ui="meter"]) > span { overflow: visible; font: 400 15px/1.25 var(--per-note); text-align: left; white-space: normal; }
+[data-style="periodical"] [data-ui="progress"] { border: 1px solid var(--color-ink); background: transparent; }
+[data-style="periodical"] [data-ui="log"] { border: 1px solid var(--color-ink); background: var(--color-surface); color: var(--color-ink); font-size: 13px; }
+[data-style="periodical"] [data-ui="corkboard"] [data-ui="swatch"] { border: 0; background: transparent !important; font: 700 16px/1 var(--per-display); }
+
+[data-style="periodical"] [data-ui="tile"]:is(.px-4, .p-4) { padding-inline: 0; }
+[data-style="periodical"] [data-ui="tile"] > :is(.p-3, .p-4, .px-3, .px-4) { padding-inline: 0; }
+
+/* Pictures: a keyline, and the words beside or below, never on them. */
+[data-style="periodical"] img[data-ui="thumb"],
+[data-style="periodical"] [data-ui="thumb"] > img { border: 1px solid var(--per-key); }
+[data-style="periodical"] [data-ui="media"] { background: transparent; }
+[data-style="periodical"] [data-ui="media"] > .bg-ink { background: transparent; justify-content: flex-start; }
+[data-style="periodical"] [data-ui="media"] :is(video, img) { border: 1px solid var(--per-key); background: #000; }
+[data-style="periodical"] [data-ui="media-controls"] { justify-content: flex-start; gap: 12px; }
+[data-style="periodical"] [data-ui="media-controls"] [data-ui="button"][data-variant="icon"] { min-width: 92px; }
+[data-style="periodical"] [data-ui="media-controls"] [data-variant="icon"] > [data-glyph="caret"] { font-size: 0; }
+[data-style="periodical"] [data-ui="media-controls"] [aria-label="Previous"] > [data-glyph="caret"]::after { content: "Previous"; }
+[data-style="periodical"] [data-ui="media-controls"] [aria-label="Next"] > [data-glyph="caret"]::after { content: "Next"; }
+[data-style="periodical"] [data-ui="media-controls"] [data-kind="count"] { font: 400 22px/1 var(--per-fig); font-variant-numeric: lining-nums; color: var(--color-ink) !important; }
+
+/* Dialogs and menus: a sheet with a heavy head rule. */
+[data-style="periodical"] [data-ui="modal-backdrop"] { background: rgba(20, 13, 9, .72); }
+[data-style="periodical"] [data-ui="modal"] { padding: 18px 22px 22px; border: 0; border-top: 6px solid var(--color-ink); background: var(--color-bg); color: var(--color-ink); }
+[data-style="periodical"] [data-ui="modal"] [aria-label="Close"] { width: auto; height: auto; margin: 0; }
+[data-style="periodical"] [data-ui="modal"] [aria-label="Close"] > [data-glyph="close"] { font-size: 0; }
+[data-style="periodical"] [data-ui="modal"] [aria-label="Close"] > [data-glyph="close"]::after { content: "Close"; font-size: 14px; }
+[data-style="periodical"] [data-ui="menu"] { border: 1px solid var(--color-ink); background: var(--color-bg) !important; color: var(--color-ink); }
+[data-style="periodical"] [data-ui="menu"] label { min-height: 30px; }
+
+/* Ratings: the words, and the one that holds is inverted. */
+[data-style="periodical"] [data-ui="rating"] { display: grid; gap: 12px; }
+[data-style="periodical"] [data-ui="rating-group"] { flex-wrap: wrap; gap: 6px; }
+[data-style="periodical"] [data-ui="rating-group"] [data-ui="label"] { flex-basis: 100%; }
+
+/* Text written in Markdown */
+[data-style="periodical"] [data-ui="prose"] { font: 400 19px/1.48 var(--per-read); }
+[data-style="periodical"] [data-ui="prose"] :is(p, li) { max-width: 38em; }
+[data-style="periodical"] [data-ui="prose"] code { background: transparent; font: 400 .84em/1.3 var(--per-note); }
+[data-style="periodical"] [data-ui="prose"] blockquote { padding: 0; border: 0; font: italic 400 26px/1.2 var(--per-display); color: var(--color-ink); }
+[data-style="periodical"] summary { font: 700 15px/1.4 var(--per-note); color: var(--color-ink); }
+[data-style="periodical"] summary[data-ui="heading"] { font: 700 15px/1.4 var(--per-note); letter-spacing: 0; }
+[data-style="periodical"] details[data-ui="section"] > div { padding: 0; border: 0; }
+[data-style="periodical"] details[data-ui="section"] p[data-ui="heading"] { font: 700 15px/1.4 var(--per-note); letter-spacing: 0; }
+[data-style="periodical"] details[data-ui="section"] :is(p, li, dd) { max-width: 40em; }
+
+[data-style="periodical"] [data-ui="page-index"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 var(--per-g); font: 400 15px/1.3 var(--per-note); }
+[data-style="periodical"] [data-ui="page-index"] a { padding: 7px 0; border-bottom: 1px solid var(--color-line); color: var(--color-ink); text-decoration: none; }
+[data-style="periodical"] [data-ui="page-index"] a:hover { text-decoration: underline; }
+
+/* The scrapbook pages of the plain look, laid flat. */
+[data-style="periodical"] :is([data-ui="ephemera"], [data-ui="tape"], [data-ui="pin"]) { display: none; }
+[data-style="periodical"] [data-ui="page"]:has(> [data-ui="ephemera"]) { background: transparent !important; }
+[data-style="periodical"] :is([data-ui="cutout"], [data-ui="thumb"], [data-ui="panel"], [data-kind="tag"], [data-kind="status"]) { transform: none !important; }
+[data-style="periodical"] [data-ui="cutout"] { padding: 0; background: transparent !important; font: 400 28px/1.04 var(--per-display); letter-spacing: -.012em; }
+[data-style="periodical"] .font-hand { font-family: var(--per-read); }
+[data-style="periodical"] [data-ui="masthead"] { display: block; padding: 0 0 12px; border-bottom: 3px solid var(--color-ink); }
+[data-style="periodical"] [data-ui="masthead"] > div:first-child { gap: .24em; font-size: clamp(3rem, 1.4rem + 5vw, 6.4rem); }
+[data-style="periodical"] [data-ui="masthead"] [data-ui="cutout"] { color: var(--color-ink) !important; font: 400 1em/.98 var(--per-display); letter-spacing: -.022em; }
+[data-style="periodical"] [data-ui="masthead"] [data-ui="cutout"] + [data-ui="cutout"] { text-transform: none; }
+[data-style="periodical"] [data-ui="masthead"] [data-ui="panel"] { max-width: none; margin: 0 !important; padding: 0; border: 0; }
+
+[data-style="periodical"] [data-ui="skeleton"] { background: var(--color-surface-2); }
+[data-style="periodical"] [data-ui="toasts"] > * { border: 1px solid var(--color-ink); background: var(--color-bg); color: var(--color-ink); }
+[data-style="periodical"] [data-ui="toolbar"] { gap: 6px 12px; padding: 8px 0; border: 0; border-block: 1px solid var(--color-ink); background: var(--color-bg); color: var(--color-ink); }
+[data-style="periodical"] [data-ui="dropzone"] { border: 1px dashed var(--color-ink); background: transparent; }
+
+@media (hover: none) {
+  [data-style="periodical"] .group .opacity-0 { opacity: 1; }
+}
+@media (max-width: 900px) {
+  [data-style="periodical"] [data-ui="button"] { min-height: 38px; }
+  [data-style="periodical"] [data-ui="button"][data-variant="quiet"] { min-height: 34px; }
+  [data-style="periodical"] [data-ui="filter"] { min-height: 34px; padding: 8px; }
+  [data-style="periodical"] [data-ui="filters"].overflow-x-auto { margin-inline: calc(-1 * var(--per-m)); padding-inline: calc(var(--per-m) - 8px) var(--per-m); scrollbar-width: none; }
+  [data-style="periodical"] [data-ui="page"] > .justify-between:has([data-ui="page-title"]) { flex-wrap: wrap; }
+  [data-style="periodical"] [data-ui="page-index"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

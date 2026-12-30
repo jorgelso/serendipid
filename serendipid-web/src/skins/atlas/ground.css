@@ -1,0 +1,117 @@
+/* What stands under atlas.css, and what the app adds to it in the same hand. */
+
+[data-style="atlas"] body {
+  background-color: var(--atl-board);
+  background-image: var(--atl-weave);
+  color: var(--atl-chalk);
+  font-family: var(--atl-g); font-stretch: 100%; font-size: 16px; line-height: 1.4;
+  font-synthesis: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+
+/* Tailwind's reset takes these browser defaults away; the drawing counts on them. */
+:where([data-style="atlas"] .atl-own, [data-style="atlas"] .atl-iplate, [data-style="atlas"] .atl-top) :where(h1, h2, h3) { font-weight: bold; }
+:where([data-style="atlas"] .atl-own, [data-style="atlas"] .atl-iplate) :where(h1) { font-size: 2em; }
+:where([data-style="atlas"] .atl-own, [data-style="atlas"] .atl-iplate) :where(h2) { font-size: 1.5em; }
+:where([data-style="atlas"] .atl-own, [data-style="atlas"] .atl-iplate) :where(h3) { font-size: 1.17em; }
+:where([data-style="atlas"] .atl-own, [data-style="atlas"] .atl-iplate) :where(a) { text-decoration: underline; }
+:where([data-style="atlas"]) :where(button:not(:disabled), summary, select) { cursor: pointer; }
+
+/* ---- the frame: the top line is fixed, so every page starts below it ---- */
+[data-style="atlas"] .atl-main { min-width: 0; padding-top: var(--atl-top); flex: 1; display: flex; flex-direction: column; }
+[data-style="atlas"] .atl-main:not([id]) { padding-top: 0; }
+[data-style="atlas"] :is(.atl-bench, .atl-sheet, .atl-rec, .atl-proj) { padding-top: 0; }
+[data-style="atlas"] .atl-ground { min-width: 0; width: 100%; flex: 1; }
+/* A page drawn by this style lies straight on the board: no frame of the plain page, no tabs (they are in the plate). */
+[data-style="atlas"] [data-ui="page"]:has(> .atl-own) { max-width: none; padding: 0; margin: 0; }
+[data-style="atlas"] [data-ui="page"]:has(> .atl-own) > :is([data-ui="section-title"], [data-ui="tabs"]) { display: none; }
+[data-style="atlas"] .atl-skip { position: fixed; z-index: 70; }
+
+/* A page's own trail takes the place of the one its address gives. */
+[data-style="atlas"] .atl-trail:empty { display: none; }
+[data-style="atlas"] .atl-trail:not(:empty) + .atl-trail { display: none; }
+
+/* ---- the sections plate, as a dialog ---- */
+[data-style="atlas"] dialog.atl-iplate { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; color: var(--atl-chalk); }
+[data-style="atlas"] dialog.atl-iplate:not([open]) { display: none; }
+[data-style="atlas"] .atl-iplate::backdrop { background: var(--atl-board); }
+[data-style="atlas"] .atl-ip-row.has-tabs { border-bottom: 0; padding-bottom: 0; }
+[data-style="atlas"] .atl-ip-w.is-long { font-stretch: 100%; }
+[data-style="atlas"] .atl-ip-tabs { padding: 2px 0 clamp(6px, 1.1vh, 10px) 36px; border-bottom: 1px solid var(--atl-hair); font-family: var(--atl-m); font-size: 12px; line-height: 1.55; }
+[data-style="atlas"] .atl-ip-tabs a { display: inline-block; margin-right: 12px; color: var(--atl-dust); text-decoration: none; }
+[data-style="atlas"] .atl-ip-tabs a:hover { background: var(--atl-cursor); color: var(--atl-ink); }
+
+/* ---- the sheet that other pages are written on ---- */
+[data-style="atlas"] [data-atl-ground="sheet"]:not([data-atl-full]) { padding: calc(var(--atl-top) + 18px) 18px 48px; }
+[data-style="atlas"] [data-atl-ground="sheet"] > .atl-ground, [data-style="atlas"] .atl-paper {
+  position: relative; background: var(--color-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 1px 0 0 rgba(255, 255, 255, 0.28), -4px 5px 0 rgba(0, 0, 0, 0.42), -10px 22px 38px rgba(0, 0, 0, 0.55);
+}
+[data-style="atlas"] [data-atl-ground="sheet"] > .atl-ground { max-width: 1320px; margin: 0 auto; }
+[data-style="atlas"] [data-atl-ground="sheet"] > .atl-ground::before, [data-style="atlas"] .atl-paper::before {
+  content: ""; position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none;
+  border-style: solid; border-width: 17px 17px 0 0; border-color: var(--atl-board) transparent transparent transparent;
+}
+[data-style="atlas"] [data-atl-full] > .atl-ground { max-width: none; box-shadow: none; }
+[data-style="atlas"] [data-atl-full] > .atl-ground::before { display: none; }
+
+/* ---- Home ---- */
+/* Why a pick is here is said with the title of the save that is the reason. */
+[data-style="atlas"] .atl-pin.is-pick .atl-pin-t { -webkit-line-clamp: 3; margin-top: 0; }
+[data-style="atlas"] .atl-pin.is-anchor .atl-pin-t { margin-top: 0; }
+[data-style="atlas"] .atl-pin.is-pick .atl-pin-why { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--atl-hair); color: #a9aca6; }
+[data-style="atlas"] .atl-pin-why q { font-family: var(--atl-q); font-style: italic; font-stretch: 100%; font-size: 14.5px; color: var(--atl-chalk); quotes: "“" "”"; }
+[data-style="atlas"] .atl-pin.is-blank .atl-pin-pic { box-shadow: none; }
+[data-style="atlas"] .atl-pin.is-pointed .atl-pin-t, [data-style="atlas"] .atl-pin:focus-visible .atl-pin-t { color: var(--atl-cursor); }
+[data-style="atlas"] .atl-pan-say .atl-pan-more { display: flex; flex-direction: row; min-height: 0; margin: 12px 0 0; padding: 5px 10px 6px; }
+[data-style="atlas"] .atl-pan-scorer { margin-left: auto; font-weight: 400; }
+[data-style="atlas"] .atl-pan-scorer .atl-views { font-size: 13px; }
+[data-style="atlas"] .atl-pan-rest .atl-pin.is-pick { margin-right: 18px; }
+[data-style="atlas"] .atl-home-steps { display: none; }
+
+/* By day: each day opens with its number, its prints follow. */
+[data-style="atlas"] .atl-lattice { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 24px 14px; align-items: start; }
+[data-style="atlas"] .atl-day { font-family: var(--atl-m); font-size: 12px; font-weight: 400; line-height: 1.2; color: var(--atl-dust); border-top: 1px solid var(--atl-pale); padding-top: 7px; overflow-wrap: anywhere; }
+[data-style="atlas"] .atl-day .atl-numeral { display: block; margin-bottom: 3px; font-size: 56px; line-height: 0.88; color: var(--atl-chalk); }
+[data-style="atlas"] .atl-pin.is-day.is-large { grid-column: span 2; grid-row: span 2; }
+[data-style="atlas"] .atl-pin.is-day .atl-pin-cap { margin-top: 7px; }
+[data-style="atlas"] .atl-pin.is-day .atl-pin-t { margin-top: 0; font-size: 13.5px; -webkit-line-clamp: 3; }
+[data-style="atlas"] .atl-pin.is-day.is-large .atl-pin-t { font-size: 16px; }
+[data-style="atlas"] .atl-pin.is-day.is-large .atl-pin-pic { box-shadow: 2px 9px 20px rgba(0, 0, 0, 0.6); }
+[data-style="atlas"] .atl-lattice .atl-pan-ties { grid-column: 1 / -1; margin-top: 0; }
+
+/* A tie names the other save by its title, then says what the two share. */
+[data-style="atlas"] .atl-tie-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 500; }
+[data-style="atlas"] .atl-tie-why { display: block; margin-top: 1px; font-size: 13.5px; }
+
+/* What can be done with a chosen save, on paper. */
+[data-style="atlas"] .atl-entry-do .atl-entry-label { padding-top: 14px; }
+[data-style="atlas"] .atl-entry-do .atl-keep { margin-top: 13px; }
+[data-style="atlas"] .atl-entry-do :is(.atl-imp, .atl-imp button) { border-color: var(--atl-ink); }
+[data-style="atlas"] .atl-entry-do .atl-imp button { height: 32px; padding-top: 4px; }
+[data-style="atlas"] .atl-entry-do .atl-imp-n { font-size: 20px; color: var(--atl-ink); }
+[data-style="atlas"] .atl-entry-do .atl-note-small { color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-entry-do .atl-word-btn { color: var(--atl-ink); text-decoration-color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-entry-do .atl-word-btn.is-quiet { color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-entry-do .atl-boards button { color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-entry-do .atl-boards button:hover { color: var(--atl-ink); }
+[data-style="atlas"] .atl-entry-do .atl-boards button[aria-pressed="true"] { color: var(--atl-ink); font-weight: 600; }
+[data-style="atlas"] .atl-entry-do .atl-find input { color: var(--atl-ink); border-bottom-color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-entry-do .atl-find input::placeholder { color: var(--atl-ink-2); }
+/* The quiet word keeps its grey on the yellow cursor otherwise, and cannot be read. */
+[data-style="atlas"] .atl-word-btn.is-quiet:hover, [data-style="atlas"] .atl-entry-do .atl-word-btn:hover { color: var(--atl-ink); }
+[data-style="atlas"] .atl-note-back { color: inherit; font-family: inherit; text-decoration: underline; text-underline-offset: 3px; }
+[data-style="atlas"] .atl-note-back:hover { background: var(--atl-cursor); color: var(--atl-ink); text-decoration: none; }
+[data-style="atlas"] .atl-boards-one { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+[data-style="atlas"] .atl-boards .is-sub { font-size: 13.5px; }
+[data-style="atlas"] .atl-boards .atl-find { flex: 1 1 100%; }
+
+@media (max-width: 760px) {
+  [data-style="atlas"] .atl-home-steps { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-family: var(--atl-m); font-size: 12px; color: var(--atl-dust); }
+  [data-style="atlas"] .atl-home-steps b { font-weight: 500; font-size: 13px; color: var(--atl-chalk); }
+  [data-style="atlas"] .atl-pan-scorer { margin: 4px 0 0; }
+  [data-style="atlas"] .atl-pan-scorer .atl-views { font-size: 14px; }
+  [data-style="atlas"] .atl-lattice { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 20px 12px; }
+  [data-style="atlas"] .atl-day .atl-numeral { font-size: 46px; }
+  [data-style="atlas"] [data-atl-ground="sheet"]:not([data-atl-full]) { padding: var(--atl-top) 0 0; }
+  [data-style="atlas"] [data-atl-ground="sheet"] > .atl-ground { box-shadow: none; }
+}

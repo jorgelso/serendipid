@@ -1,0 +1,31 @@
+/* The Atlas: what the project page adds to atlas.css. */
+
+/* A source is named by its title. */
+[data-style="atlas"] .atl-pp-cap { align-items: start; }
+[data-style="atlas"] .atl-pp-no { grid-row: 1 / span 3; }
+[data-style="atlas"] .atl-pp-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 3px; font-size: 15px; line-height: 1.15; font-weight: 500; font-stretch: 86%; color: var(--atl-chalk); overflow-wrap: anywhere; }
+[data-style="atlas"] .atl-pl-src { display: block; position: relative; min-height: 40px; padding-left: 37px; }
+[data-style="atlas"] :is(.atl-pl-pic, .atl-pl-new) { position: absolute; left: 0; top: 0; }
+[data-style="atlas"] .atl-pl-src :is(.atl-pl-no, .atl-pl-by) { display: block; }
+[data-style="atlas"] .atl-pl-t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 3px; font-size: 13.5px; line-height: 1.15; font-weight: 500; font-stretch: 78%; overflow-wrap: anywhere; }
+[data-style="atlas"] a.atl-pl-src:hover .atl-pl-t, [data-style="atlas"] a.atl-pl-src:focus-visible .atl-pl-t { background: var(--atl-ink); color: var(--atl-pale-2); }
+
+[data-style="atlas"] .atl-proj-from { margin-top: 10px; font-size: 14.5px; line-height: 1.35; color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-proj-step:not(.atl-pl) { grid-template-columns: 30px minmax(0, 1fr); }
+
+/* The owner's own part. */
+[data-style="atlas"] .atl-proj-state button:disabled { opacity: 0.6; }
+[data-style="atlas"] .atl-proj-notes { field-sizing: content; background-attachment: local; }
+[data-style="atlas"] .atl-proj-notes.atl-proj-titled { field-sizing: fixed; height: 27px; min-height: 27px; }
+[data-style="atlas"] .atl-proj-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+[data-style="atlas"] .atl-proj-acts .atl-word-btn { margin-left: 6px; font-size: 14.5px; color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-proj-delete { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--atl-ink); }
+[data-style="atlas"] .atl-proj-error { margin-top: 10px; font-size: 15px; font-weight: 600; }
+[data-style="atlas"] .atl-proj-say { margin-bottom: 12px; font-size: 16px; line-height: 1.36; }
+
+@media (max-width: 760px) {
+  [data-style="atlas"] .atl-pp-t { display: -webkit-box; margin-bottom: 4px; }
+  [data-style="atlas"] .atl-proj-step.atl-pl { grid-template-columns: minmax(0, 1fr); }
+  [data-style="atlas"] .atl-proj-step.atl-pl > span:first-child { display: none; }
+  [data-style="atlas"] .atl-proj-step.atl-pl .atl-pl-src { grid-column: 1; }
+}

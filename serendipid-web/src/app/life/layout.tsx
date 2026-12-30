@@ -1,14 +1,9 @@
 import { LoadError, NotSetUp } from "@/components/personal/Notices";
 import SectionTabs from "@/components/personal/SectionTabs";
 import { fetchPersonalStatus } from "@/lib/personal";
+import { SECTION_TABS } from "@/skins/nav";
 
-const TABS = [
-  { href: "/life", label: "Now" },
-  { href: "/life/plan", label: "Plan" },
-  { href: "/life/library", label: "Library" },
-  { href: "/life/claims", label: "Checked claims" },
-  { href: "/life/questions", label: "Questions" },
-];
+const TABS = SECTION_TABS.life.tabs;
 
 export default async function LifeLayout({ children }: { children: React.ReactNode }) {
   let available = false;
@@ -19,8 +14,8 @@ export default async function LifeLayout({ children }: { children: React.ReactNo
     failure = error;
   }
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
-      <h1 className="font-display text-3xl font-semibold">Life</h1>
+    <div data-ui="page" data-section="life" className="mx-auto max-w-6xl px-5 py-8">
+      <h1 data-ui="section-title" className="font-display text-3xl font-semibold">Life</h1>
       {failure ? (
         <div className="mt-6">
           <LoadError error={failure} />

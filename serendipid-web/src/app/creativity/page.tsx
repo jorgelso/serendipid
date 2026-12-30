@@ -5,6 +5,7 @@ import CreativeStatusBar from "@/components/CreativeStatusBar";
 import { SerendipidApiError } from "@/lib/apiClient";
 import { loadLibrary, type LibraryData, type LibraryQuery } from "@/lib/creative";
 import { parseLooks, parseRole } from "@/lib/creativeLabels";
+import { skinView } from "@/skins/server";
 
 const text = (value: string | string[] | undefined) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
 
@@ -23,7 +24,7 @@ export default async function LibraryPage(props: PageProps<"/creativity">) {
     data = await loadLibrary(query);
   } catch (err) {
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+      <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
         {err instanceof SerendipidApiError ? err.message : "Something went wrong loading the Library."}
       </div>
     );
@@ -33,6 +34,11 @@ export default async function LibraryPage(props: PageProps<"/creativity">) {
   const filtered = Boolean(query.q || query.craft || query.role || query.looks?.length || query.reference);
   // Remounts the grid for another query, so "Show more" starts over.
   const key = `${query.q}|${query.craft}|${query.role}|${query.looks}|${query.reference}`;
+
+  // A web style may draw the Library its own way (src/skins).
+  const View = await skinView("Library");
+  if (View) return <View query={query} data={data} filtered={filtered} listKey={key} />;
+
   return (
     <>
       <CreativeStatusBar
@@ -42,23 +48,23 @@ export default async function LibraryPage(props: PageProps<"/creativity">) {
       {status.analysed > 0 && <CreativeFilters query={query} data={data} />}
       {cards.length > 0 && <CreativeGrid key={key} cards={cards} />}
       {cards.length === 0 && query.reference && (
-        <p className="py-10 text-center text-sm text-ink-muted">
+        <p data-ui="notice" data-tone="empty" className="py-10 text-center text-sm text-ink-muted">
           No references here. Press the bookmark on a post when you want to do something like it.
         </p>
       )}
       {cards.length === 0 && filtered && !query.reference && (
-        <p className="py-10 text-center text-sm text-ink-muted">
+        <p data-ui="notice" data-tone="empty" className="py-10 text-center text-sm text-ink-muted">
           No analysed post fits. {pending.length > 0 && "Posts that were not analysed yet are not searched."}
         </p>
       )}
       {status.total === 0 && (
-        <p className="py-10 text-center text-sm text-ink-muted">
+        <p data-ui="notice" data-tone="empty" className="py-10 text-center text-sm text-ink-muted">
           No creative posts yet. Sorting finds them among the posts you saved.
         </p>
       )}
       {!filtered && pending.length > 0 && (
-        <section className={cards.length ? "mt-12" : undefined}>
-          <h2 className="mb-4 font-display text-xl font-semibold">Not analysed yet</h2>
+        <section data-ui="section" className={cards.length ? "mt-12" : undefined}>
+          <h2 data-ui="heading" className="mb-4 font-display text-xl font-semibold">Not analysed yet</h2>
           <CreativeGrid cards={pending} />
         </section>
       )}

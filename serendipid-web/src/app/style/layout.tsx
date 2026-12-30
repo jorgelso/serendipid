@@ -1,15 +1,9 @@
 import { LoadError, NotSetUp } from "@/components/personal/Notices";
 import SectionTabs from "@/components/personal/SectionTabs";
 import { fetchPersonalStatus } from "@/lib/personal";
+import { SECTION_TABS } from "@/skins/nav";
 
-const TABS = [
-  { href: "/style", label: "Profile" },
-  { href: "/style/outfits", label: "Outfits" },
-  { href: "/style/references", label: "References" },
-  { href: "/style/uploads", label: "My pictures" },
-  { href: "/style/plan", label: "Wardrobe plan" },
-  { href: "/style/questions", label: "Questions" },
-];
+const TABS = SECTION_TABS.style.tabs;
 
 export default async function StyleLayout({ children }: { children: React.ReactNode }) {
   let available = false;
@@ -20,8 +14,8 @@ export default async function StyleLayout({ children }: { children: React.ReactN
     failure = error;
   }
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
-      <h1 className="font-display text-3xl font-semibold">Style</h1>
+    <div data-ui="page" data-section="style" className="mx-auto max-w-6xl px-5 py-8">
+      <h1 data-ui="section-title" className="font-display text-3xl font-semibold">Style</h1>
       {failure ? (
         <div className="mt-6">
           <LoadError error={failure} />

@@ -5,41 +5,9 @@ import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import NavDropdown from "./NavDropdown";
 import SerendipidMark from "./icons/SerendipidMark";
+import { ADMIN_LINK, isActive, NAV_GROUPS as GROUPS, NAV_LINKS as LINKS, SETTINGS_LINK } from "@/skins/nav";
 
-const LINKS = [
-  { href: "/creativity", label: "Creativity" },
-  { href: "/chat", label: "Chat" },
-  { href: "/boards", label: "Boards" },
-  { href: "/study-guides", label: "Study guides" },
-];
-
-const GROUPS = [
-  {
-    label: "Discover",
-    links: [
-      { href: "/browse", label: "Browse" },
-      { href: "/search", label: "Search" },
-      { href: "/rediscovery", label: "Rediscover" },
-      { href: "/eloquent", label: "Eloquent" },
-      { href: "/space", label: "Space" },
-    ],
-  },
-  {
-    label: "Analyze",
-    links: [
-      { href: "/insights", label: "Insights" },
-      { href: "/topics", label: "Topics" },
-      { href: "/versions", label: "Versions" },
-    ],
-  },
-  { label: "You", links: [{ href: "/life", label: "Life" }, { href: "/style", label: "Style" }] },
-];
-
-const ADMIN_LINK = { href: "/admin", label: "Admin" };
-
-function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
-}
+// The links live in src/skins/nav.ts, which every web style's shell reads too.
 
 export default function NavBar() {
   const pathname = usePathname();
@@ -97,16 +65,19 @@ export default function NavBar() {
           {menuOpen ? "Close" : "Menu"}
         </button>
         <div className="hidden lg:flex ml-auto items-center gap-2">
-          <Link
-            href={ADMIN_LINK.href}
-            className={`px-2.5 min-[1120px]:px-4 py-2 rounded-full text-sm font-bold transition-colors ${
-              isActive(pathname, ADMIN_LINK.href)
-                ? "bg-ink text-bg"
-                : "text-ink-muted hover:bg-surface-2 hover:text-ink"
-            }`}
-          >
-            {ADMIN_LINK.label}
-          </Link>
+          {[ADMIN_LINK, SETTINGS_LINK].map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`px-2.5 min-[1120px]:px-4 py-2 rounded-full text-sm font-bold transition-colors ${
+                isActive(pathname, link.href)
+                  ? "bg-ink text-bg"
+                  : "text-ink-muted hover:bg-surface-2 hover:text-ink"
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
           <button
             type="button"
             onClick={signOut}
@@ -118,7 +89,7 @@ export default function NavBar() {
       </div>
       {menuOpen && (
         <nav className="lg:hidden border-t border-line px-5 py-3 grid grid-cols-2 gap-x-4 max-h-[calc(100dvh-4rem)] overflow-y-auto">
-          {[...LINKS, ...GROUPS.flatMap((group) => group.links), ADMIN_LINK].map((link) => (
+          {[...LINKS, ...GROUPS.flatMap((group) => group.links), ADMIN_LINK, SETTINGS_LINK].map((link) => (
             <Link
               key={link.href}
               href={link.href}

@@ -1,0 +1,67 @@
+/* The Atlas: what the Library adds to atlas.css, and the tray in the rest of Creativity. */
+
+/* A picture that was saved with rounded corners is enlarged inside its frame. */
+[data-style="atlas"] .atl-cpic { overflow: hidden; }
+
+/* The owner's marks at the end of a line: his references, and the place among the posts chosen for an idea. */
+[data-style="atlas"] .atl-lrow.is-mine { grid-template-columns: 38px minmax(0, 1fr) 76px; }
+[data-style="atlas"] .atl-lrow.is-mine .atl-r-date::before { display: none; }
+[data-style="atlas"] .atl-lrow .atl-r-date > span { display: block; white-space: nowrap; }
+[data-style="atlas"] .atl-l-mine::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--atl-thread); margin-right: 4px; }
+[data-style="atlas"] body.atl-view-index .atl-l-same { display: none; }
+
+/* What a search found inside a record, each line leading to its moment. */
+[data-style="atlas"] .atl-l-said { padding: 0 16px 6px 63px; border-bottom: 1px solid var(--atl-hair-ink); font-size: 14px; line-height: 1.25; font-stretch: 86%; }
+[data-style="atlas"] .atl-l-said[hidden] { display: none; }
+[data-style="atlas"] .atl-lrow:has(+ .atl-l-said) { border-bottom-color: transparent; }
+[data-style="atlas"] .atl-l-go { display: block; padding: 4px 0; color: var(--atl-ink-2); text-decoration: none; border-top: 1px solid var(--atl-hair-ink); }
+[data-style="atlas"] .atl-l-go:hover, [data-style="atlas"] .atl-l-go:focus-visible { background: var(--atl-cursor); color: var(--atl-ink); outline: none; }
+[data-style="atlas"] .atl-l-at { margin-right: 8px; font-family: var(--atl-m); font-stretch: 100%; font-size: 12px; color: var(--atl-ink); }
+[data-style="atlas"] body.atl-view-index .atl-l-said { padding-left: 115px; }
+
+[data-style="atlas"] .atl-act:disabled { opacity: 0.45; }
+[data-style="atlas"] .atl-entry-acts .atl-note-small { flex-basis: 100%; margin: 0; color: var(--atl-ink-2); }
+
+/* Brought into view, the entry stays clear of the tray and of the ledger's tab. */
+[data-style="atlas"] .atl-csheet-ties { scroll-margin-bottom: 20px; }
+[data-style="atlas"] body.atl-has-tray .atl-csheet-ties { scroll-margin-bottom: 96px; }
+
+/* What is still to sort and to analyse, above the sheet. */
+[data-style="atlas"] .atl-lib-work:not(:empty) { padding-bottom: 20px; }
+[data-style="atlas"] .atl-lib-work [data-ui="panel"] { margin: 0; padding: 0 0 15px; border: 0; border-bottom: 1px solid var(--atl-hair); font-size: 14.5px; line-height: 1.35; color: #a9aca6; }
+[data-style="atlas"] .atl-lib-work [data-ui="notice"] { padding: 0; border: 0; background: none; font-size: inherit; line-height: inherit; color: inherit; }
+[data-style="atlas"] .atl-lib-work [data-ui="notice"][data-tone="danger"] { color: var(--atl-mark); }
+[data-style="atlas"] .atl-lib-work [data-ui="button"] { padding: 4px 12px 5px; background: none; box-shadow: inset 0 0 0 1px var(--atl-pale); color: var(--atl-chalk); font-family: var(--atl-g); font-stretch: 125%; font-weight: 600; font-size: 12.5px; line-height: 1.4; }
+[data-style="atlas"] .atl-lib-work [data-ui="button"][data-variant="primary"] { background: var(--atl-pale); color: var(--atl-ink); }
+[data-style="atlas"] .atl-lib-work [data-ui="button"][data-variant="quiet"] { padding: 0; box-shadow: none; font-stretch: 100%; font-weight: 400; font-size: 14.5px; text-decoration: underline; text-decoration-color: var(--atl-dust); text-underline-offset: 3px; }
+[data-style="atlas"] .atl-lib-work [data-ui="filters"] { gap: 0 4px; }
+[data-style="atlas"] .atl-lib-foot { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--atl-hair); font-size: 14.5px; line-height: 1.35; color: #a9aca6; }
+
+/* On a narrow window the find field, zoom and views take a line of their own
+   instead of going under the ledger. */
+@media (min-width: 761px) and (max-width: 1400px) {
+  [data-style="atlas"] .atl-lib-head .atl-strip { flex-wrap: wrap; }
+  [data-style="atlas"] .atl-lib-head .atl-plate-name { flex: 1 1 260px; }
+  [data-style="atlas"] .atl-lib-head .atl-strip-tools { margin-left: 0; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  [data-style="atlas"] .atl-lib-head .atl-strip-tools { flex: 1 1 auto; flex-wrap: wrap; gap: 8px 22px; }
+  [data-style="atlas"] .atl-fline-row { flex-wrap: wrap; }
+  [data-style="atlas"] .atl-tray li.is-empty:nth-child(n + 4) { display: none; }
+}
+
+/* The tray holds eight posts here. On the other pages it needs its own room at the foot. */
+[data-style="atlas"] body.atl-has-tray:not(.atl-page-library) .atl-main { padding-bottom: 96px; }
+@media (max-width: 1180px) {
+  [data-style="atlas"] .atl-tray li.is-empty:nth-child(n + 6) { display: none; }
+}
+@media (max-width: 760px) {
+  [data-style="atlas"] .atl-csheet-ties { scroll-margin-bottom: 64px; }
+  [data-style="atlas"] body.atl-has-tray .atl-csheet-ties { scroll-margin-bottom: 200px; }
+  [data-style="atlas"] body.atl-has-tray:not(.atl-page-library) .atl-main { padding-bottom: 170px; }
+  [data-style="atlas"] .atl-tray { gap: 6px; }
+  [data-style="atlas"] .atl-tray li.is-empty:nth-child(n + 6) { display: grid; }
+  [data-style="atlas"] .atl-tray li { flex: 1 1 0; min-width: 0; }
+  [data-style="atlas"] .atl-tray-pic { width: 100%; }
+  [data-style="atlas"] body.atl-view-index .atl-l-said, [data-style="atlas"] .atl-l-said { padding-left: 16px; }
+}

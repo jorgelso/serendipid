@@ -1,0 +1,110 @@
+/* The Screening Room web style. Every selector starts with [data-style="screening"].
+   Classes of this skin's own components are prefixed "scr-". See ../README.md.
+
+   Black ground with faint static grain, warm white type, hairlines. Pictures wait
+   dimmed and light up when pointed at. Yellow is only for what is set, current or
+   playing. Four voices: Libre Caslon Condensed for titles, Newsreader for reading,
+   Special Gothic for facts and controls, its condensed cut for the billing block. */
+@import "./shell.css";
+@import "./base.css";
+@import "./pages.css";
+@import "./views.css";
+
+[data-style="screening"][data-style] {
+  color-scheme: dark;
+
+  --color-bg: #000;
+  --color-surface: #000;
+  --color-surface-2: #16130f;
+  --color-ink: #ece6d8;
+  --color-ink-muted: #b4ac9a;
+  --color-line: #2f2a23;
+  --paper-bg: #1d1914;
+
+  --color-coral: #f0d870;
+  --color-coral-soft: #2a2511;
+  --color-coral-ink: #f0d870;
+  --color-yellow: #d3a94e;
+  --color-yellow-soft: #281e0c;
+  --color-yellow-ink: #dcb768;
+  --color-teal: #7fb3a6;
+  --color-teal-soft: #11211d;
+  --color-teal-ink: #90c2b5;
+  --color-lavender: #a89bc6;
+  --color-lavender-soft: #1d1927;
+  --color-lavender-ink: #bbafd6;
+  --color-mint: #9bb47c;
+  --color-mint-soft: #181f10;
+  --color-mint-ink: #abc48b;
+  --color-rose: #cf8c80;
+  --color-rose-soft: #2a1713;
+  --color-rose-ink: #dd9e92;
+  --color-sky: #86a8c4;
+  --color-sky-soft: #121d26;
+  --color-sky-ink: #9bbad3;
+  --color-danger: #f08a7c;
+  --color-danger-soft: #2a0f0d;
+
+  --skin-display: var(--font-scr-display), var(--font-scr-display-ext), "Libre Caslon Text", Georgia;
+  --skin-body: var(--font-scr-text), "Iowan Old Style", Georgia;
+  --skin-hand: var(--font-scr-text), Georgia;
+  --scr-data: var(--font-scr-data), "Helvetica Neue", Arial, sans-serif;
+  --scr-bill: var(--font-scr-bill), "Arial Narrow", sans-serif;
+
+  /* The reading face is small on its body, so every step of the scale is a little larger. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.96875rem;
+  --text-base: 1.0625rem;
+  --font-weight-bold: 500;
+  --font-weight-semibold: 500;
+
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+
+  --scr-low: #9e9786; /* the quietest text there is: 7.2:1 on black */
+  --scr-edge: #746c5d; /* the edge of a control: 4:1 on black */
+  --scr-red: #a3241f;
+  --scr-rest: saturate(0.85) brightness(0.72); /* a picture that waits */
+  --scr-gate: 7px; /* the corner of a film gate */
+  --scr-pad: clamp(18px, 3.6vw, 56px);
+  --scr-top: 60px;
+  --scr-foot: 44px;
+  --scr-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .84 0 0 0 .1 -.03'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+[data-style="screening"] {
+  background: #000;
+  scroll-padding-top: calc(var(--scr-top) + 16px);
+  scroll-padding-bottom: calc(var(--scr-foot) + 24px);
+}
+[data-style="screening"] body {
+  background: #000 var(--scr-grain) repeat;
+  background-size: 240px 240px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  overflow-x: clip;
+}
+[data-style="screening"] ::selection {
+  background: var(--color-coral);
+  color: #000;
+}
+[data-style="screening"] :focus-visible {
+  outline: 2px solid var(--color-coral);
+  outline-offset: 3px;
+}
+[data-style="screening"] main:focus-visible {
+  outline: none;
+}

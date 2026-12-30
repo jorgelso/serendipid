@@ -2,8 +2,10 @@
 
 import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import type { ClientPost, Theme, VectorSpacePoint } from "@/types/domain";
 import { useStudyGuideSelection } from "@/lib/useStudyGuideSelection";
+import { usePostOpening } from "@/skins/PostOpenContext";
 import type { VectorSpaceSceneHandle } from "./VectorSpaceScene";
 import GenerateStudyGuideButton from "./GenerateStudyGuideButton";
 import VectorSpaceLegend, { UNCLUSTERED_SELECTION } from "./VectorSpaceLegend";
@@ -17,7 +19,7 @@ import PostModal from "./PostModal";
 const VectorSpaceScene = dynamic(() => import("./VectorSpaceScene"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full w-full items-center justify-center text-ink-muted text-sm">
+    <div data-ui="notice" data-tone="info" className="flex h-full w-full items-center justify-center text-ink-muted text-sm">
       Loading scene…
     </div>
   ),
@@ -50,6 +52,8 @@ export default function VectorSpaceView({ points, themes, unclusteredCount }: Ve
   // point past that rank too, not just the legend rows.
   const [legendExpanded, setLegendExpanded] = useState(true);
   const sceneRef = useRef<VectorSpaceSceneHandle>(null);
+  const opensPage = usePostOpening() === "page";
+  const router = useRouter();
 
   // Study-guide multi-select: same shared hook/toolbar as the home feed and
   // search results (see useStudyGuideSelection.ts), just repurposed here so
@@ -118,6 +122,10 @@ export default function VectorSpaceView({ points, themes, unclusteredCount }: Ve
       sg.toggleSelect(shortcode);
       return;
     }
+    if (opensPage) {
+      router.push(`/post/${shortcode}`);
+      return;
+    }
 
     setLegendSelection(null);
     setSearchShortcodes(null);
@@ -142,7 +150,7 @@ export default function VectorSpaceView({ points, themes, unclusteredCount }: Ve
   }
 
   return (
-    <div className="fixed inset-0 z-0">
+    <div data-ui="space" className="fixed inset-0 z-0">
       <VectorSpaceScene
         ref={sceneRef}
         points={points}
@@ -153,11 +161,12 @@ export default function VectorSpaceView({ points, themes, unclusteredCount }: Ve
 
       <div className="pointer-events-none absolute inset-0 flex items-start justify-between px-4 pb-4 pt-20">
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-          <div className="rounded-2xl border border-line bg-surface/90 px-4 py-2.5 text-xs text-ink-muted shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md">
-            <span className="font-display font-bold text-ink">{points.length} reels</span> · drag to
+          <div data-ui="panel" className="rounded-2xl border border-line bg-surface/90 px-4 py-2.5 text-xs text-ink-muted shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md">
+            <span data-ui="stat" className="font-display font-bold text-ink">{points.length} reels</span> · drag to
             rotate · scroll to zoom
           </div>
           <button
+            data-ui="button" data-variant="secondary"
             type="button"
             onClick={() => {
               sceneRef.current?.resetCamera();
@@ -170,7 +179,7 @@ export default function VectorSpaceView({ points, themes, unclusteredCount }: Ve
             title="Reset view"
             className="rounded-2xl border border-line bg-surface/90 px-3 py-2.5 text-xs font-bold text-ink-muted shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md transition-colors hover:text-ink"
           >
-            ↺ Reset view
+            <span data-ui="glyph" data-glyph="reset" aria-hidden="true">↺</span> Reset view
           </button>
           {!sg.selecting && <VectorSpaceSearch onResults={handleSearchResults} />}
           {!sg.selecting && searchShortcodes && searchShortcodes.size > 0 && (
@@ -180,7 +189,7 @@ export default function VectorSpaceView({ points, themes, unclusteredCount }: Ve
               className="shrink-0 rounded-2xl border border-line bg-surface/90 px-3 py-2.5 text-xs font-bold text-ink shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md transition-colors hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             />
           )}
-          <div className="[&>div]:mb-0 rounded-2xl border border-line bg-surface/90 px-3 py-2 shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md">
+          <div data-ui="panel" className="[&>div]:mb-0 rounded-2xl border border-line bg-surface/90 px-3 py-2 shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md">
             <StudyGuideToolbar
               selecting={sg.selecting}
               selectedCount={sg.selected.size}
@@ -191,7 +200,7 @@ export default function VectorSpaceView({ points, themes, unclusteredCount }: Ve
             />
           </div>
           {sg.selecting && sg.selected.size === 0 && (
-            <div className="rounded-2xl border border-line bg-surface/90 px-3 py-2.5 text-xs text-ink-muted shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md">
+            <div data-ui="notice" data-tone="info" className="rounded-2xl border border-line bg-surface/90 px-3 py-2.5 text-xs text-ink-muted shadow-[0_10px_24px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md">
               Click points below to select them
             </div>
           )}
@@ -212,7 +221,7 @@ export default function VectorSpaceView({ points, themes, unclusteredCount }: Ve
 
       {loadingShortcode && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="pointer-events-auto rounded-full bg-ink/80 px-4 py-2 text-sm font-bold text-bg backdrop-blur-sm">
+          <div data-ui="notice" data-tone="info" className="pointer-events-auto rounded-full bg-ink/80 px-4 py-2 text-sm font-bold text-bg backdrop-blur-sm">
             Loading reel…
           </div>
         </div>
@@ -220,7 +229,7 @@ export default function VectorSpaceView({ points, themes, unclusteredCount }: Ve
 
       {loadError && (
         <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-          <div className="pointer-events-auto rounded-full bg-danger-soft px-4 py-2 text-sm font-bold text-coral-ink">
+          <div data-ui="notice" data-tone="danger" className="pointer-events-auto rounded-full bg-danger-soft px-4 py-2 text-sm font-bold text-coral-ink">
             {loadError}
           </div>
         </div>

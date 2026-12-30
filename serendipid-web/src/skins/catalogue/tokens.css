@@ -1,0 +1,177 @@
+/* Catalogue: the tokens. A kraft desk, unbleached ruled sheets, brown-black ink,
+   one oxblood for stamps and the margin rule, and blue-black for the owner's own
+   hand. That is for handling and reading. For looking, the lights go down
+   (.cat-room[data-lights="down"]): the same sheets on a warm near-black table,
+   turned to a dark stock, while a print or a label keeps its own paper.
+
+   Voices
+     Compagnon 400          the catalogue's own entry, and every control
+     Compagnon 400 italic   the maker's words, when short
+     Compagnon 300          what a machine wrote, when short
+     Compagnon 500          call numbers, column heads, what is pressed
+     Compagnon script       the name of a section, never under 22 px
+     Cooper                 titles; its heavy italic on one stressed word; and
+                            anything longer than three lines
+     Stardos Stencil        one stamped word, for a state that is real
+     Mynerve                the owner: what they wrote, chose or marked */
+
+/* Registered as colours, so that paper fades to the dark stock and back. */
+@property --cat-ground { syntax: "<color>"; inherits: true; initial-value: #c9b48e; }
+@property --cat-sheet { syntax: "<color>"; inherits: true; initial-value: #efe7d4; }
+@property --cat-manila { syntax: "<color>"; inherits: true; initial-value: #dfd0a9; }
+@property --cat-ink { syntax: "<color>"; inherits: true; initial-value: #1d1712; }
+@property --cat-ink-2 { syntax: "<color>"; inherits: true; initial-value: #43392e; }
+@property --cat-rule { syntax: "<color>"; inherits: true; initial-value: rgba(29, 23, 18, 0.38); }
+@property --cat-rule-2 { syntax: "<color>"; inherits: true; initial-value: rgba(29, 23, 18, 0.17); }
+@property --cat-rule-ox { syntax: "<color>"; inherits: true; initial-value: rgba(138, 31, 27, 0.55); }
+@property --cat-ox { syntax: "<color>"; inherits: true; initial-value: #8a1f1b; }
+@property --cat-pen { syntax: "<color>"; inherits: true; initial-value: #24406b; }
+
+/* ---------- the palette: paper ---------- */
+[data-style="catalogue"][data-style],
+[data-style="catalogue"] .cat-room,
+[data-style="catalogue"] .cat-room[data-lights="down"] :is(.cat-print, .cat-label, .cat-paper) {
+  --cat-ground: #c9b48e;
+  --cat-sheet: #efe7d4;
+  --cat-manila: #dfd0a9;
+  --cat-mat: #fbf8ee;
+  --cat-ink: #1d1712;
+  --cat-ink-2: #43392e;
+  --cat-rule: rgba(29, 23, 18, 0.38);
+  --cat-rule-2: rgba(29, 23, 18, 0.17);
+  --cat-rule-ox: rgba(138, 31, 27, 0.55);
+  --cat-ox: #8a1f1b;
+  --cat-pen: #24406b;
+  --cat-wash: rgba(29, 23, 18, 0.06);
+  --cat-edge: rgba(29, 23, 18, 0.3);
+  --cat-tooth: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .11  0 0 0 0 .09  0 0 0 0 .07  0 0 0 .26 -.1'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --cat-tooth-fine: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .11  0 0 0 0 .09  0 0 0 0 .07  0 0 0 .2 -.08'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  /* the six quiet inks for kinds and categories */
+  --cat-ochre: #57400a;
+  --cat-teal: #0f4a45;
+  --cat-violet: #3f2f6b;
+  --cat-moss: #24481f;
+  --cat-rose: #6e2440;
+  --cat-ochre-soft: #ead9a8;
+  --cat-teal-soft: #cfdccd;
+  --cat-violet-soft: #dbd3de;
+  --cat-moss-soft: #d6dcc0;
+  --cat-rose-soft: #e8cfc9;
+  --cat-pen-soft: #cdd6da;
+  --cat-ox-soft: #e8cdbd;
+  --cat-danger: #7d1a17;
+}
+
+/* ---------- the palette: the lights are down ---------- */
+[data-style="catalogue"] .cat-room[data-lights="down"] {
+  --cat-ground: #14100c;
+  --cat-sheet: #1f1914;
+  --cat-manila: #2a221a;
+  --cat-ink: #efe7d4;
+  --cat-ink-2: #d6cbb2;
+  --cat-rule: rgba(224, 203, 168, 0.3);
+  --cat-rule-2: rgba(224, 203, 168, 0.15);
+  --cat-rule-ox: rgba(230, 138, 118, 0.42);
+  --cat-ox: #e88d79;
+  --cat-pen: #adc5ee;
+  --cat-wash: rgba(239, 231, 212, 0.07);
+  --cat-edge: rgba(0, 0, 0, 0.5);
+  --cat-tooth: none;
+  --cat-tooth-fine: none;
+  --cat-ochre: #e9c877;
+  --cat-teal: #9fd3c7;
+  --cat-violet: #c9bdf0;
+  --cat-moss: #b5d6a0;
+  --cat-rose: #efaabb;
+  --cat-ochre-soft: #3a2f14;
+  --cat-teal-soft: #17302c;
+  --cat-violet-soft: #2a2440;
+  --cat-moss-soft: #1f2e1a;
+  --cat-rose-soft: #3a1c26;
+  --cat-pen-soft: #1c2a40;
+  --cat-ox-soft: #3d1c17;
+  --cat-danger: #f0a090;
+}
+
+/* ---------- the app's tokens, given these values ---------- */
+[data-style="catalogue"][data-style],
+[data-style="catalogue"] .cat-room,
+[data-style="catalogue"] :is(.cat-print, .cat-label, .cat-paper) {
+  --color-bg: var(--cat-ground);
+  --color-surface: var(--cat-sheet);
+  --color-surface-2: var(--cat-manila);
+  --color-ink: var(--cat-ink);
+  --color-ink-muted: var(--cat-ink-2);
+  --color-line: var(--cat-rule);
+  --paper-bg: var(--cat-mat);
+
+  /* The app's accent is the colour of its links and actions. Here those are
+     typed in ink and underlined; oxblood is kept for stamps and the margin rule. */
+  --color-coral: var(--cat-ox);
+  --color-coral-soft: var(--cat-ox-soft);
+  --color-coral-ink: var(--cat-ink);
+  --color-yellow: #b98a2c;
+  --color-yellow-soft: var(--cat-ochre-soft);
+  --color-yellow-ink: var(--cat-ochre);
+  --color-teal: #2f6f6a;
+  --color-teal-soft: var(--cat-teal-soft);
+  --color-teal-ink: var(--cat-teal);
+  --color-lavender: #6a5a9a;
+  --color-lavender-soft: var(--cat-violet-soft);
+  --color-lavender-ink: var(--cat-violet);
+  --color-mint: #5c7f4a;
+  --color-mint-soft: var(--cat-moss-soft);
+  --color-mint-ink: var(--cat-moss);
+  --color-rose: #a2475f;
+  --color-rose-soft: var(--cat-rose-soft);
+  --color-rose-ink: var(--cat-rose);
+  --color-sky: #3d6291;
+  --color-sky-soft: var(--cat-pen-soft);
+  --color-sky-ink: var(--cat-pen);
+  --color-danger: var(--cat-danger);
+  --color-danger-soft: var(--cat-ox-soft);
+}
+
+[data-style="catalogue"][data-style] {
+  --cat-type: var(--font-cat-text), "Courier New", monospace;
+  --cat-script: var(--font-cat-script), var(--font-cat-text), "Courier New", monospace;
+  --cat-serif: var(--font-cat-display), "Iowan Old Style", Georgia, serif;
+  --cat-stencil: var(--font-cat-stamp), var(--font-cat-text), monospace;
+  --cat-hand: var(--font-cat-hand), "Bradley Hand", cursive;
+  --cat-gut: 36px;
+
+  --skin-display: var(--font-cat-display), "Iowan Old Style", Georgia;
+  --skin-body: var(--font-cat-text), "Courier New";
+  --skin-hand: var(--font-cat-hand), "Bradley Hand";
+
+  /* paper has square corners, and one sheet lies on another with a hard edge */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+  --shadow-2xs: 1px 1px 0 var(--cat-edge);
+  --shadow-xs: 1px 1px 0 var(--cat-edge);
+  --shadow-sm: 1px 1px 0 var(--cat-edge);
+  --shadow-md: 1px 1px 0 var(--cat-edge);
+  --shadow-lg: 2px 2px 0 var(--cat-edge);
+  --shadow-xl: 2px 2px 0 var(--cat-edge);
+  --shadow-2xl: 3px 3px 0 var(--cat-edge);
+
+  /* the typewriter does not go under 13 px */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+
+  /* the categorical colours of /space, taken a little down for a paper ground */
+  --viz-neutral: #6b5d4c;
+}
+
+@media (max-width: 1180px) {
+  [data-style="catalogue"][data-style] { --cat-gut: 24px; }
+}
+@media (max-width: 860px) {
+  [data-style="catalogue"][data-style] { --cat-gut: 14px; }
+}

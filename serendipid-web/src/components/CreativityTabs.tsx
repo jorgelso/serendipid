@@ -2,28 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { currentTab, SECTION_TABS } from "@/skins/nav";
 
-const TABS = [
-  { href: "/creativity", label: "Library" },
-  { href: "/creativity/make", label: "Make" },
-  { href: "/creativity/projects", label: "Projects" },
-  { href: "/creativity/found", label: "Found for you" },
-  { href: "/creativity/looks", label: "Looks" },
-  { href: "/creativity/style", label: "Style" },
-  { href: "/creativity/recommendations", label: "Recommendations" },
-  { href: "/creativity/costs", label: "Costs" },
-];
+const TABS = SECTION_TABS.creativity.tabs;
 
 export default function CreativityTabs() {
   const pathname = usePathname();
   // Everything under /creativity that is not another tab is the Library or one of its posts.
-  const current = TABS.slice(1).find((tab) => pathname.startsWith(tab.href)) ?? TABS[0];
+  const current = currentTab(pathname, TABS);
   return (
-    <nav aria-label="Creativity" className="mt-4 mb-6 flex gap-5 sm:gap-6 overflow-x-auto border-b border-line">
+    <nav data-ui="tabs" aria-label="Creativity" className="mt-4 mb-6 flex gap-5 sm:gap-6 overflow-x-auto border-b border-line">
       {TABS.map((tab) => {
         const active = tab === current;
         return (
           <Link
+            data-ui="tab"
             key={tab.href}
             href={tab.href}
             aria-current={active ? "page" : undefined}

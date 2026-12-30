@@ -1,0 +1,266 @@
+/* Papers, inks and faces. The paper is chosen by department (Frame.tsx) and set
+   on <html>, so that dialogs and menus, which hang on <body>, follow it. One
+   accent for the whole issue: --per-issue-light and -dark come from Shell.tsx.
+   The other hues are inks only: they tell kinds apart and never fill a ground. */
+[data-style="periodical"][data-style] {
+  --per-display: var(--font-per-display), var(--font-per-text), Georgia, serif;
+  --per-fig: var(--font-per-text), Georgia, serif;
+  --per-num: var(--font-per-numeral), var(--font-per-text), Georgia, serif;
+  --per-note: var(--font-per-note), "Helvetica Neue", Arial, sans-serif;
+  --per-poster: var(--font-per-poster), "Arial Narrow", sans-serif;
+  --skin-display: var(--per-display);
+  --skin-body: var(--per-read);
+  --skin-hand: var(--per-read);
+  --text-xs: 13px;
+  --text-sm: 16.5px;
+  --text-base: 18px;
+  --per-m: 28px;
+  --per-g: 20px;
+  --per-rh: 44px;
+}
+
+/* newsprint */
+[data-style="periodical"][data-style] {
+  --color-bg: #e7e0cf;
+  --color-surface: #efe9da;
+  --color-surface-2: #ddd4be;
+  --color-ink: #17130e;
+  --color-ink-muted: #564d40;
+  --color-line: #a69c88;
+  --paper-bg: #efe9da;
+  --color-coral: var(--per-issue-light, hsl(196 58% 26%));
+  --color-coral-soft: #ddd4be;
+  --color-coral-ink: var(--per-issue-light, hsl(196 58% 26%));
+  --per-accent: var(--per-issue-light, hsl(196 58% 26%));
+  --color-yellow: #5e4a05;
+  --color-yellow-soft: #ddd4be;
+  --color-yellow-ink: #5e4a05;
+  --color-teal: #155350;
+  --color-teal-soft: #ddd4be;
+  --color-teal-ink: #155350;
+  --color-lavender: #523a78;
+  --color-lavender-soft: #ddd4be;
+  --color-lavender-ink: #523a78;
+  --color-mint: #21562f;
+  --color-mint-soft: #ddd4be;
+  --color-mint-ink: #21562f;
+  --color-rose: #7f2443;
+  --color-rose-soft: #ddd4be;
+  --color-rose-ink: #7f2443;
+  --color-sky: #1d4a70;
+  --color-sky-soft: #ddd4be;
+  --color-sky-ink: #1d4a70;
+  --color-danger: #8a1c12;
+  --color-danger-soft: #ddd4be;
+  --per-read: var(--font-per-text), Georgia, serif;
+  --per-key: #17130e;
+  color-scheme: light;
+}
+
+/* aged */
+[data-style="periodical"][data-style]:has(.per-app[data-paper="aged"]) {
+  --color-bg: #d8cdb2;
+  --color-surface: #e1d7bf;
+  --color-surface-2: #cfc3a5;
+  --color-ink: #17130e;
+  --color-ink-muted: #4f4636;
+  --color-line: #9b8f74;
+  --paper-bg: #e1d7bf;
+  --color-coral: var(--per-issue-light, hsl(196 58% 26%));
+  --color-coral-soft: #cfc3a5;
+  --color-coral-ink: var(--per-issue-light, hsl(196 58% 26%));
+  --per-accent: var(--per-issue-light, hsl(196 58% 26%));
+  --color-yellow: #5e4a05;
+  --color-yellow-soft: #cfc3a5;
+  --color-yellow-ink: #5e4a05;
+  --color-teal: #155350;
+  --color-teal-soft: #cfc3a5;
+  --color-teal-ink: #155350;
+  --color-lavender: #523a78;
+  --color-lavender-soft: #cfc3a5;
+  --color-lavender-ink: #523a78;
+  --color-mint: #21562f;
+  --color-mint-soft: #cfc3a5;
+  --color-mint-ink: #21562f;
+  --color-rose: #7f2443;
+  --color-rose-soft: #cfc3a5;
+  --color-rose-ink: #7f2443;
+  --color-sky: #1d4a70;
+  --color-sky-soft: #cfc3a5;
+  --color-sky-ink: #1d4a70;
+  --color-danger: #8a1c12;
+  --color-danger-soft: #cfc3a5;
+  --per-read: var(--font-per-text), Georgia, serif;
+  --per-key: #17130e;
+  color-scheme: light;
+}
+
+/* cream */
+[data-style="periodical"][data-style]:has(.per-app[data-paper="cream"]),
+[data-style="periodical"] .per-on-cream {
+  --color-bg: #f8f2df;
+  --color-surface: #fffaea;
+  --color-surface-2: #ece4cb;
+  --color-ink: #17130e;
+  --color-ink-muted: #564d40;
+  --color-line: #b5aa92;
+  --paper-bg: #fffaea;
+  --color-coral: var(--per-issue-light, hsl(196 58% 26%));
+  --color-coral-soft: #ece4cb;
+  --color-coral-ink: var(--per-issue-light, hsl(196 58% 26%));
+  --per-accent: var(--per-issue-light, hsl(196 58% 26%));
+  --color-yellow: #5e4a05;
+  --color-yellow-soft: #ece4cb;
+  --color-yellow-ink: #5e4a05;
+  --color-teal: #155350;
+  --color-teal-soft: #ece4cb;
+  --color-teal-ink: #155350;
+  --color-lavender: #523a78;
+  --color-lavender-soft: #ece4cb;
+  --color-lavender-ink: #523a78;
+  --color-mint: #21562f;
+  --color-mint-soft: #ece4cb;
+  --color-mint-ink: #21562f;
+  --color-rose: #7f2443;
+  --color-rose-soft: #ece4cb;
+  --color-rose-ink: #7f2443;
+  --color-sky: #1d4a70;
+  --color-sky-soft: #ece4cb;
+  --color-sky-ink: #1d4a70;
+  --color-danger: #8a1c12;
+  --color-danger-soft: #ece4cb;
+  --per-read: var(--font-per-text), Georgia, serif;
+  --per-key: #17130e;
+  color-scheme: light;
+}
+
+/* instrument */
+[data-style="periodical"][data-style]:has(.per-app[data-paper="instrument"]) {
+  --color-bg: #e3e7e2;
+  --color-surface: #eef1ed;
+  --color-surface-2: #d3d9d2;
+  --color-ink: #17130e;
+  --color-ink-muted: #4a4e47;
+  --color-line: #9ea59c;
+  --paper-bg: #eef1ed;
+  --color-coral: var(--per-issue-light, hsl(196 58% 26%));
+  --color-coral-soft: #d3d9d2;
+  --color-coral-ink: var(--per-issue-light, hsl(196 58% 26%));
+  --per-accent: var(--per-issue-light, hsl(196 58% 26%));
+  --color-yellow: #5e4a05;
+  --color-yellow-soft: #d3d9d2;
+  --color-yellow-ink: #5e4a05;
+  --color-teal: #155350;
+  --color-teal-soft: #d3d9d2;
+  --color-teal-ink: #155350;
+  --color-lavender: #523a78;
+  --color-lavender-soft: #d3d9d2;
+  --color-lavender-ink: #523a78;
+  --color-mint: #21562f;
+  --color-mint-soft: #d3d9d2;
+  --color-mint-ink: #21562f;
+  --color-rose: #7f2443;
+  --color-rose-soft: #d3d9d2;
+  --color-rose-ink: #7f2443;
+  --color-sky: #1d4a70;
+  --color-sky-soft: #d3d9d2;
+  --color-sky-ink: #1d4a70;
+  --color-danger: #8a1c12;
+  --color-danger-soft: #d3d9d2;
+  --per-read: var(--font-per-text), Georgia, serif;
+  --per-key: #17130e;
+  color-scheme: light;
+}
+
+/* espresso */
+[data-style="periodical"][data-style]:has(.per-app[data-paper="espresso"]),
+[data-style="periodical"] .per-on-espresso,
+[data-style="periodical"] [data-ui="modal"]:has([data-ui="post-detail"]) {
+  --color-bg: #2a1c16;
+  --color-surface: #33231c;
+  --color-surface-2: #3d2b23;
+  --color-ink: #f2e6cf;
+  --color-ink-muted: #c4b399;
+  --color-line: #6f5c4d;
+  --paper-bg: #33231c;
+  --color-coral: var(--per-issue-dark, hsl(196 58% 56%));
+  --color-coral-soft: #3d2b23;
+  --color-coral-ink: var(--per-issue-dark, hsl(196 58% 56%));
+  --per-accent: var(--per-issue-dark, hsl(196 58% 56%));
+  --color-yellow: #dcb45c;
+  --color-yellow-soft: #3d2b23;
+  --color-yellow-ink: #dcb45c;
+  --color-teal: #7cc3bb;
+  --color-teal-soft: #3d2b23;
+  --color-teal-ink: #7cc3bb;
+  --color-lavender: #c3a9e6;
+  --color-lavender-soft: #3d2b23;
+  --color-lavender-ink: #c3a9e6;
+  --color-mint: #93c89c;
+  --color-mint-soft: #3d2b23;
+  --color-mint-ink: #93c89c;
+  --color-rose: #eb9fb4;
+  --color-rose-soft: #3d2b23;
+  --color-rose-ink: #eb9fb4;
+  --color-sky: #92bfe4;
+  --color-sky-soft: #3d2b23;
+  --color-sky-ink: #92bfe4;
+  --color-danger: #ff9a86;
+  --color-danger-soft: #3d2b23;
+  --per-read: var(--font-per-text-dark), Georgia, serif;
+  --per-key: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  color-scheme: dark;
+}
+
+/* black */
+[data-style="periodical"][data-style]:has(.per-paper-black) {
+  --color-bg: #000000;
+  --color-surface: #100e0c;
+  --color-surface-2: #1d1a17;
+  --color-ink: #efe8d8;
+  --color-ink-muted: #b0a797;
+  --color-line: #5a544b;
+  --paper-bg: #100e0c;
+  --color-coral: var(--per-issue-dark, hsl(196 58% 56%));
+  --color-coral-soft: #1d1a17;
+  --color-coral-ink: var(--per-issue-dark, hsl(196 58% 56%));
+  --per-accent: var(--per-issue-dark, hsl(196 58% 56%));
+  --color-yellow: #dcb45c;
+  --color-yellow-soft: #1d1a17;
+  --color-yellow-ink: #dcb45c;
+  --color-teal: #7cc3bb;
+  --color-teal-soft: #1d1a17;
+  --color-teal-ink: #7cc3bb;
+  --color-lavender: #c3a9e6;
+  --color-lavender-soft: #1d1a17;
+  --color-lavender-ink: #c3a9e6;
+  --color-mint: #93c89c;
+  --color-mint-soft: #1d1a17;
+  --color-mint-ink: #93c89c;
+  --color-rose: #eb9fb4;
+  --color-rose-soft: #1d1a17;
+  --color-rose-ink: #eb9fb4;
+  --color-sky: #92bfe4;
+  --color-sky-soft: #1d1a17;
+  --color-sky-ink: #92bfe4;
+  --color-danger: #ff9a86;
+  --color-danger-soft: #1d1a17;
+  --per-read: var(--font-per-text-dark), Georgia, serif;
+  --per-key: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  color-scheme: dark;
+}
+
+/* In the study guides a title's colour says what the guide was made from, so
+   there red has to stay red whatever the colour of the issue. */
+[data-style="periodical"][data-style]:has(.per-app[data-dept="study-guides"]) {
+  --color-coral: #93300f;
+  --color-coral-ink: #93300f;
+}
+
+@media (max-width: 900px) {
+  [data-style="periodical"][data-style] {
+    --per-m: 16px;
+    --per-g: 14px;
+    --per-rh: 48px;
+  }
+}

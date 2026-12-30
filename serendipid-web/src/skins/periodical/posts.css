@@ -1,0 +1,175 @@
+/* A post in a list. The picture is a plate with a keyline; what used to lie on
+   it is a line of facts under it; the title is the largest thing after it; the
+   things to do are small underlined words at the end. */
+[data-style="periodical"] [data-ui="post-card"] { align-self: start; min-width: 0; overflow: visible; border: 0; background: transparent; transform: none; transition: none; }
+[data-style="periodical"] [data-ui="post-card"].ring-2 { outline: 3px solid var(--color-ink); outline-offset: 6px; }
+[data-style="periodical"] [data-ui="post-thumb"] { background: transparent; overflow: visible; }
+[data-style="periodical"] [data-ui="post-thumb"] img { border: 1px solid var(--per-key); transform: none; }
+[data-style="periodical"] [data-ui="post-thumb"] > button > div { display: none; }
+[data-style="periodical"] div[data-ui="post-thumb"]:has(> [data-ui="post-badges"]) { display: flex; flex-flow: row wrap; gap: 0 10px; align-items: baseline; align-content: start; align-self: start; }
+[data-style="periodical"] [data-ui="post-thumb"] > button { flex: 0 0 100%; min-height: 60px; }
+[data-style="periodical"] [data-ui="post-badges"] { position: static; display: inline-flex; flex-flow: row wrap; align-items: baseline; gap: 0 10px; background: transparent; }
+[data-style="periodical"] [data-ui="post-thumb"] > [data-ui="post-badges"] { padding: 5px 0 0; }
+[data-style="periodical"] [data-ui="post-badges"]:empty { display: none; }
+[data-style="periodical"] [data-ui="post-badges"] [data-kind="category"] { color: var(--color-ink) !important; }
+[data-style="periodical"] [data-ui="post-badges"] button { min-height: 24px; text-align: left; padding: 0; border: 0; text-decoration: underline; text-decoration-color: var(--color-ink-muted); text-underline-offset: 3px; cursor: pointer; }
+[data-style="periodical"] [data-ui="post-body"] { padding: 2px 0 0; }
+[data-style="periodical"] [data-ui="post-card"] [data-ui="post-title"] { padding: 0; font: 400 21px/1.08 var(--per-display); font-variant-numeric: lining-nums; letter-spacing: -.006em; -webkit-line-clamp: none; display: block; overflow: visible; overflow-wrap: break-word; text-wrap: pretty; }
+[data-style="periodical"] [data-ui="post-card"] a:hover [data-ui="post-title"] { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-style="periodical"] [data-ui="post-meta"] { margin-top: 3px; font: 400 13px/1.45 var(--per-note); color: var(--color-ink-muted); }
+[data-style="periodical"] [data-ui="post-meta"] a { display: inline-block; font: inherit; line-height: 24px; }
+[data-style="periodical"] [data-ui="post-card"] [data-ui="post-tags"] { margin-top: 3px; font: 400 13px/1.45 var(--per-note); }
+[data-style="periodical"] [data-ui="post-card"] [data-ui="post-summary"] { margin-top: 6px; font: 400 17px/1.32 var(--per-read); color: var(--color-ink); }
+[data-style="periodical"] [data-ui="post-card"] details[data-ui="section"] { margin-top: 4px; }
+[data-style="periodical"] [data-ui="post-card"] summary[data-ui="heading"] { width: fit-content; min-height: 24px; list-style: none; font: 400 13px/24px var(--per-note); text-decoration: underline; text-decoration-color: var(--color-ink-muted); text-underline-offset: 3px; }
+[data-style="periodical"] [data-ui="post-card"] summary[data-ui="heading"]::-webkit-details-marker { display: none; }
+[data-style="periodical"] [data-ui="post-card"] :is([data-ui="post-meta"], [data-ui="post-body"] > div:first-child) [data-ui="button"] { min-height: 24px; padding: 2px 0; font-size: 13px; }
+[data-style="periodical"] [data-ui="post-card"] button[aria-label="Delete post"] { min-height: 24px; font-size: 13px; }
+[data-style="periodical"] [data-ui="reason"] { overflow: visible; padding: 0; font: italic 400 17px/1.25 var(--per-read); color: var(--color-ink-muted); white-space: normal; }
+
+/* A list of posts. Without a department of its own: four to a row, one of
+   them wider, so that a row is never four equal boxes. */
+[data-style="periodical"] [data-ui="feed"] { grid-template-columns: repeat(60, minmax(0, 1fr)) !important; gap: 30px 0; margin-inline: calc(var(--per-g) / -2); }
+[data-style="periodical"] [data-ui="feed"] > * { grid-column: span 15; padding-inline: calc(var(--per-g) / 2); }
+
+/* Browse: the listings. The controls stay in a narrow column, the posts run in
+   two dense columns with a small plate each. */
+[data-style="periodical"] .per-app[data-dept="browse"] main > [data-ui="page"] { display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-auto-rows: max-content; gap: 0 36px; }
+[data-style="periodical"] .per-app[data-dept="browse"] main > [data-ui="page"] > * { grid-column: 1; }
+[data-style="periodical"] .per-app[data-dept="browse"] main > [data-ui="page"] > div:has(> [data-ui="feed"]) { grid-column: 2; grid-row: 1 / span 30; }
+[data-style="periodical"] .per-app[data-dept="browse"] [data-ui="page-title"] { font-size: 4.2rem; }
+/* The controls go along with the list. */
+[data-style="periodical"] .per-app[data-dept="browse"] main > [data-ui="page"] > [data-ui="filters"] { grid-row: 3 / span 28; position: sticky; top: calc(var(--per-rh) + 8px); align-self: start; }
+[data-style="periodical"] .per-app[data-dept="browse"] main [data-ui="filters"]:not([data-ui="filters"] *) { display: grid; gap: 8px; border-top: 1px solid var(--color-ink); padding-top: 12px; }
+[data-style="periodical"] .per-app[data-dept="browse"] [data-ui="filters"] > :is([data-ui="field"], [data-ui="button"], div) { width: 100%; }
+[data-style="periodical"] .per-app[data-dept="browse"] [data-ui="filters"] > div > [data-ui="button"] { width: 100%; justify-content: space-between; }
+[data-style="periodical"] .per-app[data-dept="browse"] [data-ui="filters"] [data-ui="filters"] { flex-wrap: wrap; }
+[data-style="periodical"] .per-app[data-dept="browse"] [data-ui="filters"] [data-ui="filters"] [data-ui="label"] { flex-basis: 100%; }
+[data-style="periodical"] :is(.per-app[data-dept="browse"], .per-feed) [data-ui="feed"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0 32px; margin: 0; }
+[data-style="periodical"] :is(.per-app[data-dept="browse"], .per-feed) [data-ui="feed"] > *:nth-child(n) { grid-column: auto; padding: 14px 0 16px; border-top: 1px solid var(--color-line); }
+[data-style="periodical"] :is(.per-app[data-dept="browse"], .per-feed) [data-ui="feed"] > [data-ui="post-card"] { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-self: stretch; align-content: start; gap: 0 16px; }
+[data-style="periodical"] :is(.per-app[data-dept="browse"], .per-feed) [data-ui="feed"] [data-ui="post-body"] { grid-column: 2; }
+[data-style="periodical"] :is(.per-app[data-dept="browse"], .per-feed, .per-app[data-dept="search"]) [data-ui="feed"] [data-ui="post-thumb"] img { aspect-ratio: 4 / 5; object-fit: cover; }
+
+/* Home's feed is three to a row */
+@media (min-width: 1181px) {
+  [data-style="periodical"] .per-feed [data-ui="feed"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+
+/* Search: results are numbered, because their order means something. */
+[data-style="periodical"] .per-app[data-dept="search"] main form { align-items: end; max-width: 1040px; }
+[data-style="periodical"] .per-app[data-dept="search"] main form [data-ui="field"] { font: 400 clamp(1.5rem, 1rem + 1.6vw, 2.5rem)/1.2 var(--per-display); border-bottom-width: 3px; }
+[data-style="periodical"] .per-app[data-dept="search"] main form [data-ui="button"] { min-height: 44px; padding-inline: 26px; font-size: 16px; }
+[data-style="periodical"] .per-app[data-dept="search"] [data-ui="feed"] { gap: 0; counter-reset: per-result; }
+[data-style="periodical"] .per-app[data-dept="search"] [data-ui="feed"] > [data-ui="post-card"] { counter-increment: per-result; display: grid; grid-template-columns: 58px 132px minmax(0, 1fr); gap: 0 18px; grid-column: span 60; padding-block: 16px; border-top: 1px solid var(--color-ink); }
+[data-style="periodical"] .per-app[data-dept="search"] [data-ui="feed"] > [data-ui="post-card"]::before { content: counter(per-result); font: 400 46px/.9 var(--per-fig); font-variant-numeric: lining-nums; letter-spacing: -.03em; }
+[data-style="periodical"] .per-app[data-dept="search"] [data-ui="feed"] [data-ui="post-body"] { grid-column: 3; max-width: 46em; }
+[data-style="periodical"] .per-app[data-dept="search"] [data-ui="feed"] [data-ui="post-title"] { font-size: 28px; line-height: 1.04; }
+
+/* Rediscover: a back issue. Large plates first, then smaller: 2, 3, 4 to a row. */
+[data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="feed"] > * { grid-column: span 15; }
+[data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="feed"] > :nth-child(9n + 1) { grid-column: span 34; }
+[data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="feed"] > :nth-child(9n + 2) { grid-column: span 26; }
+[data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="feed"] > :nth-child(9n + 3),
+[data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="feed"] > :nth-child(9n + 4),
+[data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="feed"] > :nth-child(9n + 5) { grid-column: span 20; }
+[data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="feed"] > :is(:nth-child(9n + 1), :nth-child(9n + 2)) [data-ui="post-card"] { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 0 18px; }
+[data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="feed"] > :is(:nth-child(9n + 1), :nth-child(9n + 2)) [data-ui="post-title"] { font-size: clamp(1.7rem, 1rem + 1.5vw, 2.5rem); line-height: 1; }
+[data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="post-thumb"] img { max-height: 620px; object-fit: cover; }
+
+/* Eloquent: the words lead. A small plate stands at the head of the column. */
+[data-style="periodical"] .per-app[data-dept="eloquent"] [data-ui="feed"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 26px 28px; margin: 0; }
+[data-style="periodical"] .per-app[data-dept="eloquent"] [data-ui="feed"] > *:nth-child(n) { grid-column: auto; padding: 12px 0 0; border-top: 3px solid var(--color-ink); }
+[data-style="periodical"] .per-app[data-dept="eloquent"] [data-ui="post-card"] { display: flex; flex-direction: column; }
+[data-style="periodical"] .per-app[data-dept="eloquent"] [data-ui="post-thumb"] { order: 2; margin-top: 12px; }
+[data-style="periodical"] .per-app[data-dept="eloquent"] [data-ui="post-thumb"] > button { flex-basis: 96px; }
+[data-style="periodical"] .per-app[data-dept="eloquent"] [data-ui="post-thumb"] img { aspect-ratio: 1; object-fit: cover; }
+[data-style="periodical"] .per-app[data-dept="eloquent"] [data-ui="post-thumb"]:has(> [data-ui="post-badges"]) { align-items: end; }
+[data-style="periodical"] .per-app[data-dept="eloquent"] [data-ui="post-title"] { font: italic 400 33px/1.03 var(--per-display); }
+[data-style="periodical"] .per-app[data-dept="eloquent"] [data-ui="post-summary"] { font-size: 19px; line-height: 1.36; -webkit-line-clamp: 6; }
+
+/* Creativity: plates in rows of three sizes, one of them set large with its
+   words beside it. Twelve posts fill three rows. */
+[data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="feed"] > * { grid-column: span 15; }
+[data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="feed"] > :is(:nth-child(24n + 1), :nth-child(24n + 15)) { grid-column: span 30; }
+[data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="feed"] > :is(:nth-child(12n + 4), :nth-child(12n + 5), :nth-child(12n + 6), :nth-child(12n + 7), :nth-child(12n + 8)) { grid-column: span 12; }
+[data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="post-thumb"] { aspect-ratio: auto; }
+[data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="feed"] [data-ui="post-thumb"] img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+@media (min-width: 901px) {
+  [data-style="periodical"] .per-app:is([data-page="style"], [data-page="recommendations"]) [data-ui="feed"] > :is(:nth-child(24n + 1), :nth-child(24n + 15)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
+  [data-style="periodical"] .per-app:is([data-page="style"], [data-page="recommendations"]) [data-ui="feed"] > :is(:nth-child(24n + 1), :nth-child(24n + 15)) [data-ui="post-title"] { font-size: clamp(1.7rem, .9rem + 1.5vw, 2.6rem); line-height: 1; }
+}
+/* The Library's own cards */
+[data-style="periodical"] .per-lib [data-ui="post-card"] { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; gap: 0 14px; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > * { grid-column: 1 / -1; order: 1; }
+[data-style="periodical"] .per-lib [data-ui="post-title"] { padding-top: 8px; font-size: 20px; }
+[data-style="periodical"] .per-lib [data-ui="post-meta"] { padding: 0; }
+[data-style="periodical"] .per-lib [data-ui="post-meta"] .font-bold { font-weight: 400; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button { position: static; order: 2; grid-column: 1; width: auto; height: auto; min-height: 28px; padding: 5px 0; border: 0; background: transparent; color: var(--color-ink-muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button + button { grid-column: 2; justify-self: start; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button:not(:disabled):hover { background: transparent; color: var(--color-ink); }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button svg { display: none; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button::after { font: 400 13px/1.3 var(--per-note); }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button[aria-label="Use for an idea"]::after { content: "Use for an idea"; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button[aria-label="Use for an idea"][aria-pressed="true"]::after { content: "Chosen"; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button[aria-label$="eference"]::after { content: "Reference"; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button[aria-label^="Not saved"]::after { content: "Not saved. Try again"; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > button[aria-pressed="true"] { padding: 5px 8px; background: var(--color-ink); color: var(--color-bg); text-decoration: none; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > ul { order: 3; padding: 2px 0 0; border: 0; }
+[data-style="periodical"] .per-lib [data-ui="post-card"] > ul li { border-top: 1px solid var(--color-line); }
+@media (min-width: 901px) {
+  [data-style="periodical"] .per-lib [data-ui="feed"] > :is(:nth-child(24n + 1), :nth-child(24n + 15)) { grid-template-columns: minmax(0, 1fr) max-content max-content; grid-template-rows: 1fr auto auto; }
+  [data-style="periodical"] .per-lib [data-ui="feed"] > :is(:nth-child(24n + 1), :nth-child(24n + 15)) > a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: end; }
+  [data-style="periodical"] .per-lib [data-ui="feed"] > :is(:nth-child(24n + 1), :nth-child(24n + 15)) [data-ui="post-title"] { padding: 10px 0 0; border-top: 3px solid var(--color-ink); font-size: clamp(1.6rem, .8rem + 1.1vw, 2.2rem); line-height: 1.02; }
+  [data-style="periodical"] .per-lib [data-ui="feed"] > :is(:nth-child(24n + 1), :nth-child(24n + 15)) > [data-ui="post-meta"] { grid-area: 2 / 1; padding-top: 5px; }
+  [data-style="periodical"] .per-lib [data-ui="feed"] > :is(:nth-child(24n + 1), :nth-child(24n + 15)) > button { grid-area: 2 / 2; }
+  [data-style="periodical"] .per-lib [data-ui="feed"] > :is(:nth-child(24n + 1), :nth-child(24n + 15)) > button + button { grid-area: 2 / 3; }
+}
+
+/* Boards: squares from a contact sheet, eight to a row. */
+[data-style="periodical"] .per-app[data-dept="boards"] [data-ui="feed"] { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 20px var(--per-g); margin: 0; }
+[data-style="periodical"] .per-app[data-dept="boards"] [data-ui="feed"] > * { grid-column: auto; padding: 0; }
+[data-style="periodical"] .per-app[data-dept="boards"] [data-ui="feed"] [data-ui="post-title"] { padding: 6px 0 0; font: 400 17px/1.15 var(--per-read); }
+[data-style="periodical"] .per-app[data-dept="boards"] [data-ui="feed"] > div > button { position: static; display: inline-block; width: auto; height: auto; min-height: 26px; margin-right: 12px; padding: 4px 0; border: 0; background: transparent; color: var(--color-ink-muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+[data-style="periodical"] .per-app[data-dept="boards"] [data-ui="feed"] > div > button:hover { background: transparent; color: var(--color-ink); }
+[data-style="periodical"] .per-app[data-dept="boards"] [data-ui="feed"] > div > button > [data-ui="glyph"] { font-size: 0; }
+[data-style="periodical"] button[aria-label="Remove from board"] > [data-ui="glyph"]::after { content: "Remove"; }
+[data-style="periodical"] button[aria-label="Mark as should revisit"] > [data-ui="glyph"]::after { content: "Revisit"; }
+[data-style="periodical"] button[aria-label="Unmark as should revisit"] > [data-ui="glyph"]::after { content: "Do not revisit"; }
+[data-style="periodical"] [data-ui="select-mark"] { width: 26px; height: 26px; border: 1px solid var(--color-ink); background: var(--color-bg); color: transparent; }
+[data-style="periodical"] [data-ui="post-card"].ring-2 [data-ui="select-mark"] { background: var(--color-ink); color: var(--color-bg); }
+/* One that was seen is printed faint. */
+[data-style="periodical"] [data-ui="seen-veil"] { background: color-mix(in srgb, var(--color-bg) 55%, transparent); }
+
+/* Lists folded inside another page, and in the picker of a dialog */
+[data-style="periodical"] :is([data-ui="row"], [data-ui="panel"], [data-ui="modal"]) [data-ui="feed"] > * { grid-column: span 20; }
+
+@media (max-width: 1180px) {
+  [data-style="periodical"] [data-ui="feed"] > *,
+  [data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="feed"] > *:nth-child(n) { grid-column: span 20; }
+  [data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="feed"] > :nth-child(n):is(:nth-child(24n + 1), :nth-child(24n + 15)) { grid-column: span 40; }
+  [data-style="periodical"] .per-app[data-dept="browse"] [data-ui="feed"] { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (max-width: 900px) {
+  [data-style="periodical"] :is(.per-feed, .per-app[data-dept="eloquent"]) [data-ui="feed"] { grid-template-columns: minmax(0, 1fr) !important; }
+  [data-style="periodical"] [data-ui="feed"] { gap: 24px 0; }
+  [data-style="periodical"] [data-ui="feed"] > *,
+  [data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="feed"] > *:nth-child(n) { grid-column: span 30; }
+  [data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="feed"] > :nth-child(n):is(:nth-child(5n + 1)) { grid-column: span 60; }
+  [data-style="periodical"] .per-app[data-dept="creativity"] [data-ui="feed"] > :nth-child(5n + 1) [data-ui="post-title"] { font-size: 28px; line-height: 1.02; }
+  [data-style="periodical"] :is(.per-app[data-dept="rediscovery"], .per-app[data-dept="life"], .per-recs, .per-app:is([data-dept="insights"], [data-dept="topics"], [data-dept="versions"], [data-dept="admin"])) [data-ui="feed"] > *:nth-child(n) { grid-column: span 60; }
+  [data-style="periodical"] .per-app[data-dept="browse"] main > [data-ui="page"] { display: block; }
+  [data-style="periodical"] .per-app[data-dept="browse"] main [data-ui="filters"]:not([data-ui="filters"] *) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  [data-style="periodical"] .per-app[data-dept="browse"] [data-ui="filters"] > [data-ui="filters"] { grid-column: 1 / -1; }
+  [data-style="periodical"] .per-app[data-dept="browse"] [data-ui="filters"] [data-ui="menu"] { max-width: calc(100vw - 2 * var(--per-m)); }
+  [data-style="periodical"] .per-app[data-dept="search"] [data-ui="feed"] > [data-ui="post-card"] { grid-template-columns: 34px 92px minmax(0, 1fr); gap: 0 10px; }
+  [data-style="periodical"] .per-app[data-dept="search"] [data-ui="feed"] > [data-ui="post-card"]::before { font-size: 30px; }
+  [data-style="periodical"] .per-app[data-dept="search"] [data-ui="feed"] [data-ui="post-title"] { font-size: 23px; }
+  [data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="post-thumb"] img { max-height: 420px; }
+  [data-style="periodical"] [data-ui="post-card"] :is([data-ui="post-meta"], [data-ui="post-body"] > div:first-child) [data-ui="button"] { min-height: 32px; }
+  [data-style="periodical"] :is([data-ui="row"], [data-ui="panel"], [data-ui="modal"]) [data-ui="feed"] > *:nth-child(n) { grid-column: span 60; }
+  [data-style="periodical"] .per-app[data-dept="rediscovery"] [data-ui="feed"] > *:nth-child(n) [data-ui="post-card"] { display: block; }
+  /* A full post needs the width: a large one first, then lines with a plate. */
+  [data-style="periodical"] .per-app:is([data-page="style"], [data-page="recommendations"]) [data-ui="feed"] > *:nth-child(n) { grid-column: span 60; }
+  [data-style="periodical"] .per-app:is([data-page="style"], [data-page="recommendations"]) [data-ui="feed"] > *:nth-child(n):not(:nth-child(5n + 1)) { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 14px; }
+}

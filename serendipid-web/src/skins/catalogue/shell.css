@@ -1,0 +1,541 @@
+/* Catalogue: the room and the masthead. */
+
+[data-style="catalogue"] {
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 16px;
+
+  /* paper has square corners: no pill, no rounded card anywhere */
+  *,
+  *::before,
+  *::after {
+    border-radius: 0;
+  }
+
+  body {
+    background-color: var(--cat-ground);
+    background-image: var(--cat-tooth);
+    color: var(--cat-ink);
+    font: 400 16px/1.45 var(--cat-type);
+    font-variant-ligatures: none;
+    overflow-x: clip;
+    transition: background-color 0.5s ease;
+  }
+  /* the lights are down: the desk is a dark table */
+  &:has(.cat-room[data-lights="down"]) body {
+    background-color: #14100c;
+    background-image: none;
+  }
+
+  .cat-room {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--cat-ink);
+    transition:
+      --cat-ground 0.5s ease,
+      --cat-sheet 0.5s ease,
+      --cat-manila 0.5s ease,
+      --cat-ink 0.5s ease,
+      --cat-ink-2 0.5s ease,
+      --cat-rule 0.5s ease,
+      --cat-rule-2 0.5s ease,
+      --cat-rule-ox 0.5s ease,
+      --cat-ox 0.5s ease,
+      --cat-pen 0.5s ease;
+  }
+
+  ::selection {
+    background: var(--cat-ink);
+    color: var(--cat-sheet);
+  }
+  :focus-visible {
+    outline: 2px solid var(--cat-ink);
+    outline-offset: 2px;
+  }
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .cat-skip {
+    position: absolute;
+    left: -999px;
+  }
+  .cat-skip:focus {
+    left: 8px;
+    top: 8px;
+    z-index: 60;
+    background: var(--cat-sheet);
+    padding: 6px 10px;
+  }
+  .cat-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* A typed control: it looks like the typing around it, underlined so that it
+     reads as a thing to press. Every one is a target at least 24 px high. */
+  .cat-key {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .cat-key:hover {
+    text-decoration-thickness: 2px;
+  }
+  .cat-key[aria-pressed="true"],
+  .cat-key[aria-current] {
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: inset 0 -0.62em 0 color-mix(in srgb, currentColor 15%, transparent);
+  }
+  .cat-key:disabled {
+    opacity: 0.55;
+    cursor: default;
+    text-decoration: none;
+  }
+
+  /* ---------- masthead ---------- */
+  /* one row: the wordmark, the dividers, the find field; under it the open divider's cards */
+  .cat-mast {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "word tabs find" "cards cards cards";
+    align-items: end;
+    column-gap: 28px;
+    padding: 12px 0 0 var(--cat-gut);
+  }
+  .cat-wordmark {
+    grid-area: word;
+    font: italic 900 27px/1 var(--cat-serif);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    padding-bottom: 8px;
+    color: var(--cat-ink);
+  }
+  .cat-find {
+    grid-area: find;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 14px;
+    padding: 0 22px 8px 0;
+  }
+  .cat-find label {
+    font-weight: 500;
+  }
+  .cat-find input {
+    width: 248px;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--cat-ink);
+    padding: 2px 0 3px;
+    font: inherit;
+    font-size: 15px;
+    color: inherit;
+    outline-offset: 4px;
+  }
+  .cat-find input::placeholder {
+    color: var(--cat-ink-2);
+    opacity: 1;
+    font-style: italic;
+  }
+  .cat-find input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+
+  /* Index dividers: the navigation of the whole app. They stand along the top
+     edge; the open one stands proud and is of the same paper as the line under
+     it, where its cards are typed. */
+  .cat-dividers {
+    display: contents;
+  }
+  .cat-div-tabs {
+    grid-area: tabs;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cat-div-tab {
+    display: flex;
+    align-items: center;
+    width: 132px;
+    height: 28px;
+    padding: 0 12px;
+    background: var(--cat-manila);
+    border: 1px solid var(--cat-rule);
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+    font: 500 13.5px/1 var(--cat-type);
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--cat-ink);
+    box-shadow: 1px 0 0 rgba(29, 23, 18, 0.16);
+  }
+  .cat-div-tab:hover {
+    height: 32px;
+    background: var(--cat-sheet);
+  }
+  .cat-div-tab[data-here] {
+    position: relative;
+    z-index: 1;
+    height: 38px;
+    width: auto;
+    min-width: 132px;
+    margin-bottom: -1px;
+    padding: 0 16px 0 24px;
+    background: var(--cat-sheet) var(--cat-tooth-fine);
+    border-color: var(--cat-ink);
+    font: 400 23px/1 var(--cat-script);
+    box-shadow: 2px 0 0 rgba(29, 23, 18, 0.2);
+  }
+  .cat-div-tab[data-here]::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin-top: -3px;
+    background: var(--cat-ox);
+    border-radius: 50%;
+  }
+  .cat-cards-line {
+    grid-area: cards;
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    background: var(--cat-sheet) var(--cat-tooth-fine);
+    border-top: 1px solid var(--cat-ink);
+    box-shadow: 0 1px 0 var(--cat-edge);
+    color: var(--cat-ink);
+  }
+  .cat-cards-name {
+    display: none;
+  }
+  .cat-scroll-wrap {
+    position: relative;
+    min-width: 0;
+  }
+  .cat-cards {
+    display: flex;
+    margin: 0;
+    padding: 0 0 0 6px;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cat-cards::-webkit-scrollbar {
+    display: none;
+  }
+  .cat-cards li {
+    border-right: 1px solid var(--cat-rule-2);
+  }
+  .cat-cards a {
+    display: block;
+    padding: 9px 16px 8px;
+    font-size: 14px;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cat-cards a:hover {
+    text-decoration: underline;
+  }
+  .cat-cards a:focus-visible {
+    outline-offset: -3px;
+  }
+  .cat-cards a[aria-current] {
+    font-weight: 500;
+    box-shadow: inset 0 -3px 0 var(--cat-ink);
+  }
+  /* a line pushed sideways: where there is more, the paper fades and an arrow says so */
+  .cat-scroll-wrap[data-more-right]::after,
+  .cat-scroll-wrap[data-more-left]::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 46px;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    font: 500 15px/1 var(--cat-type);
+    color: var(--cat-ink);
+  }
+  .cat-scroll-wrap[data-more-right]::after {
+    content: "\2192";
+    right: 0;
+    justify-content: flex-end;
+    padding-right: 8px;
+    background: linear-gradient(90deg, transparent, var(--cat-sheet) 52%);
+  }
+  .cat-scroll-wrap[data-more-left]::before {
+    content: "\2190";
+    left: 0;
+    padding-left: 8px;
+    background: linear-gradient(270deg, transparent, var(--cat-sheet) 52%);
+  }
+  .cat-mast-line {
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    margin: 0 0 0 auto;
+    padding: 6px 22px 5px 16px;
+    font-size: 13.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .cat-index,
+  .cat-index-pull {
+    display: none;
+  }
+
+  /* ---------- the page ---------- */
+  .cat-main {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 0 80px var(--cat-gut);
+    outline: none;
+  }
+  .cat-login {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px var(--cat-gut);
+  }
+
+  @media (max-width: 1279px) {
+    .cat-mast-line > span {
+      display: none;
+    }
+  }
+  @media (max-width: 1180px) {
+    .cat-mast {
+      column-gap: 18px;
+    }
+    .cat-div-tab {
+      width: 106px;
+      padding: 0 9px;
+    }
+    .cat-div-tab[data-here] {
+      min-width: 106px;
+      padding-left: 22px;
+      font-size: 22px;
+    }
+    .cat-find input {
+      width: 170px;
+    }
+  }
+  @media (max-width: 860px) {
+    body {
+      padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+    }
+    .cat-main {
+      padding: 12px var(--cat-gut) 40px;
+    }
+    .cat-mast {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px 14px;
+      padding: 14px var(--cat-gut) 0;
+    }
+    .cat-wordmark {
+      padding: 0;
+    }
+    .cat-find {
+      flex: 1 1 100%;
+      padding: 0;
+    }
+    .cat-find input {
+      flex: 1;
+      width: auto;
+      font-size: 16px;
+    }
+    /* the dividers go into the drawer; the name of the open one and its cards
+       stay, as one line that is pushed sideways */
+    .cat-div-tabs {
+      display: none;
+    }
+    .cat-cards-line {
+      order: 3;
+      flex: 1 1 100%;
+      min-width: 0;
+      margin: 0 calc(var(--cat-gut) * -1);
+      align-items: stretch;
+    }
+    .cat-cards-name {
+      display: flex;
+      align-items: center;
+      flex: none;
+      font: 500 14px/1 var(--cat-type);
+      padding: 0 12px 0 14px;
+      border-right: 1px solid var(--cat-ink);
+    }
+    .cat-cards-line .cat-scroll-wrap {
+      flex: 1;
+    }
+    .cat-cards {
+      padding-left: 0;
+    }
+    .cat-cards a {
+      padding: 12px 13px 11px;
+    }
+    .cat-cards li:last-child {
+      border-right: 0;
+      padding-right: 26px;
+    }
+    .cat-mast-line {
+      display: none;
+    }
+    /* the index is a drawer pulled up from a bar across the whole foot of the
+       screen, on solid paper, and every page leaves room for it */
+    .cat-index-pull {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 31;
+      width: 100%;
+      height: calc(50px + env(safe-area-inset-bottom, 0px));
+      padding: 0 16px env(safe-area-inset-bottom, 0px);
+      background: var(--cat-manila);
+      border: 0;
+      border-top: 1px solid var(--cat-ink);
+      box-shadow: 0 -2px 0 rgba(29, 23, 18, 0.16);
+      font: 500 15px/1 var(--cat-type);
+      color: var(--cat-ink);
+      text-align: left;
+      cursor: pointer;
+    }
+    .cat-index-pull:focus-visible {
+      outline-offset: -4px;
+    }
+    .cat-index-pull b {
+      font-weight: 500;
+    }
+    .cat-index-pull span {
+      min-width: 0;
+      font-weight: 400;
+      border-left: 1px solid var(--cat-rule);
+      padding: 3px 0 3px 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cat-index-pull i {
+      margin-left: auto;
+      font-style: normal;
+      font-weight: 400;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    .cat-index:not([hidden]) {
+      display: block;
+      columns: 2;
+      column-gap: 14px;
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 30;
+      max-height: 82vh;
+      overflow: auto;
+      padding: 18px 16px calc(66px + env(safe-area-inset-bottom, 0px));
+      background: var(--cat-manila);
+      border-top: 1px solid var(--cat-ink);
+      box-shadow: 0 -3px 0 rgba(29, 23, 18, 0.22);
+      color: var(--cat-ink);
+      animation: cat-drawer 0.12s ease-out;
+    }
+    .cat-index-head {
+      column-span: all;
+      margin: 0 0 12px;
+      font: 400 24px/1 var(--cat-script);
+    }
+    .cat-index section {
+      break-inside: avoid;
+      padding-bottom: 12px;
+    }
+    .cat-index h2 {
+      margin: 0 0 7px;
+      font: 500 14px/1 var(--cat-type);
+    }
+    .cat-index section[data-here] h2::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin: 0 7px 2px 0;
+      background: var(--cat-ox);
+      border-radius: 50%;
+    }
+    .cat-index ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .cat-index a {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 38px;
+      margin-bottom: 2px;
+      padding: 0 0 0 14px;
+      background: var(--cat-sheet);
+      border: 1px solid var(--cat-rule);
+      border-radius: 4px 4px 0 0;
+      font: 500 15px/1 var(--cat-type);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .cat-index a[aria-current] {
+      border-color: var(--cat-ink);
+      box-shadow: inset 0 -3px 0 var(--cat-ink);
+    }
+    .cat-index-foot {
+      column-span: all;
+      margin: 4px 0 0;
+      font-size: 15px;
+    }
+    .cat-index-foot .cat-key {
+      min-height: 38px;
+    }
+  }
+}
+
+@keyframes cat-drawer {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: none;
+  }
+}

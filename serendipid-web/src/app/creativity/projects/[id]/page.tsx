@@ -5,6 +5,7 @@ import ProjectEditor from "@/components/ProjectEditor";
 import ResearchPanel from "@/components/ResearchPanel";
 import { fetchBoards, fetchCreativeProject, fetchCreativeResearch, SerendipidApiError } from "@/lib/apiClient";
 import { loadLibraryNames, postsOfIdea, type PostNames } from "@/lib/postNames";
+import { skinView } from "@/skins/server";
 import type { CreativeProject, CreativeResearchList } from "@/types/domain";
 
 export default async function ProjectPage(props: PageProps<"/creativity/projects/[id]">) {
@@ -29,11 +30,15 @@ export default async function ProjectPage(props: PageProps<"/creativity/projects
   } catch (err) {
     if (err instanceof SerendipidApiError && err.status === 404) notFound();
     return (
-      <div className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
+      <div data-ui="notice" data-tone="danger" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-coral-ink">
         {err instanceof SerendipidApiError ? err.message : "Something went wrong loading this project."}
       </div>
     );
   }
+
+  // A web style may draw the project its own way (src/skins).
+  const View = await skinView("Project");
+  if (View) return <View project={project} names={names} hasBoard={hasBoard} research={research} />;
 
   return (
     <>
@@ -56,8 +61,8 @@ export default async function ProjectPage(props: PageProps<"/creativity/projects
         </div>
       </div>
       {research && (
-        <section className="mt-12 max-w-3xl">
-          <h2 className="font-display text-xl font-semibold">Find out more</h2>
+        <section data-ui="section" className="mt-12 max-w-3xl">
+          <h2 data-ui="heading" className="font-display text-xl font-semibold">Find out more</h2>
           <p className="mb-3 mt-1 max-w-prose text-sm text-ink-muted">
             Looks up how to do something in this project. The idea is sent along; your notes are not.
           </p>

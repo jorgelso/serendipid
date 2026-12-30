@@ -1,0 +1,84 @@
+/* The Atlas: what the record adds to atlas.css. The player's additions are in post.css. */
+
+[data-style="atlas"] .atl-rec-facts a { text-decoration-color: var(--atl-dust); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-style="atlas"] .atl-rec-facts a:hover { background: var(--atl-cursor); color: var(--atl-ink); text-decoration: none; }
+[data-style="atlas"] .atl-rec-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+[data-style="atlas"] .atl-bm-known { border-radius: 50%; box-shadow: inset 0 0 0 2px var(--atl-ink); }
+[data-style="atlas"] :is(.atl-st-sec, .atl-st) { scroll-margin-top: var(--atl-top); }
+
+/* The print leaves room for the flags under it, however deep they hang, and the
+   words beside a wide one for the ruler: its colours stand in two rows then. */
+@media (min-width: 761px) {
+  [data-style="atlas"] .atl-rec-stage { container-type: size; }
+  [data-style="atlas"] .atl-rec-board .atl-specimen { --room: calc(100cqh - 42px); --ph: min(var(--room), clamp(300px, calc(100dvh - 292px), 660px)); }
+  [data-style="atlas"] .atl-rec-board .atl-specimen.is-squarish { --ph: min(var(--room), calc(100dvh - 292px), calc((100vw - max(470px, 100vw * 0.41) - 52px - 26px - 230px) / var(--ar, 0.8))); }
+  [data-style="atlas"] .atl-rec-board .atl-specimen.is-wide { --pw: min(440px, 34vw, calc(var(--room) * var(--ar, 1.5))); }
+  [data-style="atlas"] .atl-rec-stage:is(.is-squarish, .is-wide) .atl-rec-side { align-self: stretch; container-type: size; overflow-y: auto; scrollbar-width: none; }
+  @container (max-height: 316px) {
+    [data-style="atlas"] .atl-rec-stage:is(.is-squarish, .is-wide) .atl-chips { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+}
+
+/* The prototype lost the print between these widths: a rule meant for the save's page
+   put it first, into the column that gives way. It stays beside the words here. */
+@media (min-width: 761px) and (max-width: 1040px) {
+  [data-style="atlas"] .atl-rec-board .atl-specimen { order: 0; --free: calc(100vw - max(400px, 46vw) - 78px - 170px); --ph: min(var(--room), 520px, calc(var(--free) / var(--ar, 0.5625))); }
+  [data-style="atlas"] .atl-rec-board .atl-specimen.is-squarish { --ph: min(var(--room), calc(var(--free) / var(--ar, 0.8))); }
+  [data-style="atlas"] .atl-rec-board .atl-specimen.is-wide { --pw: min(var(--free), calc(var(--room) * var(--ar, 1.5))); }
+  [data-style="atlas"] .atl-rec-stage:is(.is-squarish, .is-wide) { grid-template-columns: 170px auto; }
+  [data-style="atlas"] .atl-rec-stage .atl-rec-notes, [data-style="atlas"] .atl-rec-stage:is(.is-squarish, .is-wide) .atl-rec-notes { width: 170px; }
+}
+
+/* Where to go in a long record, under the legend. */
+[data-style="atlas"] .atl-rec-index { display: flex; flex-wrap: wrap; gap: 1px 12px; margin-top: 11px; font-size: 14px; line-height: 1.4; font-stretch: 80%; }
+[data-style="atlas"] .atl-rec-index a { color: var(--atl-ink); text-decoration-color: var(--atl-ink-2); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-style="atlas"] .atl-rec-index a:hover { background: var(--atl-cursor); text-decoration: none; }
+
+/* ---- a statement: where its name leads, and the owner's word against it ---- */
+[data-style="atlas"] .atl-st-text a { color: inherit; text-decoration-color: var(--atl-ink-2); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-style="atlas"] :is(.atl-st-text, .atl-st-more) a:hover { background: var(--atl-ink); color: var(--atl-pale-2); text-decoration: none; }
+[data-style="atlas"] .atl-st-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 8px; font-size: 14.5px; line-height: 1.35; font-stretch: 90%; }
+[data-style="atlas"] .atl-st-more a { color: var(--atl-ink); text-decoration-color: var(--atl-ink-2); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-style="atlas"] .atl-st-more span { font-family: var(--atl-m); font-size: 12px; font-stretch: 100%; color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-st-side { align-self: start; }
+[data-style="atlas"] .atl-st-wrong { margin-top: 5px; padding: 1px 0; font-family: var(--atl-m); font-size: 12px; line-height: 1.2; color: var(--atl-ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-style="atlas"] .atl-st-wrong:hover { background: var(--atl-ink); color: var(--atl-pale-2); text-decoration: none; }
+[data-style="atlas"] .atl-st-wrong:focus-visible { outline: 2px solid var(--atl-ink); outline-offset: 1px; }
+@media (hover: hover) {
+  [data-style="atlas"] .atl-st:not(:hover, :focus-within, .is-selected, .is-wrong) .atl-st-wrong { opacity: 0; }
+}
+[data-style="atlas"] .atl-st.is-wrong .atl-st-text { color: var(--atl-ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+[data-style="atlas"] .atl-st.is-wrong .atl-bm { opacity: 0.4; }
+[data-style="atlas"] .atl-rec-ledger .atl-failed { display: block; margin-top: 5px; color: #821b12; }
+
+/* ---- what is said before the statements, and after them ---- */
+[data-style="atlas"] .atl-rec-say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; padding: 13px 24px 15px 30px; border-bottom: 1px solid var(--atl-ink); font-size: 16px; line-height: 1.36; }
+[data-style="atlas"] .atl-rec-say .atl-failed { margin: 0; font-size: 16px; }
+[data-style="atlas"] .atl-rec-ledger .atl-act:disabled { opacity: 0.45; }
+[data-style="atlas"] .atl-rec-plain { padding: 11px 24px 13px 66px; border-bottom: 1px solid var(--atl-hair-ink); }
+[data-style="atlas"] .atl-rec-plain .atl-st-text + .atl-st-text { margin-top: 4px; }
+[data-style="atlas"] .atl-rec-more summary::after { text-decoration: none; }
+[data-style="atlas"] .atl-rec-counts { padding: 11px 24px 16px 66px; }
+[data-style="atlas"] .atl-rec-counts p { max-width: 34em; font-size: 14.5px; line-height: 1.35; font-stretch: 90%; color: #2a2b29; }
+[data-style="atlas"] .atl-rec-counts dl { display: grid; margin-top: 9px; border-top: 1px solid var(--atl-hair-ink); }
+[data-style="atlas"] .atl-rec-counts dl > div { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: baseline; padding: 5px 0 6px; border-bottom: 1px solid var(--atl-hair-ink); }
+[data-style="atlas"] .atl-rec-counts dt { font-family: var(--atl-m); font-size: 12px; color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-rec-counts dd { font-size: 16px; line-height: 1.36; }
+[data-style="atlas"] .atl-rec-end { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 14px 24px 0 30px; }
+[data-style="atlas"] .atl-rec-end p { flex-basis: 100%; font-family: var(--atl-m); font-size: 12px; color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-rec-end .atl-word-btn { color: var(--atl-ink); text-decoration-color: var(--atl-ink-2); }
+[data-style="atlas"] .atl-rec-others .atl-r-head { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---- "find out more", the plain page's panel on this sheet ---- */
+[data-style="atlas"] .atl-rec-find { padding: 11px 24px 18px 66px; border-bottom: 1px solid var(--atl-ink); background: none; box-shadow: none; }
+[data-style="atlas"] .atl-rec-find::before { display: none; }
+[data-style="atlas"] .atl-rec-find-say { max-width: 34em; margin-bottom: 12px; font-size: 14.5px; line-height: 1.35; font-stretch: 90%; color: #2a2b29; }
+
+@media (max-width: 760px) {
+  /* A statement brought into view stops under the print, which stays in place. */
+  [data-style="atlas"] :is(.atl-st-sec, .atl-st) { scroll-margin-top: calc(var(--atl-top) + 30dvh + 142px); }
+  [data-style="atlas"] .atl-rec:has(.atl-slides-rule):has(.atl-secs) :is(.atl-st-sec, .atl-st) { scroll-margin-top: calc(var(--atl-top) + 30dvh + 216px); }
+  [data-style="atlas"] .atl-st-side { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }
+  [data-style="atlas"] .atl-rec-say, [data-style="atlas"] .atl-rec-end { padding-left: 16px; padding-right: 16px; }
+  [data-style="atlas"] .atl-rec-counts, [data-style="atlas"] .atl-rec-find, [data-style="atlas"] .atl-rec-plain { padding-left: 16px; padding-right: 16px; }
+}

@@ -1,0 +1,66 @@
+/* The Atlas: what the post page adds to atlas.css. The player's additions are
+   here too: the record uses the same player. */
+
+/* ---- the player ---- */
+/* The frame goes to full screen with its own controls under the picture. */
+[data-style="atlas"] .atl-frame:fullscreen { display: flex; flex-direction: column; width: 100%; height: 100%; max-width: none; aspect-ratio: auto !important; outline: none; background: #000; }
+[data-style="atlas"] .atl-frame:fullscreen video { flex: 1; min-height: 0; height: auto; }
+[data-style="atlas"] .atl-full { flex: none; padding: 0 22px 10px; background: var(--atl-board); }
+[data-style="atlas"] .atl-frame-none { display: grid; place-items: center; height: 100%; padding: 20px; font-size: 15px; text-align: center; color: var(--atl-dust); }
+[data-style="atlas"] .atl-t-play:is(a) { text-decoration: none; }
+[data-style="atlas"] :is(.atl-t-play, .atl-word-btn):disabled { opacity: 0.5; cursor: default; }
+
+/* ---- the notes ---- */
+[data-style="atlas"] .atl-post-facts a { text-decoration-color: var(--atl-dust); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-style="atlas"] .atl-post-facts a:hover { background: var(--atl-cursor); color: var(--atl-ink); text-decoration: none; }
+[data-style="atlas"] .atl-failed { margin-top: 7px; font-size: 14.5px; line-height: 1.35; color: var(--atl-mark); }
+[data-style="atlas"] .atl-note-version .atl-keep { margin-top: 9px; }
+[data-style="atlas"] .atl-changes { margin-top: 10px; font-size: 15px; line-height: 1.42; color: #cbcec8; }
+[data-style="atlas"] .atl-changes li { padding: 7px 0 9px; border-top: 1px solid var(--atl-hair); }
+[data-style="atlas"] .atl-changes .atl-note-small { margin: 0 0 2px; }
+[data-style="atlas"] .atl-changes b { font-weight: 600; color: var(--atl-chalk); }
+
+/* The full analysis: a line for each part, to open when it is wanted. */
+[data-style="atlas"] .atl-analysis { margin-top: 15px; border-top: 1px solid var(--atl-hair); }
+[data-style="atlas"] .atl-more { border-bottom: 1px solid var(--atl-hair); }
+[data-style="atlas"] .atl-more summary { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 6px 0 7px; font-size: 15.5px; line-height: 1.3; list-style: none; }
+[data-style="atlas"] .atl-more[open] summary { position: sticky; top: var(--atl-top); z-index: 2; background: var(--atl-board); }
+[data-style="atlas"] .atl-more summary::-webkit-details-marker { display: none; }
+[data-style="atlas"] .atl-more summary::after { content: "open"; font-family: var(--atl-m); font-size: 12px; color: var(--atl-dust); text-decoration: none; }
+[data-style="atlas"] .atl-more[open] summary::after { content: "close"; }
+[data-style="atlas"] .atl-more summary:hover, [data-style="atlas"] .atl-more summary:hover::after { background: var(--atl-cursor); color: var(--atl-ink); }
+[data-style="atlas"] .atl-prose { padding: 2px 0 16px; font-size: 15px; line-height: 1.5; color: #cbcec8; overflow-wrap: anywhere; }
+[data-style="atlas"] .atl-prose :is(p, li) { text-wrap: pretty; }
+[data-style="atlas"] .atl-prose :is(p, ul, ol, blockquote, table) + :is(p, ul, ol, blockquote, table) { margin-top: 8px; }
+[data-style="atlas"] .atl-prose :is(ul, ol) { padding-left: 17px; }
+[data-style="atlas"] .atl-prose ul { list-style: square; }
+[data-style="atlas"] .atl-prose ol { list-style: decimal; }
+[data-style="atlas"] .atl-prose li::marker { color: var(--atl-dust); }
+[data-style="atlas"] .atl-prose strong { font-weight: 600; color: var(--atl-chalk); }
+[data-style="atlas"] .atl-prose hr { margin: 12px 0; border: 0; border-top: 1px solid var(--atl-hair); }
+[data-style="atlas"] .atl-prose blockquote { padding-left: 12px; border-left: 2px solid var(--atl-hair); }
+[data-style="atlas"] .atl-prose code { font-family: var(--atl-m); font-size: 12.5px; }
+[data-style="atlas"] .atl-prose :is(td, th) { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--atl-hair); text-align: left; vertical-align: top; }
+
+/* ---- the words of a save, changed where they stand ---- */
+[data-style="atlas"] .atl-edit { display: grid; gap: 20px; margin-top: 16px; }
+[data-style="atlas"] .atl-edit label { display: block; }
+[data-style="atlas"] .atl-edit textarea { display: block; width: 100%; field-sizing: content; min-height: 81px; max-height: 60vh; resize: vertical; border: 0; border-radius: 0; padding: 0 2px; background: repeating-linear-gradient(180deg, transparent 0 26px, var(--atl-hair) 26px 27px) local; font-family: var(--atl-g); font-size: 16px; line-height: 27px; color: var(--atl-chalk); }
+[data-style="atlas"] .atl-edit .atl-edit-title { min-height: 36px; background: repeating-linear-gradient(180deg, transparent 0 35px, var(--atl-hair) 35px 36px) local; font-family: var(--atl-q); font-style: italic; font-weight: 440; font-size: 25px; line-height: 36px; }
+[data-style="atlas"] .atl-edit :is(textarea, input) { scroll-margin: calc(var(--atl-top) + 60px) 0 30px; }
+[data-style="atlas"] .atl-edit textarea:focus-visible { outline: 2px solid var(--atl-cursor); outline-offset: 4px; }
+[data-style="atlas"] .atl-edit-words { margin-bottom: 6px; font-size: 17px; line-height: 1.42; }
+[data-style="atlas"] .atl-edit-words button { margin-left: 10px; font-family: var(--atl-m); font-size: 12px; color: var(--atl-dust); text-decoration: underline; text-underline-offset: 3px; }
+[data-style="atlas"] .atl-edit-words button:hover { background: var(--atl-cursor); color: var(--atl-ink); text-decoration: none; }
+[data-style="atlas"] .atl-edit .atl-find input { flex: 1; min-width: 0; }
+[data-style="atlas"] .atl-edit-end { display: flex; align-items: baseline; gap: 18px; }
+
+/* ---- the neighbours: how alike they are, their name, and what they share ---- */
+[data-style="atlas"] .atl-kin-t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 5px; font-size: 15px; line-height: 1.2; font-weight: 500; font-stretch: 84%; color: var(--atl-chalk); overflow-wrap: anywhere; }
+[data-style="atlas"] .atl-kin-print.is-pointed .atl-kin-t { color: var(--atl-cursor); }
+
+@media (max-width: 760px) {
+  [data-style="atlas"] .atl-kin-print { grid-template-rows: auto auto 1fr; }
+  [data-style="atlas"] .atl-kin-print::before, [data-style="atlas"] .atl-kin-pic { grid-row: 1 / span 3; }
+  [data-style="atlas"] .atl-full { padding: 0 16px 10px; }
+}

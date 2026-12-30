@@ -1,0 +1,12 @@
+/* The Catalogue web style. Every selector starts with [data-style="catalogue"].
+   Classes of this skin's own components are prefixed "cat-". See ../README.md.
+
+   tokens.css   the palette, on paper and with the lights down; the app's tokens
+   shell.css    the room, the masthead with its index dividers, the phone drawer
+   base.css     the base coat: every hook of the app as a ruled sheet of typed forms
+   feed.css     a list of posts as a ledger of ruled rows */
+
+@import "./tokens.css";
+@import "./shell.css";
+@import "./base.css";
+@import "./feed.css";

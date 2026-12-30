@@ -1,0 +1,16 @@
+/* The Periodical web style: the archive as a magazine with one reader. Every
+   selector starts with [data-style="periodical"]. Classes of this skin's own
+   components are prefixed "per-". See ../README.md.
+
+   tokens.css  papers, inks and faces
+   base.css    the hook vocabulary, on every page
+   shell.css   the running head and the contents
+   posts.css   a post in a list, and the shape each department gives its lists
+   pages.css   what single departments need beyond that
+   views.css   Home, the post, the Library, the record, the project */
+@import "./tokens.css";
+@import "./base.css";
+@import "./shell.css";
+@import "./posts.css";
+@import "./pages.css";
+@import "./views.css";
